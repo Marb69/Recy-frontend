@@ -44,7 +44,7 @@
   --rl-mint: #6cf8bb;
   --rl-font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --rl-font-text: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --rl-max: 1320px;
+  --rl-max: 1600px;
   --rl-gutter: clamp(1.25rem, 4vw, 3.5rem);
 
   font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;

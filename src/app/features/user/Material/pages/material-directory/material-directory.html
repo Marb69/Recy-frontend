@@ -1,1 +1,183 @@
-<p>material-directory works!</p>
+<div class="space-y-5 sm:space-y-6 lg:space-y-8">
+  <!-- Page header card -->
+  
+
+  <!-- Intro banner -->
+  <section class="relative overflow-hidden rounded-3xl bg-[#003527] p-5 sm:p-7 lg:p-8 text-white" aria-labelledby="directory-intro-title">
+    <div class="pointer-events-none absolute -right-10 -top-14 h-48 w-48 rounded-full border-[26px] border-white/5" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-20 right-28 h-40 w-40 rounded-full bg-[#6CF8BB]/10 blur-2xl" aria-hidden="true"></div>
+    <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="max-w-2xl min-w-0">
+        <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#6CF8BB]">Know what you're sorting</p>
+        <h2 id="directory-intro-title" class="text-lg sm:text-xl lg:text-2xl font-bold leading-tight">Find the material. Learn the next step.</h2>
+        <p class="mt-2 text-sm sm:text-base leading-relaxed text-white/75">
+          Search the directory or browse by category to explore material information and available handling guidance.
+        </p>
+      </div>
+      <div class="flex shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 sm:max-w-xs">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#6CF8BB]/15 text-[#6CF8BB]" aria-hidden="true">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5V21m5-13h7m-7 4h7"/></svg>
+        </span>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold">Material guides</p>
+          <p class="mt-0.5 text-xs leading-5 text-white/65">Descriptions, handling, and disposal information</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search and filter workspace -->
+  <section class="rounded-3xl border border-[#E4E9ED] bg-white p-5 sm:p-6 lg:p-7 shadow-[0_4px_20px_rgba(23,28,31,0.025)]" aria-labelledby="search-filter-title">
+    <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2 id="search-filter-title" class="text-base sm:text-lg lg:text-xl font-bold text-[#003527]">Browse materials</h2>
+        <p class="mt-1 text-xs sm:text-sm leading-5 text-[#404944]">Search by material name or narrow the list by category.</p>
+      </div>
+      <span class="inline-flex w-fit items-center gap-2 rounded-full bg-[#F0F4F8] px-3 py-1.5 text-xs font-semibold text-[#404944]">
+        <svg class="h-3.5 w-3.5 text-[#00714D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        Material search
+      </span>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px] md:grid-cols-[minmax(0,1fr)_200px]">
+      <label class="block">
+        <span class="sr-only">Search materials</span>
+        <span class="relative block">
+          <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#404944]/65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input
+            type="search"
+            id="material-search"
+            placeholder="Search materials, e.g. plastic bottle"
+            class="w-full rounded-xl border border-[#E4E9ED] bg-white py-3 pl-12 pr-4 text-sm font-medium text-[#171C1F] outline-none transition placeholder:text-[#404944]/55 hover:border-[#B6C7C0] focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10 sm:text-base"
+            aria-label="Search materials by name"
+          />
+        </span>
+      </label>
+
+      <label class="block">
+        <span class="sr-only sm:not-sr-only mb-1.5 block text-xs font-semibold text-[#404944]">Sort results</span>
+        <select
+          id="sort-select"
+          class="w-full rounded-xl border border-[#E4E9ED] bg-white px-3 py-3 text-sm font-medium text-[#171C1F] outline-none transition hover:border-[#B6C7C0] focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10"
+          aria-label="Sort materials"
+        >
+          <option value="name">Name (A–Z)</option>
+          <option value="category">Category</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="mt-5 sm:mt-6 border-t border-[#E4E9ED] pt-4 sm:pt-5">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h3 class="text-sm font-bold text-[#171C1F]">Filter by category</h3>
+        <button type="button" class="text-xs font-semibold text-[#006C49] underline-offset-4 transition hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
+          Clear filters
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Material categories">
+        <button type="button" data-category="all" aria-pressed="true" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#006C49] bg-[#006C49] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:bg-[#00583C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>All materials
+        </button>
+        <button type="button" data-category="plastic" aria-pressed="false" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E9ED] bg-white px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[#404944] transition hover:border-[#006C49] hover:bg-[#F6FAFE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
+          <svg class="h-4 w-4 text-[#00714D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 2 8 4.5v11L12 22l-8-4.5v-11z"/><path d="m4.5 6.8 7.5 4.4 7.5-4.4M12 21v-9.8"/></svg>Plastic
+        </button>
+        <button type="button" data-category="paper" aria-pressed="false" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E9ED] bg-white px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[#404944] transition hover:border-[#006C49] hover:bg-[#F6FAFE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
+          <svg class="h-4 w-4 text-[#00714D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h4M10 13h5M10 17h5"/></svg>Paper &amp; cardboard
+        </button>
+        <button type="button" data-category="glass" aria-pressed="false" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E9ED] bg-white px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[#404944] transition hover:border-[#006C49] hover:bg-[#F6FAFE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
+          <svg class="h-4 w-4 text-[#00714D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3h6M10 3v6l-3 4v6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-6l-3-4V3"/><path d="M8 15h8"/></svg>Glass
+        </button>
+        <button type="button" data-category="metal" aria-pressed="false" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E9ED] bg-white px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[#404944] transition hover:border-[#006C49] hover:bg-[#F6FAFE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
+          <svg class="h-4 w-4 text-[#00714D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>Metal
+        </button>
+        <button type="button" data-category="electronics" aria-pressed="false" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E9ED] bg-white px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[#404944] transition hover:border-[#006C49] hover:bg-[#F6FAFE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
+          <svg class="h-4 w-4 text-[#00714D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M8 9h.01M12 9h.01M16 9h.01M8 12h.01M12 12h.01M16 12h.01"/></svg>Electronic waste
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Directory results -->
+  <section aria-labelledby="materials-heading">
+    <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2 id="materials-heading" class="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-[#003527]">Explore materials</h2>
+        <p class="mt-0.5 text-xs sm:text-sm text-[#404944]">Open a material guide to learn more about its handling and disposal.</p>
+      </div>
+      <p class="text-xs sm:text-sm text-[#404944]" aria-live="polite"><span class="font-semibold text-[#171C1F]">Material list</span> <span class="text-[#404944]/70">· results will appear here</span></p>
+    </div>
+
+    <!-- Example card layout -->
+    <div id="materials-grid" class="grid gap-4 sm:gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <!-- Example material card -->
+      <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E4E9ED] bg-white transition duration-200 hover:-translate-y-0.5 hover:border-[#B6D9C9] hover:shadow-[0_12px_30px_rgba(0,108,73,0.08)] motion-reduce:transform-none motion-reduce:transition-none">
+        <div class="flex items-start justify-between gap-3 border-b border-[#E4E9ED] bg-gradient-to-br from-[#F0F9F5] to-white p-4 sm:p-5">
+          <div class="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-[#6CF8BB]/25 text-[#006C49]" aria-hidden="true">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3h6l1 4 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l2-2z"/><path d="M8 7h8m-6 5h4"/></svg>
+          </div>
+          <span class="inline-flex items-center rounded-full border border-[#BFE8D4] bg-white px-2.5 py-1 text-xs font-semibold text-[#006C49]">Plastic</span>
+        </div>
+        <div class="flex flex-1 flex-col p-4 sm:p-5">
+          <h3 class="text-base font-bold text-[#003527]">PET Plastic Bottle</h3>
+          <p class="mt-2 flex-1 text-xs sm:text-sm leading-6 text-[#404944]">Example material card. Its actual description and guidance should come from the material record.</p>
+          <div class="mt-4 sm:mt-5 flex items-center justify-between gap-3 border-t border-[#E4E9ED] pt-3.5 sm:pt-4">
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[#404944]"><svg class="h-4 w-4 text-[#00714D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18m9-9H3"/></svg>Material guide</span>
+            <button type="button" class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#006C49] transition hover:bg-[#F0F4F8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]" aria-label="View PET Plastic Bottle guide (placeholder)">View guide <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </article>
+
+      <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E4E9ED] bg-white transition duration-200 hover:-translate-y-0.5 hover:border-[#B6D9C9] hover:shadow-[0_12px_30px_rgba(0,108,73,0.08)] motion-reduce:transform-none motion-reduce:transition-none">
+        <div class="flex items-start justify-between gap-3 border-b border-[#E4E9ED] bg-gradient-to-br from-amber-50 to-white p-4 sm:p-5">
+          <div class="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-800" aria-hidden="true"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h18v14H3zM3 7l3-4h12l3 4M8 11h8M8 15h8"/></svg></div>
+          <span class="inline-flex items-center rounded-full border border-amber-200 bg-white px-2.5 py-1 text-xs font-semibold text-amber-800">Paper &amp; cardboard</span>
+        </div>
+        <div class="flex flex-1 flex-col p-4 sm:p-5">
+          <h3 class="text-base font-bold text-[#003527]">Cardboard Box</h3>
+          <p class="mt-2 flex-1 text-xs sm:text-sm leading-6 text-[#404944]">Example material card. Show the verified material description and preparation tips here.</p>
+          <div class="mt-4 sm:mt-5 flex items-center justify-between gap-3 border-t border-[#E4E9ED] pt-3.5 sm:pt-4"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-[#404944]"><svg class="h-4 w-4 text-[#00714D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18m9-9H3"/></svg>Material guide</span><button type="button" class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#006C49] transition hover:bg-[#F0F4F8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]" aria-label="View Cardboard Box guide (placeholder)">View guide <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+        </div>
+      </article>
+
+      <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E4E9ED] bg-white transition duration-200 hover:-translate-y-0.5 hover:border-[#B6D9C9] hover:shadow-[0_12px_30px_rgba(0,108,73,0.08)] motion-reduce:transform-none motion-reduce:transition-none">
+        <div class="flex items-start justify-between gap-3 border-b border-[#E4E9ED] bg-gradient-to-br from-slate-100 to-white p-4 sm:p-5">
+          <div class="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-slate-200 text-slate-700" aria-hidden="true"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7h14v13H5zM4 7l2-4h12l2 4"/><path d="M8 11h8m-8 4h8"/></svg></div>
+          <span class="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">Metal</span>
+        </div>
+        <div class="flex flex-1 flex-col p-4 sm:p-5">
+          <h3 class="text-base font-bold text-[#003527]">Aluminum Can</h3>
+          <p class="mt-2 flex-1 text-xs sm:text-sm leading-6 text-[#404944]">Example material card. Replace this sample copy with content returned by the directory API.</p>
+          <div class="mt-4 sm:mt-5 flex items-center justify-between gap-3 border-t border-[#E4E9ED] pt-3.5 sm:pt-4"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-[#404944]"><svg class="h-4 w-4 text-[#00714D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18m9-9H3"/></svg>Material guide</span><button type="button" class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#006C49] transition hover:bg-[#F0F4F8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]" aria-label="View Aluminum Can guide (placeholder)">View guide <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Empty state placeholder for the future search/filter implementation -->
+    <div id="empty-grid" class="hidden mt-5 rounded-3xl border border-dashed border-[#C9D8D1] bg-white px-5 py-10 sm:px-10 text-center" role="status">
+      <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0F4F8] text-[#006C49]" aria-hidden="true"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5M8 10.5h5"/></svg></span>
+      <h3 class="text-base sm:text-lg font-bold text-[#003527]">No materials found</h3>
+      <p class="mx-auto mt-2 max-w-md text-xs sm:text-sm leading-6 text-[#404944]">Try another search term or choose a different category.</p>
+      <button type="button" class="mt-4 sm:mt-5 inline-flex items-center justify-center rounded-xl bg-[#006C49] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#00583C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">Clear search and filters</button>
+    </div>
+
+    <!-- Loading skeleton placeholder for future API integration -->
+    <div id="loading-grid" class="hidden mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Loading materials" aria-busy="true">
+      <div class="h-64 animate-pulse rounded-2xl border border-[#E4E9ED] bg-white p-5 motion-reduce:animate-none"><div class="h-12 w-12 rounded-2xl bg-[#F0F4F8]"></div><div class="mt-5 h-4 w-2/3 rounded bg-[#F0F4F8]"></div><div class="mt-3 h-3 w-full rounded bg-[#F0F4F8]"></div><div class="mt-2 h-3 w-4/5 rounded bg-[#F0F4F8]"></div><div class="mt-7 h-9 rounded-xl bg-[#F0F4F8]"></div></div>
+      <div class="h-64 animate-pulse rounded-2xl border border-[#E4E9ED] bg-white p-5 motion-reduce:animate-none"><div class="h-12 w-12 rounded-2xl bg-[#F0F4F8]"></div><div class="mt-5 h-4 w-2/3 rounded bg-[#F0F4F8]"></div><div class="mt-3 h-3 w-full rounded bg-[#F0F4F8]"></div><div class="mt-2 h-3 w-4/5 rounded bg-[#F0F4F8]"></div><div class="mt-7 h-9 rounded-xl bg-[#F0F4F8]"></div></div>
+      <div class="hidden h-64 animate-pulse rounded-2xl border border-[#E4E9ED] bg-white p-5 motion-reduce:animate-none xl:block"><div class="h-12 w-12 rounded-2xl bg-[#F0F4F8]"></div><div class="mt-5 h-4 w-2/3 rounded bg-[#F0F4F8]"></div><div class="mt-3 h-3 w-full rounded bg-[#F0F4F8]"></div><div class="mt-2 h-3 w-4/5 rounded bg-[#F0F4F8]"></div><div class="mt-7 h-9 rounded-xl bg-[#F0F4F8]"></div></div>
+    </div>
+  </section>
+
+  <!-- Quick help panel -->
+  <aside class="flex flex-col gap-4 sm:gap-5 rounded-2xl border border-[#D5E9DF] bg-[#F0F9F5] p-5 sm:p-6 sm:flex-row sm:items-start" aria-labelledby="directory-help-title">
+    <span class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#006C49] shadow-sm" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.8-2.4 2.1-2.4 4m0 3h.01"/></svg></span>
+    <div class="min-w-0 flex-1">
+      <h2 id="directory-help-title" class="font-bold text-[#003527] text-sm sm:text-base">Can't find a material?</h2>
+      <p class="mt-1 text-xs sm:text-sm leading-6 text-[#404944]">Try a simpler search term, browse another category, or use Identify Material to start with a photo.</p>
+    </div>
+    <a routerLink="/user/identify" class="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#B7DCCB] bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-[#006C49] transition hover:border-[#006C49] hover:bg-[#E6F6EE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] self-start sm:self-auto">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h2l1.2-1.5h5.6L16 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12" r="3.5"/></svg>
+      Identify a material
+    </a>
+  </aside>
+</div>

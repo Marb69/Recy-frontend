@@ -15,6 +15,23 @@ export const USERROUTES: Routes = [
         path: 'home',
         loadComponent: () => import('./home/pages/home/home').then((m) => m.Home),
       },
+      {
+        path: 'identify',
+        loadComponent: () => import('./identify/pages/identify-materials/identify-materials').then((m) => m.IdentifyMaterials),
+      },{
+
+
+         path:'directory',
+         loadComponent: () => import('./Material/pages/material-directory/material-directory').then((m)=>m.MaterialDirectory)
+      },{
+
+          path:'junkshops',
+          loadComponent: () => import('./find-junkshop/pages/find-junkshop/find-junkshop').then((m)=>m.FindJunkshop)
+      },{
+
+         path: 'estimator',
+         loadComponent: () => import ('./value-estimator/pages/value-estimator/value-estimator').then((m)=>m.ValueEstimator)
+      }
     ],
   },
 ];
