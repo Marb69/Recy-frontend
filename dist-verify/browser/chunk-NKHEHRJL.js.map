@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/features/auth/auth.routes.ts"],
+  "sourcesContent": ["import { Routes } from \"@angular/router\";\r\n\r\nexport const AUTHROUTES:Routes = [\r\n\r\n\r\n     {\r\n\r\n         path:'login',\r\n         loadComponent: ()=>import ('./login/login').then((m)=>m.LoginPage)\r\n     },{\r\n\r\n         path:'register',\r\n         loadComponent: ()=>import ('./register/register').then((m)=>m.RegisterPage)\r\n     }\r\n]"],
+  "mappings": ";;;AAEO,IAAM,aAAoB;EAG5B;IAEI,MAAK;IACL,eAAe,MAAI,OAAQ,qBAAe,EAAE,KAAK,CAAC,MAAI,EAAE,SAAS;;EACnE;IAEE,MAAK;IACL,eAAe,MAAI,OAAQ,qBAAqB,EAAE,KAAK,CAAC,MAAI,EAAE,YAAY;;;",
+  "names": []
+}

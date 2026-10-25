@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/layout/admin-layout/admin-root-layout/admin-root-layout.css"],
+  "sourcesContent": [":host {\r\n  display: block;\r\n  min-height: 100vh;\r\n  --admin-content-bottom-space: 24px;\r\n}\r\n\r\n/* Mobile drawer backdrop: above topbar (z-30), below sidebar (z-50) */\r\n.admin-backdrop {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 40;\r\n  background: rgb(0 0 0 / 40%);\r\n  backdrop-filter: blur(2px);\r\n}\r\n\r\n/* Drawer only exists on mobile — never block the desktop layout */\r\n@media (min-width: 761px) {\r\n  .admin-backdrop {\r\n    display: none;\r\n  }\r\n}\r\n\r\n@media (max-width: 760px) {\r\n  :host {\r\n    --admin-content-bottom-space: calc(74px + env(safe-area-inset-bottom));\r\n  }\r\n}\r\n"],
+  "mappings": ";AAAA;AACE,WAAA;AACA,cAAA;AACA,gCAAA;AACF;AAGA,CAAA;AACE,YAAA;AACA,SAAA;AACA,WAAA;AACA,cAAA,IAAA,EAAA,EAAA,EAAA,EAAA;AACA,2BAAA,KAAA;AAAA,mBAAA,KAAA;AACF;AAGA,QAAA,WAAA;AACE,GAVF;AAWI,aAAA;AACF;AACF;AAEA,QAAA,WAAA;AACE;AACE,kCAAA,KAAA,KAAA,EAAA,IAAA;AACF;AACF;",
+  "names": []
+}

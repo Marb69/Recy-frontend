@@ -1,0 +1,66 @@
+<div class="px-4 sm:px-6 pt-6 pb-10 max-[760px]:px-3 max-[480px]:px-2.5">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <div class="text-[10px] font-bold tracking-[.08em] text-[#087457] mb-1">CATALOG & STANDARD GRADES</div>
+      <h1 class="text-[28px] font-extrabold text-[#143d35] leading-[1.15] tracking-[-.03em] mb-2">Material Management</h1>
+      <p class="text-[13px] text-[#687776] leading-[1.4]">View and manage accepted recyclable materials and their availability.</p>
+    </div>
+    <button class="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-[#075340] text-white text-[12px] font-semibold px-4 py-2.5 shadow-[0_2px_6px_rgb(7_83_64/20%)] hover:bg-[#064d3e] transition-colors shrink-0">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Material
+    </button>
+  </div>
+
+  <!-- Category filters -->
+  <div class="flex flex-wrap gap-2 mb-5">
+    <button class="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-[#075340] text-white text-[12px] font-semibold px-4 py-2 transition-colors">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      All Materials
+    </button>
+    <button class="cursor-pointer rounded-lg bg-white border border-[#e8efef] text-[#173f36] text-[12px] font-semibold px-4 py-2 hover:bg-[#f4f8fb] transition-colors">Plastic</button>
+    <button class="cursor-pointer rounded-lg bg-white border border-[#e8efef] text-[#173f36] text-[12px] font-semibold px-4 py-2 hover:bg-[#f4f8fb] transition-colors">Metal</button>
+    <button class="cursor-pointer rounded-lg bg-white border border-[#e8efef] text-[#173f36] text-[12px] font-semibold px-4 py-2 hover:bg-[#f4f8fb] transition-colors">Paper</button>
+    <button class="cursor-pointer rounded-lg bg-white border border-[#e8efef] text-[#173f36] text-[12px] font-semibold px-4 py-2 hover:bg-[#f4f8fb] transition-colors">Glass</button>
+    <button class="cursor-pointer rounded-lg bg-white border border-[#e8efef] text-[#173f36] text-[12px] font-semibold px-4 py-2 hover:bg-[#f4f8fb] transition-colors">E-Waste</button>
+    <button class="cursor-pointer rounded-lg bg-white border border-[#e8efef] text-[#173f36] text-[12px] font-semibold px-4 py-2 hover:bg-[#f4f8fb] transition-colors">Fabric</button>
+  </div>
+
+  <!-- Search and filter bar -->
+  <div class="flex flex-col sm:flex-row gap-3 mb-5">
+    <div class="relative flex-1">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#687776]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input 
+        type="text" 
+        placeholder="Search by material name or category..." 
+        class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-[13px] text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]"
+      />
+    </div>
+    <div class="relative sm:w-[140px]">
+      <select class="cursor-pointer w-full appearance-none pl-3 pr-9 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-[13px] text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]">
+        <option>Status: All</option>
+        <option>Active</option>
+        <option>Inactive</option>
+      </select>
+      <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#687776] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] overflow-hidden">
+    <!-- Table header -->
+    <div class="grid grid-cols-[2fr_1fr_1fr_1fr_100px] gap-4 px-6 py-3.5 bg-[#f8fafb] border-b border-[#e8efef] max-[900px]:hidden">
+      <div class="text-[11px] font-bold tracking-[.06em] text-[#485756]">MATERIAL</div>
+      <div class="text-[11px] font-bold tracking-[.06em] text-[#485756]">CATEGORY</div>
+      <div class="text-[11px] font-bold tracking-[.06em] text-[#485756]">STATUS</div>
+      <div class="text-[11px] font-bold tracking-[.06em] text-[#485756]">UPDATED</div>
+      <div class="text-[11px] font-bold tracking-[.06em] text-[#485756]">ACTIONS</div>
+    </div>
+
+    <!-- Empty state / Error -->
+    <div class="text-center py-16 px-6">
+      <p class="text-[13px] font-semibold text-[#b03030] mb-3">The material request could not be completed.</p>
+      <button class="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-[11px] font-semibold px-4 py-2 hover:bg-[#f4f7f9] transition-colors">Retry</button>
+    </div>
+  </div>
+</div>

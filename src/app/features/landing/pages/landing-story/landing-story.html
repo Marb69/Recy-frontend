@@ -1,0 +1,271 @@
+<section
+  class="section-dark scroll-mt-22.5 bg-forest py-[clamp(2.5rem,5vw,4.5rem)] text-paper"
+  id="how-it-works"
+  aria-labelledby="how-title"
+>
+  <div
+    class="wrap grid grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] items-center gap-[clamp(2rem,5vw,4.5rem)] max-[900px]:grid-cols-1"
+  >
+    <figure class="relative max-[900px]:max-w-120" data-reveal>
+      <img
+        class="relative z-1 aspect-4/5 h-auto w-full object-cover"
+        src="images/landing/plastic-flakes.jpg"
+        alt="Sorted PET plastic flakes ready for processing"
+        width="1920"
+        height="1280"
+        loading="lazy"
+      />
+      <figcaption class="mt-[.8rem] text-[.8125rem] text-[#9eb8ad]">
+        Sorted PET flakes. Photo: TOP PLASTIC, CC BY-SA 4.0.
+      </figcaption>
+    </figure>
+    <div data-reveal>
+      <h2 id="how-title" class="max-w-[14ch] text-[clamp(2.2rem,4vw,3.9rem)] text-paper">
+        From a photo to a clearer next step.
+      </h2>
+      <p class="mt-5 max-w-[50ch] text-[1.125rem] leading-[1.65] text-[#b9cec5]">
+        No guesswork in the bin. RecycLens walks you through the same three questions every time.
+      </p>
+      <ol class="mt-[2.2rem] grid gap-6">
+        <li class="grid grid-cols-[44px_1fr] items-start gap-4 max-[640px]:grid-cols-[38px_1fr] max-[640px]:gap-[.8rem]">
+          <span
+            class="grid h-11 w-11 place-items-center rounded-full border border-[rgba(108,248,187,.35)] font-display text-[1.35rem] text-mint max-[640px]:h-9.5 max-[640px]:w-9.5 max-[640px]:text-[1.2rem]"
+            >1</span
+          >
+          <div>
+            <h3 class="text-[1.02rem] text-white">Frame the item</h3>
+            <p class="mt-[.2rem] text-base leading-normal text-[#b7ccc3]">
+              Take a clear photo against a plain background. Include the base, label, or cap when it helps.
+            </p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[44px_1fr] items-start gap-4 max-[640px]:grid-cols-[38px_1fr] max-[640px]:gap-[.8rem]">
+          <span
+            class="grid h-11 w-11 place-items-center rounded-full border border-[rgba(108,248,187,.35)] font-display text-[1.35rem] text-mint max-[640px]:h-9.5 max-[640px]:w-9.5 max-[640px]:text-[1.2rem]"
+            >2</span
+          >
+          <div>
+            <h3 class="text-[1.02rem] text-white">Read the guidance</h3>
+            <p class="mt-[.2rem] text-base leading-normal text-[#b7ccc3]">
+              See the likely material and the preparation steps that give it the best chance of being accepted.
+            </p>
+          </div>
+        </li>
+        <li class="grid grid-cols-[44px_1fr] items-start gap-4 max-[640px]:grid-cols-[38px_1fr] max-[640px]:gap-[.8rem]">
+          <span
+            class="grid h-11 w-11 place-items-center rounded-full border border-[rgba(108,248,187,.35)] font-display text-[1.35rem] text-mint max-[640px]:h-9.5 max-[640px]:w-9.5 max-[640px]:text-[1.2rem]"
+            >3</span
+          >
+          <div>
+            <h3 class="text-[1.02rem] text-white">Choose what happens next</h3>
+            <p class="mt-[.2rem] text-base leading-normal text-[#b7ccc3]">
+              Recycle it, reuse it, repair it, or set it aside for a junkshop. The decision stays yours.
+            </p>
+          </div>
+        </li>
+      </ol>
+      <p class="mt-[2.2rem] max-w-[52ch] text-sm leading-normal text-[#9eb8ad]">
+        Results are suggestions. Different junkshops and collection points accept different things, so confirm
+        before you travel.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="scroll-mt-22.5 py-[clamp(2.5rem,5vw,4.5rem)]" id="materials" aria-labelledby="materials-title">
+  <div class="wrap">
+    <div
+      class="mb-[2.2rem] grid grid-cols-[1.15fr_.85fr] items-end gap-8 max-[900px]:grid-cols-1"
+      data-reveal
+    >
+      <h2 id="materials-title" class="max-w-[13ch] text-[clamp(2.2rem,4vw,3.9rem)]">
+        Four materials. Different rules.
+      </h2>
+      <p
+        class="max-w-[44ch] justify-self-end text-[1.125rem] leading-[1.6] text-muted-ink max-[900px]:justify-self-start"
+      >
+        What you do with an item depends on what it is made of. Start with the material, then check local
+        acceptance.
+      </p>
+    </div>
+    <div
+      class="material-strip flex h-130 max-[900px]:grid max-[900px]:h-auto max-[900px]:grid-cols-2 max-[900px]:gap-[.9rem]"
+    >
+      @for (material of materials; track material.key) {
+        <article
+          class="material-panel group relative flex min-w-0 flex-1 flex-col overflow-hidden bg-forest hover:grow-[1.7] focus-visible:grow-[1.7]"
+          tabindex="0"
+          data-reveal
+        >
+          <img
+            class="min-h-0 w-full flex-1 object-cover transition-transform duration-600 group-hover:scale-[1.04] group-focus-visible:scale-[1.04] max-[900px]:aspect-4/5 max-[900px]:h-auto"
+            [src]="material.image"
+            [alt]="material.alt"
+            width="1200"
+            height="1500"
+            loading="lazy"
+          />
+          <div class="bg-forest px-[1.2rem] pb-[1.3rem] pt-[1.15rem] text-paper">
+            <h3 class="font-display text-2xl leading-none text-white">{{ material.name }}</h3>
+            <p class="mt-[.3rem] text-[.8125rem] font-bold text-mint">{{ material.examples }}</p>
+            <p
+              class="material-prep mt-0 max-h-0 overflow-hidden text-[.875rem] leading-[1.45] text-[#b7ccc3] opacity-[0] transition-[max-height,opacity,margin] duration-350 group-hover:mt-[.45rem] group-hover:max-h-20 group-hover:opacity-100 group-focus-visible:mt-[.45rem] group-focus-visible:max-h-20 group-focus-visible:opacity-100 max-[900px]:mt-[.45rem] max-[900px]:max-h-none max-[900px]:opacity-100 [@media(hover:none)]:mt-[.45rem] [@media(hover:none)]:max-h-none [@media(hover:none)]:opacity-100"
+            >
+              {{ material.prep }}
+            </p>
+          </div>
+        </article>
+      }
+    </div>
+    <p class="mt-[1.2rem] max-w-[72ch] text-sm leading-normal text-[#5c6a64]">
+      Material categories are a starting point, not a promise that a junkshop or collection point will accept
+      the item.
+    </p>
+  </div>
+</section>
+
+<section class="scroll-mt-22.5 py-[clamp(2.5rem,4.5vw,4rem)]" id="reuse" aria-labelledby="reuse-title">
+  <div
+    class="wrap grid grid-cols-[minmax(0,.95fr)_minmax(0,1.05fr)] items-center gap-[clamp(2rem,5vw,5rem)] max-[900px]:grid-cols-1"
+  >
+    <div data-reveal>
+      <h2 id="reuse-title" class="max-w-[13ch] text-[clamp(2.2rem,4vw,3.9rem)]">
+        Not all waste needs to be waste.
+      </h2>
+      <p class="mt-5 max-w-[50ch] text-[1.125rem] leading-[1.65] text-muted-ink">
+        Some items still have a job to do. Before recycling, consider whether repair, refill, or a small reuse
+        project makes more sense.
+      </p>
+      <div class="mt-[1.9rem] grid gap-[1.15rem]">
+        <div>
+          <h3 class="font-display text-[1.375rem] text-forest">Repair first</h3>
+          <p class="mt-[.2rem] text-base leading-normal text-muted-ink">
+            A sturdy shoe, a working appliance, or a loose chair can often outlast a quick replacement.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-display text-[1.375rem] text-forest">Repurpose with a plan</h3>
+          <p class="mt-[.2rem] text-base leading-normal text-muted-ink">
+            Glass jars, fabric, and wood offcuts can become storage or fixtures if you have a safe use in mind.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-display text-[1.375rem] text-forest">Keep it local</h3>
+          <p class="mt-[.2rem] text-base leading-normal text-muted-ink">
+            Local makers and repairers can turn familiar materials into something useful for the community.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div
+      class="relative grid grid-cols-[minmax(0,1.4fr)_minmax(0,.6fr)] items-start gap-4 max-[900px]:max-w-140 max-[640px]:grid-cols-2"
+      data-reveal
+    >
+      <figure class="relative z-1 max-[640px]:col-span-full">
+        <img
+          class="aspect-5/4 h-auto w-full object-cover"
+          src="images/landing/reuse-repair.jpg"
+          alt="A shoemaker repairing a shoe at a roadside workbench"
+          width="1920"
+          height="1525"
+          loading="lazy"
+        />
+        <figcaption class="mt-[.65rem] text-[.8125rem] text-[#5c6a64]">
+          Repair keeps usable things in circulation.
+        </figcaption>
+      </figure>
+      <div
+        class="relative z-1 mt-14 grid gap-4 max-[640px]:col-span-full max-[640px]:mt-0 max-[640px]:grid-cols-2"
+      >
+        <figure>
+          <img
+            class="aspect-square h-auto w-full object-cover"
+            src="images/landing/reuse-lamp.jpg"
+            alt="A pendant lamp made from an upcycled glass bottle"
+            width="2048"
+            height="1536"
+            loading="lazy"
+          />
+        </figure>
+        <figure>
+          <img
+            class="aspect-square h-auto w-full object-cover"
+            src="images/landing/reuse-craft.jpg"
+            alt="Handmade bags and products at a local craft display"
+            width="1920"
+            height="1440"
+            loading="lazy"
+          />
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section
+  class="section-dark grid scroll-mt-22.5 grid-cols-2 bg-forest text-paper max-[900px]:grid-cols-1"
+  id="junkshops"
+  aria-labelledby="junkshops-title"
+>
+  <figure
+    class="relative min-h-160 overflow-hidden max-[900px]:min-h-105 max-[640px]:min-h-75"
+    data-reveal
+  >
+    <img
+      class="h-full w-full object-cover"
+      src="images/landing/junkshop.jpg"
+      alt="A junkshop yard filled with sorted scrap materials"
+      width="1920"
+      height="1095"
+      loading="lazy"
+    />
+    <figcaption
+      class="absolute bottom-[1.1rem] left-[clamp(1.25rem,4vw,3.5rem)] bg-[rgba(0,53,39,.9)] px-[.6rem] py-[.4rem] text-[.8125rem] text-[#c7d8d0]"
+    >
+      Photo: Björn Söderlund / Sw3dPix, CC BY-SA 4.0.
+    </figcaption>
+  </figure>
+  <div
+    class="flex flex-col justify-center px-[clamp(1.5rem,5vw,4.5rem)] py-[clamp(3rem,6vw,5.5rem)] max-[640px]:px-5 max-[640px]:py-10"
+    data-reveal
+  >
+    <h2 id="junkshops-title" class="max-w-[15ch] text-[clamp(2.2rem,4vw,3.9rem)] text-paper">
+      Before the trip, know what you're carrying.
+    </h2>
+    <p class="mt-5 max-w-[50ch] text-[1.125rem] leading-[1.65] text-[#b9cec5]">
+      Junkshops buy different materials at different times. RecycLens is building a directory to help you find
+      nearby shops and understand what they commonly accept.
+    </p>
+    <ul class="mt-[1.8rem] grid gap-[.85rem]">
+      <li
+        class="relative pl-5 text-base leading-normal text-[#d2e2da] before:absolute before:left-0 before:top-[.5em] before:h-2 before:w-2 before:bg-mint before:content-['']"
+      >
+        See shops that handle the material you have.
+      </li>
+      <li
+        class="relative pl-5 text-base leading-normal text-[#d2e2da] before:absolute before:left-0 before:top-[.5em] before:h-2 before:w-2 before:bg-mint before:content-['']"
+      >
+        Learn what to clean, separate, or remove first.
+      </li>
+      <li
+        class="relative pl-5 text-base leading-normal text-[#d2e2da] before:absolute before:left-0 before:top-[.5em] before:h-2 before:w-2 before:bg-mint before:content-['']"
+      >
+        Ask about current rates and minimum quantities before you travel.
+      </li>
+    </ul>
+    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+      <a
+        class="inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-mint px-[1.6rem] text-base font-bold leading-none text-forest no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-white"
+        routerLink="/login"
+      >
+        Get started
+        <svg class="h-4.5 w-4.5" lucideArrowRight aria-hidden="true"></svg>
+      </a>
+      <span class="text-sm text-[#a8c1b7]">In development for Tagum City</span>
+    </div>
+    <p class="mt-[1.8rem] max-w-[50ch] text-sm leading-[1.55] text-[#9eb8ad]">
+      Prices are set by each junkshop, not by RecycLens. Always confirm the current rate and accepted items
+      directly with the shop.
+    </p>
+  </div>
+</section>

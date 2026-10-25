@@ -1,0 +1,75 @@
+<div
+  class="profile-menu"
+  [class.profile-menu--sidebar]="variant === 'sidebar'"
+  [class.profile-menu--header]="variant === 'header'"
+>
+  <button
+    #trigger
+    type="button"
+    class="profile-trigger"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="open"
+    [attr.aria-controls]="open ? menuId : null"
+    [attr.aria-label]="variant === 'header' ? 'Open account menu' : null"
+    (click)="onTriggerClick()"
+    (keydown.arrowdown)="onTriggerArrow('first')"
+    (keydown.arrowup)="onTriggerArrow('last')"
+  >
+    <ng-container *ngTemplateOutlet="avatarMark"></ng-container>
+
+    @if (variant === 'sidebar') {
+      <span class="min-w-0 flex-1 text-left">
+        <span class="block truncate text-[13px] font-semibold leading-tight text-ink">{{
+          account.displayName
+        }}</span>
+        <span class="mt-0.5 block truncate text-[11.5px] leading-tight text-muted-ink">{{
+          account.email
+        }}</span>
+      </span>
+      <span class="profile-chevron" aria-hidden="true">
+        <svg lucideChevronDown focusable="false"></svg>
+      </span>
+    }
+  </button>
+
+  @if (open) {
+    <div class="profile-panel">
+      <div class="profile-identity">
+        <ng-container *ngTemplateOutlet="avatarMark"></ng-container>
+        <span class="min-w-0">
+          <span class="profile-identity__name">{{ account.displayName }}</span>
+          <span class="profile-identity__email">{{ account.email }}</span>
+        </span>
+      </div>
+
+      <div
+        class="profile-actions"
+        [id]="menuId"
+        role="menu"
+        aria-label="Account actions"
+        (keydown)="onMenuKeydown($event)"
+      >
+        <button #menuItem type="button" role="menuitem" class="profile-action" (click)="signOut()">
+          <span class="profile-action__icon" aria-hidden="true">
+            <svg lucideLogOut focusable="false"></svg>
+          </span>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </div>
+  }
+
+  <ng-template #avatarMark>
+    <span class="profile-avatar" aria-hidden="true">
+      @if (account.avatarUrl) {
+        <img [src]="account.avatarUrl" alt="" />
+      } @else if (account.avatarInitial) {
+        <span>{{ account.avatarInitial }}</span>
+      } @else {
+        <span class="profile-avatar__fallback">
+          <svg lucideUserRound focusable="false"></svg>
+        </span>
+      }
+    </span>
+  </ng-template>
+</div>

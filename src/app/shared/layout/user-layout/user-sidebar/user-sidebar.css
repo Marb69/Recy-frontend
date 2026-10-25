@@ -1,0 +1,271 @@
+/*
+ * The component's own box would trap the desktop <aside> at content height
+ * (white panel + border stopping mid-screen, profile unable to pin to the
+ * bottom). display:contents makes the host transparent so the aside becomes a
+ * direct flex child of the app shell and stretches to full viewport height.
+ * Fixed-position mobile chrome is unaffected.
+ */
+:host {
+  display: contents;
+}
+
+/* =====================================================================
+   Desktop sidebar navigation
+   Base:   muted label, soft mist icon tile.
+   Hover:  light mist wash + mint-tinted tile (inactive items only).
+   Focus:  visible forest outline, offset outside the pill.
+   Active: solid brand green, white label, mint icon, subtle shadow.
+   ===================================================================== */
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem; /* 44px */
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--color-muted-ink, #404944);
+  font-size: 0.8125rem; /* 13px */
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.sidebar-link:hover {
+  background-color: var(--color-mist, #f0f4f8);
+  color: var(--color-forest, #003527);
+}
+
+.sidebar-link:focus-visible {
+  outline: 2px solid var(--color-forest, #003527);
+  outline-offset: 2px;
+}
+
+/* Icon tile ------------------------------------------------------- */
+.sidebar-link-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.25rem; /* 36px */
+  height: 2.25rem;
+  border-radius: 0.625rem;
+  background-color: var(--color-mist, #f0f4f8);
+  color: #586863;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.sidebar-link-icon svg {
+  width: 1.125rem; /* 18px */
+  height: 1.125rem;
+  stroke-width: 1.75;
+}
+
+.sidebar-link:hover .sidebar-link-icon {
+  background-color: #e3f5ec;
+  color: var(--color-leaf, #006c49);
+}
+
+/* Label ----------------------------------------------------------- */
+.sidebar-link-label {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Active page ----------------------------------------------------- */
+.sidebar-link.is-active {
+  background-color: var(--color-leaf, #006c49);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgb(0 108 73 / 18%);
+}
+
+.sidebar-link.is-active .sidebar-link-icon {
+  background-color: rgb(255 255 255 / 16%);
+  color: var(--color-mint, #6cf8bb);
+}
+
+/* Keep the active fill intact while hovering it. */
+.sidebar-link.is-active:hover {
+  background-color: var(--color-leaf-deep, #00714d);
+  color: #ffffff;
+}
+
+/* =====================================================================
+   Mobile bottom navigation
+   Five equal columns. The centre tab carries the raised scan action; its
+   circular button is absolutely positioned inside the tab so it can sit
+   above the bar without being clipped and without blocking content.
+   ===================================================================== */
+
+.mobile-bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  border-top: 1px solid var(--color-line, #e4e9ed);
+  border-radius: 1rem 1rem 0 0;
+  background-color: #ffffff;
+  box-shadow: 0 -6px 20px rgb(0 53 39 / 6%);
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.mobile-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mobile-nav-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  min-height: 4.25rem; /* 68px */
+  padding: 0.5rem 0.25rem;
+  color: #52665e;
+  font-size: 0.625rem; /* 10px on the narrowest phones */
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 160ms ease;
+}
+
+.mobile-nav-icon {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  transition: transform 160ms ease;
+}
+
+.mobile-nav-icon svg {
+  width: 1.375rem; /* 22px */
+  height: 1.375rem;
+  stroke-width: 1.8;
+}
+
+.mobile-nav-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 22.5rem) {
+  .mobile-nav-link {
+    font-size: 0.6875rem; /* 11px once a tab is wide enough */
+  }
+}
+
+.mobile-nav-link.is-active {
+  color: var(--color-leaf, #006c49);
+}
+
+.mobile-nav-link.is-active .mobile-nav-label {
+  font-weight: 700;
+}
+
+/* Raised centre action -------------------------------------------- */
+.mobile-nav-scanner {
+  justify-content: flex-end;
+  padding-top: 0;
+}
+
+.mobile-nav-fab {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5625rem; /* 25px: clears the Scan label, protrudes ~17px */
+  display: grid;
+  place-items: center;
+  width: 3.75rem; /* 60px */
+  height: 3.75rem;
+  margin-left: -1.875rem;
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  background-color: var(--color-leaf, #006c49);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgb(0 53 39 / 22%);
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.mobile-nav-fab svg {
+  width: 1.625rem; /* 26px */
+  height: 1.625rem;
+  stroke-width: 1.9;
+}
+
+/* Keyboard focus --------------------------------------------------- */
+.mobile-nav-link:focus-visible {
+  outline: 2px solid var(--color-forest, #003527);
+  outline-offset: -2px;
+  border-radius: 0.75rem;
+}
+
+.mobile-nav-scanner:focus-visible {
+  outline: none;
+}
+
+.mobile-nav-scanner:focus-visible .mobile-nav-fab {
+  outline: 3px solid var(--color-forest, #003527);
+  outline-offset: 3px;
+}
+
+/* Pointer feedback ------------------------------------------------- */
+@media (hover: hover) {
+  .mobile-nav-link:hover {
+    color: var(--color-forest, #003527);
+  }
+
+  .mobile-nav-link.is-active:hover {
+    color: var(--color-leaf, #006c49);
+  }
+
+  .mobile-nav-scanner:hover .mobile-nav-fab {
+    background-color: var(--color-leaf-deep, #00714d);
+    box-shadow: 0 8px 20px rgb(0 53 39 / 26%);
+  }
+}
+
+.mobile-nav-link:active .mobile-nav-icon {
+  transform: scale(0.92);
+}
+
+.mobile-nav-scanner:active .mobile-nav-fab {
+  transform: scale(0.95);
+  background-color: var(--color-leaf-deep, #00714d);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-link,
+  .sidebar-link-icon,
+  .mobile-nav-link,
+  .mobile-nav-icon,
+  .mobile-nav-fab {
+    transition: none;
+  }
+
+  .mobile-nav-link:active .mobile-nav-icon,
+  .mobile-nav-scanner:active .mobile-nav-fab {
+    transform: none;
+  }
+}

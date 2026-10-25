@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+aside {
+  overscroll-behavior: contain;
+}
+
+/*
+ * Mobile drawer (<=760px):
+ * fixed left slide-in, z-50 sits above the topbar (z-30) and backdrop (z-40),
+ * so the close button is always tappable. Hidden via transform + visibility
+ * so off-screen links are not tab-focusable while closed.
+ */
+@media (max-width: 760px) {
+  aside {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    width: min(260px, 85vw);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    box-shadow: 4px 0 16px rgb(25 51 62 / 12%);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 200ms ease,
+      visibility 0s linear 200ms;
+  }
+
+  aside.open {
+    transform: translateX(0);
+    visibility: visible;
+    transition:
+      transform 200ms ease,
+      visibility 0s linear 0s;
+  }
+}

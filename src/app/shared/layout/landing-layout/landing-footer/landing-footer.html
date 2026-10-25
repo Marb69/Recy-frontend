@@ -1,0 +1,211 @@
+
+<footer class="bg-paper pb-6 pt-[clamp(3rem,6vw,4.5rem)]">
+  <div class="wrap">
+    <div
+      class="grid grid-cols-[1.6fr_.7fr_.7fr_1.2fr] gap-8 max-[900px]:grid-cols-2 max-[640px]:grid-cols-1"
+      data-reveal
+    >
+      <div class="max-[900px]:col-span-full max-[640px]:col-span-1">
+        <a class="mb-4 inline-flex items-center gap-[.6rem] no-underline" routerLink="/" aria-label="RecycLens home">
+          <span
+            class="grid h-9.5 w-9.5 place-items-center rounded-[9px] bg-forest text-mint"
+            aria-hidden="true"
+          >
+            <svg class="h-6 w-6" viewBox="0 0 32 32" fill="none">
+              <circle cx="14" cy="14" r="7.5" stroke="currentColor" stroke-width="2" />
+              <path d="M20 20l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path
+                d="M14 9.5c2.2 0 4 1.8 4 4 0 2.2-1.8 4-4 4-1.7 0-3.1-1-3.7-2.4"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span class="text-[1.375rem] font-extrabold tracking-tighter text-forest">
+            Recyc<span class="text-leaf">Lens</span>
+          </span>
+        </a>
+        <p class="max-w-[34ch] text-base leading-[1.55] text-muted-ink">
+          Waste identification, preparation guidance, and reuse ideas for everyday items in Tagum City.
+        </p>
+        <p class="mt-[.9rem] flex items-center gap-[.4rem] text-sm font-semibold text-forest">
+          <svg class="h-3.75 w-3.75 text-leaf" lucideMapPin aria-hidden="true"></svg>
+          Tagum City, Davao del Norte
+        </p>
+      </div>
+
+      <nav aria-labelledby="footer-product">
+        <h3 id="footer-product" class="mb-4 text-sm font-extrabold text-forest">Product</h3>
+        <ul class="grid gap-[.65rem]">
+          <li>
+            <a class="text-base text-muted-ink no-underline hover:text-leaf hover:underline hover:underline-offset-2" href="#features"
+              >Identify waste</a
+            >
+          </li>
+          <li>
+            <a class="text-base text-muted-ink no-underline hover:text-leaf hover:underline hover:underline-offset-2" href="#how-it-works"
+              >How it works</a
+            >
+          </li>
+          <li>
+            <a class="text-base text-muted-ink no-underline hover:text-leaf hover:underline hover:underline-offset-2" href="#materials"
+              >Materials</a
+            >
+          </li>
+          <li>
+            <a class="text-base text-muted-ink no-underline hover:text-leaf hover:underline hover:underline-offset-2" href="#junkshops"
+              >Junkshops</a
+            >
+          </li>
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-account">
+        <h3 id="footer-account" class="mb-4 text-sm font-extrabold text-forest">Account</h3>
+        <ul class="grid gap-[.65rem]">
+          <li>
+            <a class="text-base text-muted-ink no-underline hover:text-leaf hover:underline hover:underline-offset-2" routerLink="/login"
+              >Sign in</a
+            >
+          </li>
+          <li>
+            <a class="text-base text-muted-ink no-underline hover:text-leaf hover:underline hover:underline-offset-2" routerLink="/register"
+              >Create account</a
+            >
+          </li>
+          <li>
+            <a class="text-base text-muted-ink no-underline hover:text-leaf hover:underline hover:underline-offset-2" href="#reuse"
+              >Reuse ideas</a
+            >
+          </li>
+        </ul>
+      </nav>
+
+      <div>
+        <h3 class="mb-4 text-sm font-extrabold text-forest">Good to know</h3>
+        <p class="text-sm leading-normal text-muted-ink">
+          RecycLens offers guidance, not a guarantee. Local rules and junkshop acceptance can change.
+        </p>
+        <p class="mt-[.7rem] text-sm leading-normal text-muted-ink">
+          Prices, when shown, are set by individual junkshops.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-wrap items-start justify-between gap-6">
+      <p class="text-[.8125rem] text-muted-ink">
+        © {{ currentYear }} RecycLens. Built for better everyday waste decisions.
+      </p>
+      <details class="max-w-180 text-[.8125rem] text-muted-ink">
+        <summary class="cursor-pointer font-bold text-forest">Photography credits</summary>
+        <p class="mt-[.6rem] leading-normal">
+          Photography is used under CC BY-SA 4.0, CC BY 4.0, CC BY 2.0, and CC0. Follow each source link for
+          license details and full attribution.
+        </p>
+        <ul class="mt-[.6rem] grid gap-[.35rem]">
+          <li>
+            <a
+              class="underline underline-offset-2 hover:text-leaf"
+              href="https://commons.wikimedia.org/wiki/File:Bales_of_PET_bottles_closeup.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              >PET bottle bales</a
+            >
+            — Grendelkhan, CC BY-SA 4.0
+          </li>
+          <li>
+            <a
+              class="underline underline-offset-2 hover:text-leaf"
+              href="https://commons.wikimedia.org/wiki/File:FLAKES.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              >PET flakes</a
+            >
+            — TOP PLASTIC, CC BY-SA 4.0
+          </li>
+          <li>
+            <a
+              class="underline underline-offset-2 hover:text-leaf"
+              href="https://commons.wikimedia.org/wiki/File:Cardboard_boxes_by_Henry_S%C3%B6derlund.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Cardboard boxes</a
+            >
+            — Henry Söderlund, CC BY 2.0
+          </li>
+          <li>
+            <a
+              class="underline underline-offset-2 hover:text-leaf"
+              href="https://commons.wikimedia.org/wiki/File:Glass_jars_and_bottles_20190217.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Glass jars and bottles</a
+            >
+            — Santeri Viinamäki, CC BY-SA 4.0
+          </li>
+          <li>
+            <a
+              class="underline underline-offset-2 hover:text-leaf"
+              href="https://commons.wikimedia.org/wiki/File:Heap_of_cans_South_Korea_Pavilion_Expo_2015.JPG"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Heap of cans</a
+            >
+            — Gzzz, CC BY-SA 4.0
+          </li>
+          <li>
+            <a
+              class="underline underline-offset-2 hover:text-leaf"
+              href="https://commons.wikimedia.org/wiki/File:Roadside_Bulake%C3%B1o_shoemaker_at_work_in_shoe_repair_shop_04.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Shoemaker at work</a
+            >
+            — FBenjr123, CC BY-SA 4.0
+          </li>
+          <li>
+            <a
+              class="underline underline-offset-2 hover:text-leaf"
+              href="https://wordpress.org/photos/photo/6665bf56b5/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Upcycled glass bottle light</a
+            >
+            — Vachan Kudmule, CC0
+          </li>
+          <li>
+            <a
+              class="underline underline-offset-2 hover:text-leaf"
+              href="https://commons.wikimedia.org/wiki/File:Bamboo_bags_products_Davao_City2.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Bamboo bags, Davao City</a
+            >
+            — Wikimedia Commons contributor, CC BY 4.0
+          </li>
+          <li>
+            <a
+              class="underline underline-offset-2 hover:text-leaf"
+              href="https://commons.wikimedia.org/wiki/File:Arm%27s_Junk_Shop.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Arm's Junk Shop</a
+            >
+            — Björn Söderlund / Sw3dPix, CC BY-SA 4.0
+          </li>
+          <li>
+            <a
+              class="underline underline-offset-2 hover:text-leaf"
+              href="https://commons.wikimedia.org/wiki/File:PET_bottles.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              >PET bottles</a
+            >
+            — SusuGeo, CC BY-SA 4.0
+          </li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</footer>

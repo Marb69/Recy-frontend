@@ -1,0 +1,134 @@
+<aside
+  class="sticky top-0 flex h-screen min-h-155 flex-col border-r border-[#e6edf1] bg-[#eef3f7] px-3.5 pt-5.5 pb-4.5 text-[#172a2a] overflow-y-auto"
+  [class.open]="isOpen"
+>
+  <!-- Mobile Close Button -->
+  <button (click)="close()" type="button" aria-label="Close menu" class="max-[760px]:flex hidden absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-[#173f36] items-center justify-center shadow-sm z-20 hover:bg-white">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+  <a
+    class="mb-4.75 flex items-center gap-2.25 px-1.25 text-[#143d35] no-underline"
+    routerLink="/admin/overview"
+    aria-label="RecyLens admin home"
+  >
+    <span class="brand-mark" aria-hidden="true">
+      <svg class="h-5.5 w-5.5" viewBox="0 0 24 24" fill="none">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" />
+        <circle cx="12" cy="12" r="2.2" />
+      </svg>
+    </span>
+    <span class="text-lg font-bold leading-[1.15]">
+      RecyLens
+      <small class="mt-0.75 block text-[10px] font-semibold tracking-wider text-[#687776]">ADMIN PORTAL</small>
+    </span>
+  </a>
+
+  <div class="mb-2.25 px-1.5 text-[10px] font-bold tracking-[.08em] text-[#71807f]">
+    OPERATIONS CORE
+  </div>
+  <nav
+    class="grid gap-1 max-[760px]:h-auto max-[760px]:w-full max-[760px]:grid-cols-1 max-[760px]:gap-1"
+    aria-label="Admin navigation"
+  >
+    <a
+      class="group flex min-h-10.75 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-[#485756] no-underline transition-colors duration-150 hover:bg-[#e2ebe9] hover:text-[#064d3e] [&.active]:bg-[#075340] [&.active]:text-white [&.active]:font-semibold max-[760px]:flex-row max-[760px]:items-center max-[760px]:gap-2.5 max-[760px]:rounded-lg max-[760px]:px-2.5 max-[760px]:py-2.5 max-[760px]:text-[13px] max-[760px]:leading-[1.3] max-[760px]:text-left max-[760px]:text-[#485756] max-[760px]:[&.active]:bg-[#075340] max-[760px]:[&.active]:text-white max-[760px]:[&.active]:font-semibold"
+      (click)="close()"
+      routerLink="/admin/overview"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <svg class="h-4 w-4 shrink-0 fill-none text-[#6c7c7a] stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.8] group-[.active]:text-white max-[760px]:h-4 max-[760px]:w-4 max-[760px]:group-[.active]:text-white" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="4" width="6" height="6" />
+        <rect x="14" y="4" width="6" height="6" />
+        <rect x="4" y="14" width="6" height="6" />
+        <rect x="14" y="14" width="6" height="6" />
+      </svg>
+      <span>Overview</span>
+    </a>
+    <a
+      class="group flex min-h-10.75 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-[#485756] no-underline transition-colors duration-150 hover:bg-[#e2ebe9] hover:text-[#064d3e] [&.active]:bg-[#075340] [&.active]:text-white [&.active]:font-semibold max-[760px]:flex-row max-[760px]:items-center max-[760px]:gap-2.5 max-[760px]:rounded-lg max-[760px]:px-2.5 max-[760px]:py-2.5 max-[760px]:text-[13px] max-[760px]:leading-[1.3] max-[760px]:text-left max-[760px]:text-[#485756] max-[760px]:[&.active]:bg-[#075340] max-[760px]:[&.active]:text-white max-[760px]:[&.active]:font-semibold"
+      (click)="close()"
+      routerLink="/admin/materials"
+      routerLinkActive="active"
+    >
+      <svg class="h-4 w-4 shrink-0 fill-none text-[#6c7c7a] stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.8] group-[.active]:text-white max-[760px]:h-4 max-[760px]:w-4 max-[760px]:group-[.active]:text-white" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m12 3 9 6-9 6-9-6 9-6Z" />
+        <path d="m3 14 9 6 9-6" />
+      </svg>
+      <span>Material Management</span>
+    </a>
+    <a
+      class="group flex min-h-10.75 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-[#485756] no-underline transition-colors duration-150 hover:bg-[#e2ebe9] hover:text-[#064d3e] [&.active]:bg-[#075340] [&.active]:text-white [&.active]:font-semibold max-[760px]:flex-row max-[760px]:items-center max-[760px]:gap-2.5 max-[760px]:rounded-lg max-[760px]:px-2.5 max-[760px]:py-2.5 max-[760px]:text-[13px] max-[760px]:leading-[1.3] max-[760px]:text-left max-[760px]:text-[#485756] max-[760px]:[&.active]:bg-[#075340] max-[760px]:[&.active]:text-white max-[760px]:[&.active]:font-semibold"
+      (click)="close()"
+      routerLink="/admin/junkshops"
+      routerLinkActive="active"
+    >
+      <svg class="h-4 w-4 shrink-0 fill-none text-[#6c7c7a] stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.8] group-[.active]:text-white max-[760px]:h-4 max-[760px]:w-4 max-[760px]:group-[.active]:text-white" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 10h16v10H4zM3 10l2-6h14l2 6" />
+        <path d="M3 10a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0" />
+        <path d="M9 20v-5h6v5" />
+      </svg>
+      <span>Junkshop Management</span>
+    </a>
+    <a
+      class="group flex min-h-10.75 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-[#485756] no-underline transition-colors duration-150 hover:bg-[#e2ebe9] hover:text-[#064d3e] [&.active]:bg-[#075340] [&.active]:text-white [&.active]:font-semibold max-[760px]:flex-row max-[760px]:items-center max-[760px]:gap-2.5 max-[760px]:rounded-lg max-[760px]:px-2.5 max-[760px]:py-2.5 max-[760px]:text-[13px] max-[760px]:leading-[1.3] max-[760px]:text-left max-[760px]:text-[#485756] max-[760px]:[&.active]:bg-[#075340] max-[760px]:[&.active]:text-white max-[760px]:[&.active]:font-semibold"
+      (click)="close()"
+      routerLink="/admin/buying-prices"
+      routerLinkActive="active"
+    >
+      <svg class="h-4 w-4 shrink-0 fill-none text-[#6c7c7a] stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.8] group-[.active]:text-white max-[760px]:h-4 max-[760px]:w-4 max-[760px]:group-[.active]:text-white" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="6" width="18" height="13" rx="2" />
+        <path d="M7 6V4h10v2M3 10h4" />
+        <circle cx="13" cy="12.5" r="3.2" />
+        <path d="M17 15h1" />
+      </svg>
+      <span>Buying Price Management</span>
+    </a>
+    <a
+      class="group flex min-h-10.75 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-[#485756] no-underline transition-colors duration-150 hover:bg-[#e2ebe9] hover:text-[#064d3e] [&.active]:bg-[#075340] [&.active]:text-white [&.active]:font-semibold max-[760px]:flex-row max-[760px]:items-center max-[760px]:gap-2.5 max-[760px]:rounded-lg max-[760px]:px-2.5 max-[760px]:py-2.5 max-[760px]:text-[13px] max-[760px]:leading-[1.3] max-[760px]:text-left max-[760px]:text-[#485756] max-[760px]:[&.active]:bg-[#075340] max-[760px]:[&.active]:text-white max-[760px]:[&.active]:font-semibold"
+      (click)="close()"
+      routerLink="/admin/access-control"
+      routerLinkActive="active"
+    >
+      <svg class="h-4 w-4 shrink-0 fill-none text-[#6c7c7a] stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.8] group-[.active]:text-white max-[760px]:h-4 max-[760px]:w-4 max-[760px]:group-[.active]:text-white" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+      <span>Access Control</span>
+    </a>
+    <a
+      class="group flex min-h-10.75 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-[#485756] no-underline transition-colors duration-150 hover:bg-[#e2ebe9] hover:text-[#064d3e] [&.active]:bg-[#075340] [&.active]:text-white [&.active]:font-semibold max-[760px]:flex-row max-[760px]:items-center max-[760px]:gap-2.5 max-[760px]:rounded-lg max-[760px]:px-2.5 max-[760px]:py-2.5 max-[760px]:text-[13px] max-[760px]:leading-[1.3] max-[760px]:text-left max-[760px]:text-[#485756] max-[760px]:[&.active]:bg-[#075340] max-[760px]:[&.active]:text-white max-[760px]:[&.active]:font-semibold"
+      (click)="close()"
+      routerLink="/admin/audit"
+      routerLinkActive="active"
+    >
+      <svg class="h-4 w-4 shrink-0 fill-none text-[#6c7c7a] stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.8] group-[.active]:text-white max-[760px]:h-4 max-[760px]:w-4 max-[760px]:group-[.active]:text-white" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3 20 6v6c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6l8-3Z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+      <span>Audit &amp; Compliance</span>
+    </a>
+    <a
+      class="group flex min-h-10.75 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-[#485756] no-underline transition-colors duration-150 hover:bg-[#e2ebe9] hover:text-[#064d3e] [&.active]:bg-[#075340] [&.active]:text-white [&.active]:font-semibold max-[760px]:flex-row max-[760px]:items-center max-[760px]:gap-2.5 max-[760px]:rounded-lg max-[760px]:px-2.5 max-[760px]:py-2.5 max-[760px]:text-[13px] max-[760px]:leading-[1.3] max-[760px]:text-left max-[760px]:text-[#485756] max-[760px]:[&.active]:bg-[#075340] max-[760px]:[&.active]:text-white max-[760px]:[&.active]:font-semibold"
+      (click)="close()"
+      routerLink="/admin/settings"
+      routerLinkActive="active"
+    >
+      <svg class="h-4 w-4 shrink-0 fill-none text-[#6c7c7a] stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.8] group-[.active]:text-white max-[760px]:h-4 max-[760px]:w-4 max-[760px]:group-[.active]:text-white" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
+        <path d="m19.4 15 .1.1 1.3 1-1.5 2.6-1.6-.6a8 8 0 0 1-1.7 1l-.3 1.7h-3l-.3-1.7a8 8 0 0 1-1.7-1l-1.6.6-1.5-2.6 1.3-1a7 7 0 0 1 0-2l-1.3-1 1.5-2.6 1.6.6a8 8 0 0 1 1.7-1l.3-1.7h3l.3 1.7a8 8 0 0 1 1.7 1l1.6-.6 1.5 2.6-1.3 1a7 7 0 0 1-.1 1.9Z" transform="translate(-1.5 -1.5)" />
+      </svg>
+      <span>System Settings</span>
+    </a>
+  </nav>
+
+  <div class="mt-auto rounded-lg border border-[#e1e9ed] bg-[#f4f7f9] px-2.75 py-3.25">
+    <div class="flex items-center justify-between gap-1 text-[10px]">
+      <span class="font-bold text-[#53615f]">MODEL WEIGHTS</span>
+      <strong class="text-[10px] text-[#06755b]">v3.8 · BioVision</strong>
+    </div>
+    <p class="mt-1.5 text-[11px] leading-[1.4] text-[#687776]">
+      Edge inference live across recycling zones.
+    </p>
+  </div>
+</aside>

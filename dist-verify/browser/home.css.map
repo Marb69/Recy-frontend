@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/features/user/home/pages/home/home.css"],
+  "sourcesContent": ["@keyframes rl-rise {\n  from {\n    opacity: 0;\n    transform: translateY(14px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n.rl-rise {\n  animation: rl-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .rl-rise {\n    animation: none;\n  }\n\n  *,\n  *::before,\n  *::after {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n  }\n}\n"],
+  "mappings": ";AAAA,WAAA;AACE;AACE,aAAA;AACA,eAAA,WAAA;AACF;AACA;AACE,aAAA;AACA,eAAA,WAAA;AACF;AACF;AAEA,CAXA;AAYE,aAAA,QAAA,KAAA,aAAA,IAAA,EAAA,CAAA,EAAA,IAAA,EAAA,GAAA;AACF;AAEA,QAAA,wBAAA;AACE,GAhBF;AAiBI,eAAA;AACF;AAEA;;;AAGE,wBAAA;AACA,yBAAA;AACF;AACF;",
+  "names": []
+}

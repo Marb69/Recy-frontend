@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  --admin-content-bottom-space: 24px;
+}
+
+/* Mobile drawer backdrop: above topbar (z-30), below sidebar (z-50) */
+.admin-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(0 0 0 / 40%);
+  backdrop-filter: blur(2px);
+}
+
+/* Drawer only exists on mobile — never block the desktop layout */
+@media (min-width: 761px) {
+  .admin-backdrop {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  :host {
+    --admin-content-bottom-space: calc(74px + env(safe-area-inset-bottom));
+  }
+}

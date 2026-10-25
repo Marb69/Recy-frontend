@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/layout/admin-layout/admin-sidebar/admin-sidebar.css"],
+  "sourcesContent": [":host {\n  display: block;\n}\n\naside {\n  overscroll-behavior: contain;\n}\n\n/*\n * Mobile drawer (<=760px):\n * fixed left slide-in, z-50 sits above the topbar (z-30) and backdrop (z-40),\n * so the close button is always tappable. Hidden via transform + visibility\n * so off-screen links are not tab-focusable while closed.\n */\n@media (max-width: 760px) {\n  aside {\n    position: fixed;\n    top: 0;\n    left: 0;\n    z-index: 50;\n    width: min(260px, 85vw);\n    height: 100vh;\n    height: 100dvh;\n    min-height: 0;\n    box-shadow: 4px 0 16px rgb(25 51 62 / 12%);\n    transform: translateX(-100%);\n    visibility: hidden;\n    transition:\n      transform 200ms ease,\n      visibility 0s linear 200ms;\n  }\n\n  aside.open {\n    transform: translateX(0);\n    visibility: visible;\n    transition:\n      transform 200ms ease,\n      visibility 0s linear 0s;\n  }\n}\n"],
+  "mappings": ";AAAA;AACE,WAAA;AACF;AAEA;AACE,uBAAA;AACF;AAQA,QAAA,WAAA;AACE;AACE,cAAA;AACA,SAAA;AACA,UAAA;AACA,aAAA;AACA,WAAA,IAAA,KAAA,EAAA;AACA,YAAA;AACA,YAAA;AACA,gBAAA;AACA,gBAAA,IAAA,EAAA,KAAA,IAAA,GAAA,GAAA,GAAA,EAAA;AACA,eAAA,WAAA;AACA,gBAAA;AACA;AAGF;AAEA,OAAA,CAAA;AACE,eAAA,WAAA;AACA,gBAAA;AACA;AAGF;AACF;",
+  "names": []
+}

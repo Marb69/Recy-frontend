@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/layout/landing-layout/landing-root-layout/landing-root-layout.css"],
+  "sourcesContent": [":host {\r\n  display: block;\r\n  min-height: 100vh;\r\n}\r\n\r\n.landing-shell {\r\n  display: flex;\r\n  min-height: 100vh;\r\n  flex-direction: column;\r\n}\r\n\r\n.landing-shell > app-landing {\r\n  flex: 1;\r\n}"],
+  "mappings": ";AAAA;AACE,WAAA;AACA,cAAA;AACF;AAEA,CAAA;AACE,WAAA;AACA,cAAA;AACA,kBAAA;AACF;AAEA,CANA,cAMA,EAAA;AACE,QAAA;AACF;",
+  "names": []
+}

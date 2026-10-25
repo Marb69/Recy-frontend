@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/features/auth/login/login.css"],
+  "sourcesContent": ["/* Login page styles */\n:host {\n  display: block;\n  min-height: 100vh;\n  background-color: var(--rl-canvas);\n}\n\nlabel {\n  display: block;\n  font-size: 0.875rem;\n  margin-bottom: 0.25rem;\n  color: var(--rl-ink-secondary);\n  font-weight: 500;\n}\n\ninput {\n  margin-bottom: 1rem;\n  transition: border-color 0.2s ease, box-shadow 0.2s ease;\n}\n\ninput:focus {\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rl-mint) 40%, transparent);\n}\n\nbutton {\n  cursor: pointer;\n  font-weight: 600;\n  letter-spacing: 0.01em;\n}\n\na {\n  color: var(--rl-primary);\n  text-decoration: underline;\n  text-underline-offset: 2px;\n  transition: color 0.2s ease;\n}\n\na:hover {\n  color: var(--rl-primary-deep);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  :host * {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n  }\n}"],
+  "mappings": ";AACA;AACE,WAAA;AACA,cAAA;AACA,oBAAA,IAAA;AACF;AAEA;AACE,WAAA;AACA,aAAA;AACA,iBAAA;AACA,SAAA,IAAA;AACA,eAAA;AACF;AAEA;AACE,iBAAA;AACA,cAAA,aAAA,KAAA,IAAA,EAAA,WAAA,KAAA;AACF;AAEA,KAAA;AACE,cAAA,EAAA,EAAA,EAAA,IAAA,UAAA,GAAA,IAAA,EAAA,IAAA,WAAA,GAAA,EAAA;AACF;AAEA;AACE,UAAA;AACA,eAAA;AACA,kBAAA;AACF;AAEA;AACE,SAAA,IAAA;AACA,mBAAA;AACA,yBAAA;AACA,cAAA,MAAA,KAAA;AACF;AAEA,CAAA;AACE,SAAA,IAAA;AACF;AAEA,QAAA,wBAAA;AACE,QAAA;AACE,wBAAA;AACA,yBAAA;AACF;AACF;",
+  "names": []
+}

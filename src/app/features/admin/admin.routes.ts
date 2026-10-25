@@ -1,0 +1,46 @@
+import { Routes } from '@angular/router';
+import { AdminRootLayout } from '../../shared/layout/admin-layout/admin-root-layout/admin-root-layout';
+
+export const ADMINROUTES: Routes = [
+  {
+    path: '',
+    component: AdminRootLayout,
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'overview',
+      },
+      {
+        path: 'overview',
+        loadComponent: () =>
+          import('./dashboard/pages/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'materials',
+        loadComponent: () =>
+          import('./material-management/pages/material-management/material-management').then(
+            (m) => m.MaterialManagement,
+          ),
+      },
+      {
+        path: 'buying-prices',
+        loadComponent: () =>
+          import('./price-material-management/pages/price-managment/price-managment').then(
+            (m) => m.PriceManagment,
+          ),
+      },
+      {
+        path: 'junkshops',
+        loadComponent: () =>
+          import('./junkshop-management/pages/junkshop-management/junkshop-management').then(
+            (m) => m.JunkshopManagement,
+          ),
+      },{
+
+         path:'access-control',
+         loadComponent: () => import ('./access-control/pages/access-control/access-control').then((m)=>m.AccessControl)
+      }
+    ],
+  },
+];

@@ -1,0 +1,18 @@
+<div
+  class="grid min-h-screen grid-cols-[248px_minmax(0,1fr)] bg-[#f4f8fb] text-[#172a2a] max-[1050px]:grid-cols-[205px_minmax(0,1fr)] max-[760px]:block"
+>
+  <!-- Mobile backdrop (only exists while drawer is open) -->
+  @if (sidebarOpen) {
+    <div class="admin-backdrop" role="presentation" (click)="closeSidebar()"></div>
+  }
+
+  <app-admin-sidebar />
+  <div class="min-w-0">
+    <app-admin-topbar />
+    <main
+      class="mx-auto box-border w-full max-w-[1600px] px-6 pt-6 pb-[var(--admin-content-bottom-space)] max-[1050px]:px-[18px] max-[1050px]:pt-[18px] max-[760px]:min-w-0 max-[760px]:px-3 max-[760px]:pt-[14px] max-[480px]:px-[10px] max-[360px]:pr-[15px]"
+    >
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><title>RecycLens - Login</title></head>
+<body>
+  <nav aria-label="Main navigation"><a href="/">RecycLens</a></nav>
+  <main class="max-w-md mx-auto px-6 pt-16">
+    <h1 class="text-3xl font-bold mb-6">Login</h1>
+    <form (submit)="$event.preventDefault();" novalidate aria-label="Login form">
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" required 
+        class="w-full bg-rl-surface border border-rl-border rounded-lg p-3 focus:outline-none focus:border-rl-primary" />
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" required 
+        class="w-full bg-rl-surface border border-rl-border rounded-lg p-3 focus:outline-none focus:border-rl-primary" />
+      <button type="submit" 
+        class="w-full bg-rl-primary text-white rounded-lg py-3 hover:bg-rl-primary-deep transition-colors">Log In</button>
+    </form>
+    <p class="mt-4">Don't have an account? <a href="/register" routerLink="/register">Register</a></p>
+  </main>
+</body>
+</html>
