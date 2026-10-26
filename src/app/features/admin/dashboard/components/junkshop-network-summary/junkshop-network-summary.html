@@ -1,0 +1,152 @@
+
+<div>
+  <!-- Loading State -->
+  <div
+    *ngIf="loading"
+    class="text-center py-10"
+    role="status"
+  >
+    <div
+      class="inline-block w-6 h-6 border-2 border-[#dce9e3] border-t-[#087457] rounded-full animate-spin mb-3"
+    ></div>
+
+    <p class="text-[12px] text-[#788582]">
+      Loading verified junkshops...
+    </p>
+  </div>
+
+  <!-- Error State -->
+  <div
+    *ngIf="!loading && error"
+    class="text-center py-10"
+  >
+    <p class="text-[13px] font-semibold text-[#b03030] mb-2">
+      {{ error }}
+    </p>
+
+    <button
+      type="button"
+      (click)="onRetry()"
+      class="inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-[11px] font-semibold px-3 py-1.5 hover:bg-[#f4f7f9] transition-colors"
+    >
+      Retry
+    </button>
+  </div>
+
+  <!-- Empty State -->
+  <div
+    *ngIf="!loading && !error && junkshops.length === 0"
+    class="text-center py-10"
+  >
+    <div class="flex justify-center mb-3">
+      <span class="w-10 h-10 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
+        <svg
+          class="w-5 h-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </span>
+    </div>
+
+    <p class="text-[13px] font-semibold text-[#485756] mb-1">
+      No verified junkshops available
+    </p>
+
+    <p class="text-[12px] text-[#788582]">
+      Active, verified facilities will appear here when available.
+    </p>
+
+    <button
+      type="button"
+      (click)="onRetry()"
+      class="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-[11px] font-semibold px-3 py-1.5 hover:bg-[#f4f7f9] transition-colors"
+    >
+      Retry
+    </button>
+  </div>
+
+  <!-- Junkshop List -->
+  <div
+    *ngIf="!loading && !error && junkshops.length > 0"
+    class="space-y-3"
+  >
+    <div
+      *ngFor="let junkshop of junkshops"
+      class="flex items-start gap-3 rounded-xl border border-[#e8efef] p-4 hover:bg-[#f8fbf9] transition-colors"
+    >
+      <!-- Facility Icon -->
+      <div
+        class="w-10 h-10 shrink-0 rounded-xl bg-[#e6f3ec] text-[#087457] flex items-center justify-center"
+      >
+        <svg
+          class="w-5 h-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+
+      <!-- Facility Information -->
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <h3 class="text-[13px] font-bold text-[#173f36] break-words">
+            {{ junkshop.name }}
+          </h3>
+
+          <span
+            *ngIf="junkshop.is_verified"
+            class="inline-flex items-center gap-1 rounded-full bg-[#e6f3ec] text-[#087457] text-[9px] font-bold px-2 py-1"
+          >
+            <svg
+              class="w-3 h-3"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+            Verified
+          </span>
+        </div>
+
+        <p class="text-[11px] text-[#788582] leading-relaxed break-words">
+          {{ getAddress(junkshop) || 'Address not provided' }}
+        </p>
+
+        <p
+          *ngIf="junkshop.phone"
+          class="text-[11px] text-[#687776] mt-1"
+        >
+          {{ junkshop.phone }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Summary Footer -->
+    <div class="border-t border-[#f0f2f4] pt-4 flex items-center justify-between gap-3">
+      <span class="text-[11px] text-[#788582]">
+        Registered junkshops in Tagum City
+      </span>
+
+      <span class="text-[13px] font-extrabold text-[#143d35]">
+        {{ total }}
+      </span>
+    </div>
+  </div>
+</div>

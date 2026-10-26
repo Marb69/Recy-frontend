@@ -50,19 +50,33 @@
       >
     </nav>
 
-   <div class="flex items-center gap-[1.2rem]">
-      <a
-        class="text-[.9rem] font-semibold text-muted-ink no-underline transition-colors duration-150 hover:text-leaf max-[900px]:hidden"
-        routerLink="/login"
-        >Sign in</a
-      >
-<a
+    <div class="flex items-center gap-[1.2rem]">
+      @if (isLoggedIn) {
+        <a
+          class="text-[.9rem] font-semibold text-muted-ink no-underline transition-colors duration-150 hover:text-leaf max-[900px]:hidden"
+          [routerLink]="dashboardUrl"
+          >Dashboard</a
+        >
+        <button
+          class="inline-flex min-h-11 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-leaf px-5 text-sm font-bold leading-none text-white no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-forest max-[640px]:hidden cursor-pointer"
+          (click)="logout()"
+        >
+          Logout
+        </button>
+      } @else {
+        <a
+          class="text-[.9rem] font-semibold text-muted-ink no-underline transition-colors duration-150 hover:text-leaf max-[900px]:hidden"
+          routerLink="/login"
+          >Sign In</a
+        >
+        <a
           class="inline-flex min-h-11 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-leaf px-5 text-sm font-bold leading-none text-white no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-forest max-[640px]:hidden"
           routerLink="/register"
         >
-          Get started
-        <svg class="h-4.5 w-4.5" lucideArrowRight aria-hidden="true"> </svg>
-      </a>
+          Get Started
+          <svg class="h-4.5 w-4.5" lucideArrowRight aria-hidden="true"> </svg>
+        </a>
+      }
       <button
         class="hidden h-11 w-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent max-[900px]:grid"
         type="button"
@@ -114,12 +128,29 @@
           >Junkshops</a
         >
       </nav>
-<a
+
+      @if (isLoggedIn) {
+        <a
+          class="mt-3 inline-flex min-h-11 w-full items-center justify-center font-bold text-forest"
+          [routerLink]="dashboardUrl"
+          (click)="closeMenu()"
+        >Dashboard</a>
+        <button
+          class="mt-2 inline-flex min-h-13 w-full items-center justify-center rounded-full border border-transparent bg-leaf px-[1.6rem] text-base font-bold leading-none text-white no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-forest"
+          (click)="logout()"
+        >Logout</button>
+      } @else {
+        <a
+          class="mt-3 inline-flex min-h-11 w-full items-center justify-center font-bold text-forest"
+          routerLink="/login"
+          (click)="closeMenu()"
+        >Sign In</a>
+        <a
           class="mt-5 inline-flex min-h-13 w-full items-center justify-center rounded-full border border-transparent bg-leaf px-[1.6rem] text-base font-bold leading-none text-white no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-forest"
           routerLink="/register"
           (click)="closeMenu()"
-        >Get started</a
-      >
+        >Get Started</a>
+      }
     </div>
   }
 </header>

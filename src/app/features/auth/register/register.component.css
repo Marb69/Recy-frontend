@@ -1,0 +1,17 @@
+.auth-page[data-reveal].is-reveal-ready {
+  opacity: 0.35;
+  transform: translateY(22px);
+  transition: opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.auth-page[data-reveal].is-reveal-ready.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page[data-reveal].is-reveal-ready {
+    transition-duration: 0.01ms !important;
+  }
+}

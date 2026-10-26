@@ -17,6 +17,11 @@ export const ADMINROUTES: Routes = [
           import('./dashboard/pages/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
+        path: 'profile',
+        loadComponent: () =>
+          import('./profile/pages/admin-profile/admin-profile').then((m) => m.AdminProfile),
+      },
+      {
         path: 'materials',
         loadComponent: () =>
           import('./material-management/pages/material-management/material-management').then(
@@ -36,11 +41,18 @@ export const ADMINROUTES: Routes = [
           import('./junkshop-management/pages/junkshop-management/junkshop-management').then(
             (m) => m.JunkshopManagement,
           ),
-      },{
-
-         path:'access-control',
-         loadComponent: () => import ('./access-control/pages/access-control/access-control').then((m)=>m.AccessControl)
-      }
+      },
+      {
+        path: 'access-control',
+        loadComponent: () =>
+          import('./access-control/pages/access-control/access-control').then(
+            (m) => m.AccessControl,
+          ),
+      },
+      {
+        path: '**',
+        redirectTo: 'overview',
+      },
     ],
   },
 ];

@@ -1,0 +1,162 @@
+
+<div>
+  <!-- Loading State -->
+  <div
+    *ngIf="loading"
+    class="text-center py-8 border-t border-[#f0f2f4]"
+    role="status"
+  >
+    <div
+      class="inline-block w-6 h-6 border-2 border-[#dce9e3] border-t-[#087457] rounded-full animate-spin mb-3"
+    ></div>
+    <p class="text-[12px] text-[#788582]">
+      Loading recent buying prices...
+    </p>
+  </div>
+
+  <!-- Error State -->
+  <div
+    *ngIf="!loading && error"
+    class="text-center py-8 border-t border-[#f0f2f4]"
+  >
+    <p class="text-[13px] font-semibold text-[#b03030] mb-3">
+      {{ error }}
+    </p>
+
+    <button
+      type="button"
+      (click)="onRetry()"
+      class="inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-[11px] font-semibold px-4 py-2 hover:bg-[#f4f7f9] transition-colors"
+    >
+      Retry
+    </button>
+  </div>
+
+  <!-- Empty State -->
+  <div
+    *ngIf="!loading && !error && prices.length === 0"
+    class="text-center py-8 border-t border-[#f0f2f4]"
+  >
+    <p class="text-[13px] font-semibold text-[#485756] mb-1">
+      No buying price records yet
+    </p>
+
+    <p class="text-[12px] text-[#788582] mb-4">
+      Price observations will appear here when available.
+    </p>
+
+    <button
+      type="button"
+      (click)="onRetry()"
+      class="inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-[11px] font-semibold px-4 py-2 hover:bg-[#f4f7f9] transition-colors"
+    >
+      Retry
+    </button>
+  </div>
+
+  <!-- Price Table -->
+  <div
+    *ngIf="!loading && !error && prices.length > 0"
+    class="border-t border-[#f0f2f4]"
+  >
+    <div class="max-h-[400px] overflow-auto overscroll-contain">
+      <table class="w-full min-w-[650px] text-left">
+        <thead>
+          <tr class="border-b border-[#e8efef]">
+            <th class="sticky top-0 bg-white py-4 pr-4 text-[10px] font-bold tracking-[.06em] text-[#788582] uppercase">
+              Material
+            </th>
+            <th class="sticky top-0 bg-white py-4 px-4 text-[10px] font-bold tracking-[.06em] text-[#788582] uppercase">
+              Junkshop
+            </th>
+            <th class="sticky top-0 bg-white py-4 px-4 text-[10px] font-bold tracking-[.06em] text-[#788582] uppercase">
+              Buying Price
+            </th>
+            <th class="sticky top-0 bg-white py-4 px-4 text-[10px] font-bold tracking-[.06em] text-[#788582] uppercase">
+              Observed
+            </th>
+            <th class="sticky top-0 bg-white py-4 pl-4 text-[10px] font-bold tracking-[.06em] text-[#788582] uppercase">
+              Status
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let price of prices"
+            class="border-b border-[#f0f2f4] last:border-b-0 hover:bg-[#f8fbf9] transition-colors"
+          >
+            <!-- Material -->
+            <td class="py-4 pr-4">
+              <p class="text-[12px] font-bold text-[#173f36]">
+                {{ price.material?.name || 'Unknown material' }}
+              </p>
+            </td>
+
+            <!-- Junkshop -->
+            <td class="py-4 px-4">
+              <p class="text-[12px] font-semibold text-[#485756]">
+                {{ price.junkshop?.name || 'Unknown junkshop' }}
+              </p>
+              <p
+                *ngIf="price.junkshop?.address"
+                class="text-[10px] text-[#788582] mt-1 max-w-[180px]"
+              >
+                {{ price.junkshop?.address }}
+              </p>
+            </td>
+
+            <!-- Buying Price -->
+            <td class="py-4 px-4">
+              <p class="text-[12px] font-bold text-[#075340] whitespace-nowrap">
+                {{ formatPrice(price) }}
+              </p>
+            </td>
+
+            <!-- Observation Date -->
+            <td class="py-4 px-4">
+              <p class="text-[11px] text-[#485756] whitespace-nowrap">
+                {{
+                  price.observed_at
+                    ? (price.observed_at | date:'MMM d, y')
+                    : 'Date unavailable'
+                }}
+              </p>
+            </td>
+
+            <!-- Verification -->
+            <td class="py-4 pl-4">
+              <span
+                class="inline-flex items-center gap-1 rounded-full text-[10px] font-bold px-2.5 py-1 whitespace-nowrap"
+                [ngClass]="price.is_verified
+                  ? 'bg-[#e6f3ec] text-[#087457]'
+                  : 'bg-[#f3f4f6] text-[#687776]'"
+              >
+                <span
+                  class="w-1.5 h-1.5 rounded-full"
+                  [ngClass]="price.is_verified ? 'bg-[#087457]' : 'bg-[#9ca3af]'"
+                ></span>
+
+                {{ price.is_verified ? 'Verified' : 'Unverified' }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Table Footer -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-4">
+      <p class="text-[11px] text-[#788582]">
+        Showing {{ prices.length }} recent price records
+      </p>
+
+      <p class="text-[11px] font-semibold text-[#485756]">
+        Total records:
+        <span class="text-[#075340]">
+          {{ total === null ? '—' : total }}
+        </span>
+      </p>
+    </div>
+  </div>
+</div>

@@ -3,6 +3,15 @@
 @import "tailwindcss";
 @import "bootstrap/dist/css/bootstrap.min.css" layer(bootstrap);
 @import "./app/features/landing/pages/landing-base.css";
+@import "./app/shared/animations/rl-rise.css";
+
+/* Bootstrap's anchor default underlines links globally. Reset it here so only
+   explicit Tailwind underline utilities add underlines where intended. */
+@layer bootstrap {
+  a {
+    text-decoration: none;
+  }
+}
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;

@@ -1,0 +1,27 @@
+<section class="px-4 pt-6 pb-10 sm:px-6" aria-labelledby="profile-title">
+  <div class="mb-6">
+    <div class="mb-1 text-[10px] font-bold tracking-[.08em] text-[#087457]">ACCOUNT</div>
+    <h1 id="profile-title" class="mb-2 text-[28px] font-extrabold leading-[1.15] tracking-[-.03em] text-[#143d35]">Profile</h1>
+    <p class="text-[13px] leading-[1.4] text-[#687776]">View your authenticated account details.</p>
+  </div>
+
+  <div class="max-w-2xl overflow-hidden rounded-2xl border border-[#e8efef] bg-white shadow-[0_2px_10px_rgb(25_51_62/3%)]">
+    <div *ngIf="loading()" class="px-5 py-6 text-[13px] text-[#687776]" role="status">Loading account details…</div>
+    <div *ngIf="!loading() && errorMessage()" class="px-5 py-6 text-[13px] text-[#b03030]" role="alert">{{ errorMessage() }}</div>
+
+    <dl *ngIf="!loading() && currentUser() as user" class="divide-y divide-[#eef2f2]">
+      <div class="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-4">
+        <dt class="text-[11px] font-bold tracking-[.06em] text-[#687776]">NAME</dt>
+        <dd class="break-words text-[13px] font-semibold text-[#172a2a]">{{ user.name }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-4">
+        <dt class="text-[11px] font-bold tracking-[.06em] text-[#687776]">EMAIL</dt>
+        <dd class="break-all text-[13px] text-[#172a2a]">{{ user.email }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-4">
+        <dt class="text-[11px] font-bold tracking-[.06em] text-[#687776]">ROLE</dt>
+        <dd class="text-[13px] capitalize text-[#172a2a]">{{ user.role || 'User' }}</dd>
+      </div>
+    </dl>
+  </div>
+</section>

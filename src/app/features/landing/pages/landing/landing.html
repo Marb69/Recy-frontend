@@ -214,18 +214,17 @@
           Start with one item. A better waste decision is often one photo away.
         </p>
         <div class="mt-[1.8rem] flex flex-wrap gap-[.8rem]">
-<a
-        class="cursor-pointer inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-forest px-[1.6rem] text-base font-bold leading-none text-mint no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-[#0a3d2f]"
-        routerLink="/register"
-      >
-        Get started
+          <a
+            class="cursor-pointer inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-forest px-[1.6rem] text-base font-bold leading-none text-mint no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-[#0a3d2f]"
+            [routerLink]="authState.authenticated() ? authState.dashboardUrl() : '/register'"
+          >
+            {{ authState.authenticated() ? 'Start Recycling' : 'Get Started' }}
             <svg class="h-4.5 w-4.5" lucideArrowRight aria-hidden="true"></svg>
           </a>
           <a
             class="cursor-pointer inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-forest bg-transparent px-[1.6rem] text-base font-bold leading-none text-forest no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-forest hover:text-white"
-            routerLink="/login"
-            >Sign in</a
-          >
+            [routerLink]="authState.authenticated() ? authState.dashboardUrl() : '/login'"
+          >{{ authState.authenticated() ? 'Go to Dashboard' : 'Sign In' }}</a>
         </div>
       </div>
       <figure class="relative max-[900px]:max-w-140" data-reveal>

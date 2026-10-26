@@ -1,5 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { LucideArrowRight } from '@lucide/angular';
 import { Materials } from '../../models/materials';
+import { LandingAuthState } from '../../../../shared/layout/landing-layout/landing-auth-state';
 
 const MATERIALS: readonly Materials[] = [
   {
@@ -38,10 +41,11 @@ const MATERIALS: readonly Materials[] = [
 
 @Component({
   selector: 'app-landing-story',
-  imports: [],
+  imports: [RouterLink, LucideArrowRight],
   templateUrl: './landing-story.html',
   styleUrl: './landing-story.css',
 })
 export class LandingStory {
+  readonly authState = inject(LandingAuthState);
   readonly materials = MATERIALS;
 }

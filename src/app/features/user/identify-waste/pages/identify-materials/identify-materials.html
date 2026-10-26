@@ -1,0 +1,198 @@
+<div class="space-y-5 sm:space-y-6 lg:space-y-8">
+  <!-- Page header card -->
+
+
+  <!-- Intro banner -->
+  <section class="rl-rise relative isolate overflow-hidden rounded-2xl sm:rounded-3xl bg-[#003527] p-5 sm:p-7 lg:p-8 text-white" style="animation-delay: 0ms" aria-labelledby="intro-title">
+    <div class="pointer-events-none absolute -right-12 -top-20 -z-10 h-52 w-52 rounded-full border-[28px] border-white/[0.04]"></div>
+    <div class="pointer-events-none absolute -bottom-24 right-1/4 -z-10 h-48 w-48 rounded-full bg-[#6CF8BB]/10 blur-3xl"></div>
+    <div class="flex min-w-0 flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+      <div class="min-w-0 max-w-3xl">
+        <p class="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[#6CF8BB] sm:text-xs">A better way to sort waste</p>
+        <h2 id="intro-title" class="text-lg sm:text-xl lg:text-2xl font-bold leading-snug">Give your waste a second look.</h2>
+        <p class="mt-2 text-sm sm:text-base leading-relaxed text-white/75">Start with a clear image. Material details and disposal guidance can help you decide what to do next.</p>
+      </div>
+      <div class="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] p-3 sm:p-4 lg:w-auto lg:min-w-[235px] lg:max-w-[290px] lg:shrink-0">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#6CF8BB]/15 text-[#6CF8BB]">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h2l1.2-1.5h3.6L14 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12" r="3.5"/></svg>
+        </span>
+        <div class="min-w-0"><p class="text-sm font-semibold">One item at a time</p><p class="mt-0.5 text-xs leading-5 text-white/70">Use a clear, well-lit photo</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main workspace -->
+  <div class="grid min-w-0 grid-cols-1 items-start gap-5 sm:gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+    <!-- Upload panel -->
+    <section class="rl-rise min-w-0 overflow-hidden rounded-2xl border border-[#E1E8E4] bg-white shadow-[0_8px_30px_rgba(23,28,31,0.055)] sm:rounded-3xl" style="animation-delay: 70ms" aria-labelledby="upload-heading">
+      <div class="flex min-w-0 items-start gap-3 border-b border-[#E7ECE9] bg-gradient-to-br from-white to-[#F8FCFA] p-5 sm:gap-4 sm:p-6 lg:p-7">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E8FFF4] text-[#006C49] ring-1 ring-[#D8F3E5] sm:h-12 sm:w-12">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+        </span>
+        <div class="min-w-0 flex-1">
+          <h2 id="upload-heading" class="text-base font-bold leading-snug tracking-tight text-[#003527] sm:text-lg lg:text-xl">Add a material photo</h2>
+          <p class="mt-1.5 text-xs leading-5 text-[#58645E] sm:text-sm sm:leading-6">Choose an image of the waste item you want to identify.</p>
+        </div>
+      </div>
+
+      <div class="space-y-5 p-5 sm:space-y-6 sm:p-6 lg:p-7">
+        <div
+            (drop)="onFileDrop($event)"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)"
+            [class.border-[#006C49]]="isDraggingFile"
+            [class.bg-[#E8FFF4]]="isDraggingFile"
+            class="relative flex min-h-[220px] min-w-0 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#B7DCCB] bg-gradient-to-br from-[#F5FCF8] via-white to-[#F3FBF7] px-4 py-7 text-center transition-colors sm:min-h-[235px] sm:px-6"
+          >
+            <input #fileInput id="upload-file" type="file" accept="image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" class="peer sr-only" aria-label="Upload material photo" />
+            <span class="mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#DDF7EC] text-[#006C49] ring-1 ring-[#C8EEDC] sm:h-15 sm:w-15">
+              <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h2l1.2-1.5h3.6L14 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12" r="3.5"/></svg>
+            </span>
+            <h3 class="text-base font-bold tracking-tight text-[#00513D] sm:text-lg">Take a Photo or Upload</h3>
+            <p class="mt-1 text-xs text-[#65716B] sm:text-sm">JPG, JPEG, PNG, WEBP (Max 5MB)</p>
+            <div class="mt-4 flex w-full flex-col justify-center gap-2.5 sm:w-auto sm:flex-row sm:gap-3">
+              <app-camera (imageCaptured)="onImageCaptured($event)"></app-camera>
+              <label for="upload-file" class="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#2EAD80] bg-white px-4 py-2 text-xs font-bold text-[#007454] transition hover:bg-[#F0FBF6] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#006C49] sm:min-w-[150px] sm:text-sm">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Upload Photo
+              </label>
+            </div>
+            <p class="mt-3 text-[11px] font-medium text-[#789087]">Drag and drop an image here, or choose an option above</p>
+          </div>
+          @if (uploadPreviewUrl) {
+            <div class="overflow-hidden rounded-2xl border border-[#DCE8E1] bg-[#F8FAFB] p-3 sm:p-4">
+              <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
+                <div class="flex h-36 min-w-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-[#E1E8E4] sm:h-28 sm:w-36 sm:shrink-0">
+                  <img [src]="uploadPreviewUrl" alt="Uploaded material preview" class="h-full w-full object-contain" />
+                </div>
+                <div class="flex min-w-0 flex-1 items-center justify-between gap-3">
+                  <div class="min-w-0"><p class="truncate text-sm font-semibold text-[#244238]">{{ uploadedFile?.name }}</p><p class="mt-1 text-xs text-[#65716B]">{{ (uploadedFile?.size || 0)/1024/1024 | number:'1.1-1' }} MB · Ready to identify</p></div>
+                  <button type="button" (click)="clearUpload()" class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[#E5C9C9] bg-white px-3 text-xs font-semibold text-[#A93434] transition hover:bg-[#FFF7F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A93434]" aria-label="Remove uploaded photo"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg><span>Remove</span></button>
+                </div>
+              </div>
+            </div>
+          }
+          @if (uploadError) {
+            <p class="text-xs text-red-600" role="alert">{{ uploadError }}</p>
+          }
+          @if (identificationMessage) {
+            <p class="rounded-xl border border-[#D8EEDD] bg-[#F0FBF5] px-3 py-2.5 text-xs font-medium text-[#006C49]" role="status" aria-live="polite">{{ identificationMessage }}</p>
+          }
+          @if (uploadedFile) {
+            <button type="button" (click)="identify()" [disabled]="identifying" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#006C49] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00583C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] disabled:cursor-wait disabled:opacity-70">
+              @if (identifying) { <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.4 0 0 5.4 0 12h4z"/></svg> }
+              {{ identifying ? 'Identifying…' : 'Identify material' }}
+            </button>
+          }
+
+        <div class="grid grid-cols-1 gap-3 border-t border-[#E7ECE9] pt-4 sm:grid-cols-3 sm:gap-0 sm:pt-5">
+          <div class="flex items-center gap-3 sm:px-3 sm:first:pl-0"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E2F8EE] text-[#00835D]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 3.5 5.5v5.7c0 5.4 3.6 9.2 8.5 10.8 4.9-1.6 8.5-5.4 8.5-10.8V5.5L12 2Zm-1.1 13.8-3.2-3.2 1.4-1.4 1.8 1.8 4.2-4.2 1.4 1.4-5.6 5.6Z"/></svg></span><div class="min-w-0"><p class="text-xs font-bold text-[#145746]">AI Identification</p><p class="mt-0.5 text-[11px] text-[#71847C]">Accurate and fast</p></div></div>
+          <div class="flex items-center gap-3 sm:border-l sm:border-[#E7ECE9] sm:px-3"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E2F8EE] text-[#22A979]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.8 3.2C12.7 3.6 7.1 6.1 5 10.6c-1.1 2.3-.4 4.7 1.3 6.1 1-2.7 2.7-4.8 5.2-6.4-2.1 2.1-3.5 4.6-4.1 7.6l1.5 2.2c.5-3.8 2.2-6.8 5.2-9.1-2.3 2.7-3.4 5.5-3.5 8.4 3.6-1.9 7.5-6.8 7.1-16.2Z"/></svg></span><div class="min-w-0"><p class="text-xs font-bold text-[#145746]">Reuse &amp; Disposal Guide</p><p class="mt-0.5 text-[11px] text-[#71847C]">Get practical suggestions</p></div></div>
+          <a routerLink="/user/junkshops" class="flex items-center gap-3 rounded-xl sm:border-l sm:border-[#E7ECE9] sm:px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E2F8EE] text-[#00835D]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a8 8 0 0 0-8 8c0 5.5 8 12 8 12s8-6.5 8-12a8 8 0 0 0-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg></span><div class="min-w-0"><p class="text-xs font-bold text-[#145746]">Nearby Junkshops</p><p class="mt-0.5 text-[11px] text-[#71847C]">Find the best options in Tagum</p></div></a>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF2EF] pt-3 text-xs">
+          <a routerLink="/user/directory" class="font-semibold text-[#006C49] underline-offset-4 hover:underline">Browse material directory →</a>
+          <span class="text-[#71847C]">Handle hazardous items with care.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result panel -->
+    <section class="rl-rise min-w-0 overflow-hidden rounded-2xl border border-[#E1E8E4] bg-white shadow-[0_3px_14px_rgba(23,28,31,0.035)] sm:rounded-3xl" style="animation-delay: 120ms" aria-labelledby="result-heading">
+      <div class="flex min-w-0 items-start gap-3 border-b border-[#E7ECE9] p-4 sm:p-5 lg:p-6">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0F4F8] text-[#65716B] sm:h-11 sm:w-11">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+        </span>
+        <div class="min-w-0 flex-1">
+          <h2 id="result-heading" class="text-base sm:text-lg lg:text-xl font-bold leading-snug text-[#003527]">Identification result</h2>
+          <p class="mt-1 text-xs sm:text-sm leading-5 sm:leading-6 text-[#58645E]">Review the detected material and available guidance.</p>
+        </div>
+        <span class="shrink-0 rounded-full bg-[#F0F4F8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#65716B] sm:text-[11px]">API result</span>
+      </div>
+
+      <div class="space-y-4 sm:space-y-5 p-4 sm:p-5 lg:p-6">
+        @if (result; as scan) {
+        <div class="min-w-0 rounded-2xl border border-[#D8E3DD] bg-[#F8FAFB] p-4 sm:p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0"><p class="text-lg font-bold text-[#003527]">{{ scan.identification.name || 'Unidentified material' }}</p><p class="mt-1 text-sm text-[#65716B]">{{ scan.identification.category || 'Category unavailable' }}</p></div>
+            @if (scan.identification.confidence !== null) { <span class="rounded-full bg-[#E8FFF4] px-3 py-1 text-xs font-semibold text-[#006C49]">{{ scan.identification.confidence * 100 | number:'1.0-0' }}% confidence</span> }
+          </div>
+          @if (scan.identification.description) { <p class="mt-3 text-sm leading-relaxed text-[#404944]">{{ scan.identification.description }}</p> }
+          @if (scan.identification.is_uncertain) { <p class="mt-3 rounded-lg bg-[#FFF7E7] px-3 py-2 text-xs text-[#805600]">The result is uncertain. Check the item carefully before handling or disposal.</p> }
+          @if (scan.matched_material; as material) {
+            <div class="mt-3 rounded-xl border border-[#D8E3DD] bg-white px-3 py-2.5 text-xs leading-relaxed text-[#65716B]">
+              <p class="font-semibold text-[#244238]">Catalog match: {{ material.name }}</p>
+              @if (material.category) { <p class="mt-1">Category: {{ material.category }}</p> }
+              @if (material.description) { <p class="mt-1">{{ material.description }}</p> }
+              @if (material.recyclability) { <p class="mt-1"><span class="font-semibold text-[#404944]">Recyclability:</span> {{ material.recyclability }}</p> }
+            </div>
+          }
+          @if (scan.reuse_suggestions.length) { <h3 class="mt-4 text-sm font-bold text-[#003527]">Reuse suggestions</h3><ul class="mt-1 list-inside list-disc space-y-1 text-sm text-[#404944]">@for (item of scan.reuse_suggestions; track $index) { <li>{{ item }}</li> }</ul> }
+          @if (scan.disposal_guidance.waste_category || scan.disposal_guidance.preparation_steps?.length || scan.disposal_guidance.disposal_instructions?.length || scan.disposal_guidance.warnings?.length) {
+            <h3 class="mt-4 text-sm font-bold text-[#003527]">Disposal guidance</h3>
+            @if (scan.disposal_guidance.waste_category) { <p class="mt-1 text-sm text-[#404944]">Category: {{ scan.disposal_guidance.waste_category }}</p> }
+            <ul class="mt-1 list-inside list-disc space-y-1 text-sm text-[#404944]">
+              @for (item of scan.disposal_guidance.preparation_steps || []; track $index) { <li>{{ item }}</li> }
+              @for (item of scan.disposal_guidance.disposal_instructions || []; track $index) { <li>{{ item }}</li> }
+              @for (item of scan.disposal_guidance.warnings || []; track $index) { <li class="text-amber-800">{{ item }}</li> }
+            </ul>
+          }
+        </div>
+        } @else {
+        <div class="flex min-h-[190px] sm:min-h-[220px] min-w-0 flex-col items-center justify-center rounded-2xl border border-dashed border-[#D8E3DD] bg-[#F8FAFB] px-4 py-6 text-center sm:px-6 sm:py-8">
+          <div class="mb-3 sm:mb-4 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-white text-[#65716B] ring-1 ring-[#E1E8E4]">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="19" cy="16" r="3"/><path d="m21.2 18.2 1.3 1.3"/></svg>
+          </div>
+          <h3 class="text-sm sm:text-base font-bold text-[#171C1F]">No result yet</h3>
+          <p class="mt-1.5 max-w-sm text-xs sm:text-sm leading-relaxed text-[#65716B]">Add a photo and select Identify material to see its detected details and guidance.</p>
+        </div>
+        }
+
+        <div>
+          <h3 class="text-xs sm:text-sm font-bold text-[#003527]">What you’ll see here</h3>
+          <div class="mt-3 space-y-2.5 sm:space-y-3">
+            <div class="flex min-w-0 items-start gap-3 rounded-xl border border-[#E7ECE9] p-3 sm:p-4">
+              <span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8FFF4] text-[#006C49]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 7h.01M3 7v5a2 2 0 0 0 .586 1.414l7 7a2 2 0 0 0 2.828 0l6-6a2 2 0 0 0 0-2.828l-7-7A2 2 0 0 0 11 4H5a2 2 0 0 0-2 2z"/></svg></span>
+              <div class="min-w-0"><p class="text-xs sm:text-sm font-semibold text-[#171C1F]">Material name and category</p><p class="mt-0.5 text-xs sm:text-sm leading-relaxed text-[#65716B]">The identification label and category, when available.</p></div>
+            </div>
+            <div class="flex min-w-0 items-start gap-3 rounded-xl border border-[#E7ECE9] p-3 sm:p-4">
+              <span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#46564E]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <div class="min-w-0"><p class="text-xs sm:text-sm font-semibold text-[#171C1F]">Description and confidence</p><p class="mt-0.5 text-xs sm:text-sm leading-relaxed text-[#65716B]">A short description and confidence score, if provided by the model.</p></div>
+            </div>
+            <div class="flex min-w-0 items-start gap-3 rounded-xl border border-[#E7ECE9] p-3 sm:p-4">
+              <span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-[#FFF7E7] text-[#946200]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 2.8 19a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L12 3z"/><path d="M12 9v4m0 3h.01"/></svg></span>
+              <div class="min-w-0"><p class="text-xs sm:text-sm font-semibold text-[#171C1F]">Handling and next steps</p><p class="mt-0.5 text-xs sm:text-sm leading-relaxed text-[#65716B]">Available safety notes, disposal guidance, reuse ideas, and related actions.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Supporting sections -->
+  <div class="grid min-w-0 grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-2">
+    <section class="rl-rise min-w-0 rounded-2xl border border-[#E1E8E4] bg-white p-5 sm:p-6 lg:p-7 shadow-[0_3px_14px_rgba(23,28,31,0.025)] sm:rounded-3xl" style="animation-delay: 170ms" aria-labelledby="steps-heading">
+      <div class="flex min-w-0 items-start gap-3">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8FFF4] text-[#006C49]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <div class="min-w-0"><p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#00714D]">Simple process</p><h2 id="steps-heading" class="mt-0.5 text-base sm:text-lg lg:text-xl font-bold text-[#003527]">How it works</h2><p class="mt-0.5 text-xs sm:text-sm leading-5 text-[#65716B]">Three steps from image to useful information.</p></div>
+      </div>
+      <ol class="mt-4 sm:mt-5 grid grid-cols-1 gap-2.5 sm:gap-3 md:grid-cols-3">
+        <li class="flex min-w-0 items-start gap-3 rounded-xl bg-[#F6FAFE] p-3 sm:p-3.5"><span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white text-xs sm:text-sm font-bold text-[#006C49] ring-1 ring-[#E1E8E4]">01</span><div class="min-w-0"><h3 class="text-xs sm:text-sm font-bold text-[#171C1F]">Add a photo</h3><p class="mt-0.5 text-xs leading-relaxed text-[#65716B]">Choose a clear image of one item.</p></div></li>
+        <li class="flex min-w-0 items-start gap-3 rounded-xl bg-[#F6FAFE] p-3 sm:p-3.5"><span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white text-xs sm:text-sm font-bold text-[#006C49] ring-1 ring-[#E1E8E4]">02</span><div class="min-w-0"><h3 class="text-xs sm:text-sm font-bold text-[#171C1F]">Review details</h3><p class="mt-0.5 text-xs leading-relaxed text-[#65716B]">Check the material information when available.</p></div></li>
+        <li class="flex min-w-0 items-start gap-3 rounded-xl bg-[#F6FAFE] p-3 sm:p-3.5"><span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white text-xs sm:text-sm font-bold text-[#006C49] ring-1 ring-[#E1E8E4]">03</span><div class="min-w-0"><h3 class="text-xs sm:text-sm font-bold text-[#171C1F]">Choose what’s next</h3><p class="mt-0.5 text-xs leading-relaxed text-[#65716B]">Explore guidance, junkshops, or estimated value.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="rl-rise min-w-0 rounded-2xl border border-[#E1E8E4] bg-white p-5 sm:p-6 lg:p-7 shadow-[0_3px_14px_rgba(23,28,31,0.025)] sm:rounded-3xl" style="animation-delay: 220ms" aria-labelledby="tips-heading">
+      <div class="flex min-w-0 items-start gap-3">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF7E7] text-[#946200]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 2.8 19a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L12 3z"/><path d="M12 9v4m0 3h.01"/></svg></span>
+        <div class="min-w-0"><h2 id="tips-heading" class="text-base sm:text-lg lg:text-xl font-bold text-[#003527]">Photo tips</h2><p class="mt-0.5 text-xs sm:text-sm leading-5 text-[#65716B]">A clear image may make the material easier to assess.</p></div>
+      </div>
+      <ul class="mt-4 sm:mt-5 grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-2">
+        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-[10px] sm:text-xs font-bold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Use good lighting and avoid heavy shadows.</span></li>
+        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-[10px] sm:text-xs font-bold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Keep the item in focus and visible in the frame.</span></li>
+        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-[10px] sm:text-xs font-bold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Photograph one main item at a time when practical.</span></li>
+        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-[10px] sm:text-xs font-bold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Never handle hazardous waste just to take a photo.</span></li>
+      </ul>
+    </section>
+  </div>
+</div>

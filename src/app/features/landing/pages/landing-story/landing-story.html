@@ -256,9 +256,9 @@
     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
       <a
         class="inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-mint px-[1.6rem] text-base font-bold leading-none text-forest no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-white"
-        routerLink="/login"
+        [routerLink]="authState.authenticated() ? authState.dashboardUrl() : '/register'"
       >
-        Get started
+        {{ authState.authenticated() ? 'Start Recycling' : 'Get Started' }}
         <svg class="h-4.5 w-4.5" lucideArrowRight aria-hidden="true"></svg>
       </a>
       <span class="text-sm text-[#a8c1b7]">In development for Tagum City</span>

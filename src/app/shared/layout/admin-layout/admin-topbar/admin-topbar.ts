@@ -1,6 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { SidebarStateService } from '../../../services/sidebar-state.service';
+import { AuthService, AuthUser } from '../../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-admin-topbar',
@@ -8,26 +11,55 @@ import { SidebarStateService } from '../../../services/sidebar-state.service';
   templateUrl: './admin-topbar.html',
   styleUrl: './admin-topbar.css',
 })
-export class AdminTopbar {
+export class AdminTopbar implements OnInit {
   userMenuOpen = false;
+  currentUser = signal<AuthUser | null>(null);
+  logoutInProgress = false;
+
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
   constructor(private sidebarState: SidebarStateService) {}
 
-  toggleSidebar() {
+  ngOnInit(): void {
+    this.authService.getCurrentUser().subscribe({
+      next: (user) => this.currentUser.set(user),
+      error: () => this.currentUser.set(null),
+    });
+  }
+
+  toggleSidebar(): void {
     this.sidebarState.toggle();
   }
 
-  toggleUserMenu() {
+  toggleUserMenu(): void {
     this.userMenuOpen = !this.userMenuOpen;
   }
 
-  closeUserMenu() {
+  closeUserMenu(): void {
     this.userMenuOpen = false;
   }
 
-  logout() {
-    // TODO: call auth service logout, then navigate to /auth/login
-    console.log('Logout triggered');
+  logout(): void {
+    if (this.logoutInProgress) {
+      return;
+    }
+
+    this.logoutInProgress = true;
+    this.authService
+      .logout()
+      .pipe(
+        finalize(() => {
+          this.logoutInProgress = false;
+          this.closeUserMenu();
+          void this.router.navigateByUrl('/login');
+        }),
+      )
+      .subscribe({ error: () => {} });
+  }
+
+  @HostListener('document:keydown.escape')
+  closeMenuOnEscape(): void {
     this.closeUserMenu();
   }
 }
