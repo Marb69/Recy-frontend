@@ -1,0 +1,33 @@
+<div class="flex min-w-0 flex-col justify-center">
+  @if (!cameraActive) {
+    <button
+      type="button"
+      (click)="startCamera()"
+      class="group inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#006C49] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#00583C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:min-w-[150px] sm:text-sm"
+      aria-label="Start camera"
+    >
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h2l1.2-1.5h3.6L14 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12" r="3.5"/></svg>
+      <span>Open Camera</span>
+    </button>
+  }
+  @if (permissionDenied) {
+    <p class="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">{{ cameraErrorMessage || 'Camera permission denied.' }}</p>
+  }
+  @if (cameraActive && !permissionDenied) {
+    <div class="space-y-3">
+      <video
+        #videoEl
+        (play)="onVideoPlay(videoEl)"
+        autoplay
+        playsinline
+        muted
+        class="max-h-48 w-full rounded-xl bg-black object-cover"
+        aria-label="Live camera preview"
+      ></video>
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <button type="button" (click)="capture()" class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#006C49] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#00583C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Capture</button>
+        <button type="button" (click)="cancel()" class="min-h-10 flex-1 rounded-xl border border-[#D4E1DA] bg-white px-4 py-2.5 text-sm font-bold text-[#006C49] transition hover:bg-[#F6FAFE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">Cancel</button>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,82 @@
+
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6">
+
+  <!-- Active Materials -->
+  <div class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-5">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <h3 class="text-[10px] sm:text-[11px] font-bold tracking-[.06em] text-[#485756]">
+        ACTIVE MATERIALS
+      </h3>
+      <span class="w-8 h-8 shrink-0 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.73z"/>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+      </span>
+    </div>
+    <p class="text-2xl sm:text-3xl font-extrabold tracking-[-.04em] leading-tight text-[#143d35]" aria-live="polite">
+      {{ materialsLoading || materialsError ? '--' : activeMaterials }}
+    </p>
+    <p class="mt-1 text-[11px] text-[#788582]">Active materials</p>
+  </div>
+
+  <!-- Active Junkshops -->
+  <div class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-5">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <h3 class="text-[10px] sm:text-[11px] font-bold tracking-[.06em] text-[#485756]">
+        ACTIVE JUNKSHOPS
+      </h3>
+      <span class="w-8 h-8 shrink-0 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </span>
+    </div>
+    <p class="text-2xl sm:text-3xl font-extrabold tracking-[-.04em] leading-tight text-[#143d35]" aria-live="polite">
+      {{ junkshopsLoading || junkshopsError ? '--' : activeJunkshops }}
+    </p>
+    <p class="mt-1 text-[11px] text-[#788582]">Active facilities</p>
+  </div>
+
+  <!-- Verified Junkshops -->
+  <div class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-5">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <h3 class="text-[10px] sm:text-[11px] font-bold tracking-[.06em] text-[#485756]">
+        VERIFIED JUNKSHOPS
+      </h3>
+      <span class="w-8 h-8 shrink-0 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <polyline points="9 12 11 14 15 10"/>
+        </svg>
+      </span>
+    </div>
+    <p class="text-2xl sm:text-3xl font-extrabold tracking-[-.04em] leading-tight text-[#143d35]" aria-live="polite">
+      {{ verifiedLoading || junkshopsError ? '--' : verifiedJunkshops }}
+    </p>
+    <p class="mt-1 text-[11px] text-[#788582]">Verified partners</p>
+  </div>
+
+  <!-- Buying Price Records -->
+  <div class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-5">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <h3 class="text-[10px] sm:text-[11px] font-bold tracking-[.06em] text-[#485756]">
+        BUYING PRICE RECORDS
+      </h3>
+      <span class="w-8 h-8 shrink-0 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+      </span>
+    </div>
+    <p class="text-2xl sm:text-3xl font-extrabold tracking-[-.04em] leading-tight text-[#143d35]" aria-live="polite">
+      {{ pricesLoading || pricesError || priceRecords === null ? '--' : priceRecords }}
+    </p>
+    <p class="mt-1 text-[11px] text-[#788582]">Buying price records</p>
+  </div>
+
+</div>

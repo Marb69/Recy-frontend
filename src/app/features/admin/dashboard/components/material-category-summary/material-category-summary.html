@@ -1,0 +1,75 @@
+
+<div>
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center py-10" role="status">
+    <div class="inline-block w-6 h-6 border-2 border-[#dce9e3] border-t-[#087457] rounded-full animate-spin mb-3"></div>
+    <p class="text-[12px] text-[#788582]">Loading material categories...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!loading && error" class="text-center py-10">
+    <p class="text-[13px] font-semibold text-[#b03030] mb-2">
+      {{ error }}
+    </p>
+
+    <button
+      type="button"
+      (click)="onRetry()"
+      class="inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-[11px] font-semibold px-3 py-1.5 hover:bg-[#f4f7f9] transition-colors"
+    >
+      Retry
+    </button>
+  </div>
+
+  <!-- Empty state -->
+  <div
+    *ngIf="!loading && !error && categorySummary.length === 0"
+    class="text-center py-10"
+  >
+    <p class="text-[13px] font-semibold text-[#485756] mb-1">
+      No active materials yet
+    </p>
+    <p class="text-[12px] text-[#788582]">
+      Active material categories will appear here when available.
+    </p>
+  </div>
+
+  <!-- Category summary -->
+  <div
+    *ngIf="!loading && !error && categorySummary.length > 0"
+    class="space-y-5"
+  >
+    <div
+      *ngFor="let category of categorySummary"
+      class="space-y-2"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-[12px] font-semibold text-[#173f36]">
+          {{ category.name }}
+        </span>
+
+        <span class="text-[11px] font-bold text-[#687776]">
+          {{ category.count }}
+          {{ category.count === 1 ? 'grade' : 'grades' }}
+        </span>
+      </div>
+
+      <div class="h-2 w-full overflow-hidden rounded-full bg-[#e6f3ec]">
+        <div
+          class="h-full rounded-full bg-[#087457] transition-all duration-300"
+          [style.width.%]="(category.count / maxCategoryCount) * 100"
+        ></div>
+      </div>
+    </div>
+
+    <div class="border-t border-[#f0f2f4] pt-4 flex items-center justify-between">
+      <span class="text-[11px] text-[#788582]">
+        Total active grades
+      </span>
+
+      <span class="text-[13px] font-extrabold text-[#143d35]">
+        {{ activeCount }}
+      </span>
+    </div>
+  </div>
+</div>

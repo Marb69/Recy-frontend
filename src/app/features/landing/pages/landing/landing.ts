@@ -8,9 +8,12 @@ import {
   OnDestroy,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Sample, SampleKey } from '../../models/sample';
 import { LandingStory } from '../landing-story/landing-story';
-import { LucideScanLine } from '@lucide/angular';
+import { LucideArrowRight, LucideScanLine } from '@lucide/angular';
+import { observeRevealElements } from '../../../../shared/animations/reveal-on-view';
+import { LandingAuthState } from '../../../../shared/layout/landing-layout/landing-auth-state';
 
 const SAMPLES: readonly Sample[] = [
   {
@@ -51,7 +54,7 @@ const SAMPLES: readonly Sample[] = [
 
 @Component({
   selector: 'app-landing',
-  imports: [LandingStory, LucideScanLine],
+  imports: [LandingStory, LucideScanLine, LucideArrowRight, RouterLink],
   templateUrl: './landing.html',
   styleUrl: './landing.css',
   host: {
@@ -61,6 +64,7 @@ const SAMPLES: readonly Sample[] = [
 })
 export class Landing implements OnDestroy {
   private readonly document = inject(DOCUMENT);
+  readonly authState = inject(LandingAuthState);
   private revealObserver: IntersectionObserver | null = null;
 
   private readonly reducedMotion = (() => {
@@ -87,42 +91,9 @@ export class Landing implements OnDestroy {
   readonly currentYear = new Date().getFullYear();
 
   constructor() {
-    afterNextRender(() => this.setupReveals());
-  }
-
-  private setupReveals(): void {
-    const view = this.document.defaultView;
-
-    if (!view || this.reducedMotion || typeof view.IntersectionObserver !== 'function') {
-      return;
-    }
-
-    const items = Array.from(this.document.querySelectorAll<HTMLElement>('[data-reveal]'));
-
-    if (!items.length) {
-      return;
-    }
-
-    const observer = new view.IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) {
-            continue;
-          }
-
-          (entry.target as HTMLElement).classList.add('is-revealed');
-          observer.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
-    );
-
-    for (const item of items) {
-      item.classList.add('is-reveal-ready');
-      observer.observe(item);
-    }
-
-    this.revealObserver = observer;
+    afterNextRender(() => {
+      this.revealObserver = observeRevealElements(this.document);
+    });
   }
 
   selectSample(key: SampleKey): void {

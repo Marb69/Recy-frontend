@@ -1,36 +1,36 @@
-<div class="space-y-5 lg:space-y-6">
+<div class="space-y-5 sm:space-y-6 lg:space-y-4">
   <!-- ============================================================= -->
   <!-- Row 1: Welcome + main identification card (bento split)        -->
   <!-- ============================================================= -->
-  <section class="grid gap-5 lg:grid-cols-12" aria-labelledby="home-welcome-heading">
+  <section class="grid gap-4 sm:gap-6 lg:grid-cols-12" aria-labelledby="home-welcome-heading">
     <!-- Welcome card -->
     <div
-      class="rl-rise relative flex flex-col justify-between gap-6 overflow-hidden rounded-3xl border border-line bg-white p-6 sm:p-8 lg:col-span-5"
+      class="rl-rise relative flex flex-col justify-between gap-5 sm:gap-6 overflow-hidden rounded-3xl border border-line bg-white p-5 sm:p-7 lg:col-span-5 lg:p-8"
       style="animation-delay: 0ms"
     >
       <span class="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-mint/25" aria-hidden="true"></span>
       <span class="pointer-events-none absolute -bottom-20 -right-12 h-40 w-40 rounded-full bg-leaf/10" aria-hidden="true"></span>
 
-      <div class="relative">
-        <p class="mb-5 inline-flex items-center gap-1.5 rounded-full border border-line bg-mist px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-ink">
-          <svg class="h-3.5 w-3.5 text-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <div class="relative min-w-0">
+        <p class="mb-3 sm:mb-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-mist px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-ink">
+          <svg class="h-3.5 w-3.5 text-leaf shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21Z" />
             <circle cx="12" cy="10.5" r="2.4" />
           </svg>
-          Tagum City, Davao del Norte
+          <span class="truncate">Tagum City, Davao del Norte</span>
         </p>
         <h1
           id="home-welcome-heading"
-          class="mb-3 text-[26px] font-extrabold leading-[1.15] tracking-[-0.02em] text-forest sm:text-[32px]"
+          class="mb-2.5 text-[22px] sm:text-[28px] lg:text-[32px] font-extrabold leading-[1.18] tracking-[-0.02em] text-forest"
         >
           What are we recycling today?
         </h1>
-        <p class="text-[15px] leading-relaxed text-muted-ink">
+        <p class="text-[14px] sm:text-[15px] leading-relaxed text-muted-ink">
           Identify your waste, learn how to handle it, and find where it can go next.
         </p>
       </div>
 
-      <ul class="relative flex flex-wrap gap-2" aria-label="What you can do with RecycLens">
+      <ul class="relative flex flex-wrap gap-2 pt-2" aria-label="What you can do with RecycLens">
         <li class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted-ink">
           <span class="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true"></span>
           Scan a photo
@@ -48,7 +48,7 @@
 
     <!-- Main identification card -->
     <div
-      class="rl-rise relative flex overflow-hidden rounded-3xl bg-forest p-6 text-white sm:flex-row sm:items-center sm:gap-8 sm:p-8 lg:col-span-7"
+      class="rl-rise relative flex flex-col justify-between overflow-hidden rounded-3xl bg-forest p-5 text-white sm:flex-row sm:items-center sm:gap-8 sm:p-7 lg:col-span-7 lg:p-8"
       style="animation-delay: 70ms"
     >
       <span
@@ -57,14 +57,14 @@
       ></span>
 
       <div class="relative min-w-0 flex-1">
-        <p class="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-mint">Material identification</p>
-        <h2 class="mb-2 text-2xl font-bold tracking-[-0.01em] sm:text-[28px]">Identify a material</h2>
-        <p class="mb-6 max-w-md text-[14.5px] leading-relaxed text-white/80">
+        <p class="mb-2 sm:mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-mint">Material identification</p>
+        <h2 class="mb-2 text-xl font-bold tracking-[-0.01em] sm:text-2xl lg:text-[28px]">Identify a material</h2>
+        <p class="mb-5 max-w-md text-[14px] sm:text-[14.5px] leading-relaxed text-white/80">
           Take a photo or upload an image to identify a supported waste material.
         </p>
         <a
           routerLink="/user/identify"
-          class="group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-mint px-6 py-3 text-sm font-bold text-forest transition-colors hover:bg-[#8ffdcf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint motion-reduce:transition-none"
+          class="group inline-flex min-h-11 w-full sm:w-auto cursor-pointer items-center justify-center gap-2 rounded-full bg-mint px-6 py-3 text-sm font-bold text-forest transition-colors hover:bg-[#8ffdcf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint motion-reduce:transition-none"
         >
           Start identifying
           <svg
@@ -85,7 +85,7 @@
 
       <!-- Scan viewfinder visual (decorative) -->
       <svg
-        class="relative hidden w-[220px] shrink-0 sm:block"
+        class="relative hidden w-[190px] shrink-0 sm:block lg:w-[220px]"
         viewBox="0 0 220 170"
         aria-hidden="true"
         focusable="false"
@@ -112,77 +112,77 @@
   <!-- ============================================================= -->
   <!-- Row 2: Feature shortcuts                                       -->
   <!-- ============================================================= -->
-  <section aria-label="Recycling tools" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+  <section aria-label="Recycling tools" class="grid gap-4 sm:gap-6 sm:grid-cols-2 xl:grid-cols-4">
     <!-- Material Directory -->
     <a
       routerLink="/user/directory"
-      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-5 sm:p-6 lg:p-7 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       style="animation-delay: 140ms"
     >
-      <span class="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
+      <span class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
         <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
           <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
         </svg>
       </span>
-      <svg class="absolute right-5 top-6 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M7 17 17 7M8 7h9v9" />
       </svg>
-      <h3 class="mb-1.5 text-[15px] font-bold text-ink">Material Directory</h3>
+      <h3 class="mb-1.5 text-base font-bold text-ink">Material Directory</h3>
       <p class="text-[13.5px] leading-relaxed text-muted-ink">Browse material names, categories, descriptions, and handling guidance.</p>
     </a>
 
     <!-- Find Junk Shops -->
     <a
       routerLink="/user/junkshops"
-      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-5 sm:p-6 lg:p-7 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       style="animation-delay: 190ms"
     >
-      <span class="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
+      <span class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
         <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
           <path d="M4 9.5 5.7 5.3A1.5 1.5 0 0 1 7.1 4.5h9.8a1.5 1.5 0 0 1 1.4.8l1.7 4.2M4 9.5V19a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V9.5M4 9.5h16M9.5 20.5V14h5v6.5" />
         </svg>
       </span>
-      <svg class="absolute right-5 top-6 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M7 17 17 7M8 7h9v9" />
       </svg>
-      <h3 class="mb-1.5 text-[15px] font-bold text-ink">Find Junk Shops</h3>
+      <h3 class="mb-1.5 text-base font-bold text-ink">Find Junk Shops</h3>
       <p class="text-[13.5px] leading-relaxed text-muted-ink">Find local facilities that accept a selected material.</p>
     </a>
 
     <!-- Value Estimator -->
     <a
       routerLink="/user/estimator"
-      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-5 sm:p-6 lg:p-7 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       style="animation-delay: 240ms"
     >
-      <span class="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
+      <span class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
         <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
           <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0" />
         </svg>
       </span>
-      <svg class="absolute right-5 top-6 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M7 17 17 7M8 7h9v9" />
       </svg>
-      <h3 class="mb-1.5 text-[15px] font-bold text-ink">Value Estimator</h3>
+      <h3 class="mb-1.5 text-base font-bold text-ink">Value Estimator</h3>
       <p class="text-[13.5px] leading-relaxed text-muted-ink">Estimate recyclable value when a compatible, verified buying price is available.</p>
     </a>
 
     <!-- Disposal & Reuse Guidance -->
     <a
       routerLink="/user/directory"
-      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-5 sm:p-6 lg:p-7 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       style="animation-delay: 290ms"
     >
-      <span class="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
+      <span class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
         <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
           <path d="M12 21.5C16.5 18.8 19.5 15.1 19.5 11V5.9L12 2.5 4.5 5.9V11C4.5 15.1 7.5 18.8 12 21.5Z" />
           <path d="M8.8 11.9 11.1 14.2 15.4 9.7" />
         </svg>
       </span>
-      <svg class="absolute right-5 top-6 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M7 17 17 7M8 7h9v9" />
       </svg>
-      <h3 class="mb-1.5 text-[15px] font-bold text-ink">Disposal &amp; Reuse Guidance</h3>
+      <h3 class="mb-1.5 text-base font-bold text-ink">Disposal &amp; Reuse Guidance</h3>
       <p class="text-[13.5px] leading-relaxed text-muted-ink">Learn preparation, disposal, reuse, and relevant safety information.</p>
     </a>
   </section>
@@ -191,24 +191,24 @@
   <!-- Row 3: Local focus                                             -->
   <!-- ============================================================= -->
   <section
-    class="rl-rise relative overflow-hidden rounded-3xl border border-line bg-white p-6 sm:p-8 lg:p-10"
+    class="rl-rise relative overflow-hidden rounded-3xl border border-line bg-white p-5 sm:p-7 lg:p-9"
     style="animation-delay: 340ms"
     aria-labelledby="local-focus-heading"
   >
     <span class="absolute inset-y-0 left-0 w-1.5 bg-mint" aria-hidden="true"></span>
-    <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
-      <div class="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-start">
-        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-mint/30 text-leaf" aria-hidden="true">
+    <div class="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+      <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-mint/30 text-leaf" aria-hidden="true">
           <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
             <path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21Z" />
             <circle cx="12" cy="10.5" r="2.4" />
           </svg>
         </span>
         <div class="min-w-0">
-          <h2 id="local-focus-heading" class="mb-2 text-xl font-extrabold tracking-[-0.01em] text-forest sm:text-2xl">
+          <h2 id="local-focus-heading" class="mb-1.5 text-lg sm:text-xl lg:text-2xl font-extrabold tracking-[-0.01em] text-forest">
             Local recycling, made easier
           </h2>
-          <p class="max-w-2xl text-[14.5px] leading-relaxed text-muted-ink">
+          <p class="max-w-2xl text-[14px] sm:text-[15px] leading-relaxed text-muted-ink">
             RecycLens helps you find matching junk shops and recycling locations in Tagum City, Davao del Norte,
             so your sorted recyclables always have the right next stop.
           </p>
@@ -216,7 +216,7 @@
       </div>
       <a
         routerLink="/user/junkshops"
-        class="group inline-flex shrink-0 cursor-pointer items-center gap-2 self-start rounded-full border border-line bg-white px-5 py-3 text-sm font-bold text-leaf transition-colors hover:border-leaf hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none lg:self-auto"
+        class="group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 self-stretch sm:self-start rounded-full border border-line bg-white px-5 py-3 text-sm font-bold text-leaf transition-colors hover:border-leaf hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none lg:self-auto"
       >
         Find junk shops
         <svg
