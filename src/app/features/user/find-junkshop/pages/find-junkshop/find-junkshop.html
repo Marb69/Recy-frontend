@@ -42,7 +42,7 @@
         <span class="mb-1.5 block text-xs font-semibold text-[#404944]">Shop or area</span>
         <span class="relative block">
           <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#404944]/65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-          <input type="search" id="junkshop-search" placeholder="Search shop name or barangay" class="w-full rounded-xl border border-[#E4E9ED] bg-white py-3 pl-12 pr-4 text-sm font-medium text-[#171C1F] outline-none transition placeholder:text-[#404944]/55 hover:border-[#B6C7C0] focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10 sm:text-base" aria-label="Search junkshops by name or area" />
+          <input type="search" id="junkshop-search" [value]="searchQuery()" (input)="onSearchInput($event)" placeholder="Search shop name or barangay" class="w-full rounded-xl border border-[#E4E9ED] bg-white py-3 pl-12 pr-4 text-sm font-medium text-[#171C1F] outline-none transition placeholder:text-[#404944]/55 hover:border-[#B6C7C0] focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10 sm:text-base" aria-label="Search junkshops by name or area" />
         </span>
       </label>
       <label class="block">
@@ -67,28 +67,25 @@
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
         </span>
         <div class="min-w-0">
-          <p class="text-sm font-bold text-[#171C1F]">Set your starting location</p>
-          <p class="mt-0.5 text-xs leading-5 text-[#65716B]">Share your location to center the map on your current position.</p>
+          <p class="text-sm font-bold text-[#171C1F]">Automatic starting location</p>
+          <p class="mt-0.5 text-xs leading-5 text-[#65716B]">This page uses your current location to center the map as soon as it opens. No button needed.</p>
         </div>
       </div>
-      <div class="flex flex-col gap-2 sm:flex-row shrink-0">
-        <button type="button" (click)="useMyLocation()" [disabled]="locatingUser()" [attr.aria-busy]="locatingUser()" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#D4E1DA] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#006C49] transition hover:border-[#006C49] hover:bg-[#F0F8F4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] disabled:cursor-wait disabled:opacity-70">
-          @if (locatingUser()) {
-            <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3"/><path class="opacity-80" fill="currentColor" d="M12 3a9 9 0 0 1 9 9h-3a6 6 0 0 0-6-6V3Z"/></svg>
-            Finding you…
-          } @else {
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
-            Use my location
-          }
-        </button>
-        <button type="button" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#006C49] px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-[#00563B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
-          Choose area
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
+      <div class="flex shrink-0 items-center gap-2 rounded-xl border border-[#D4E1DA] bg-white px-3 py-2.5 text-xs sm:text-sm font-semibold" [class.text-[#006C49]]="!locatingUser() && !locationError()" [class.text-[#A7471B]]="locationError()" [class.text-[#65716B]]="locatingUser()" role="status" aria-live="polite">
+        @if (locatingUser()) {
+          <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3"/><path class="opacity-80" fill="currentColor" d="M12 3a9 9 0 0 1 9 9h-3a6 6 0 0 0-6-6V3Z"/></svg>
+          Finding your location…
+        } @else if (locationError()) {
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>
+          Location unavailable
+        } @else {
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+          Location set
+        }
       </div>
     </div>
     @if (locationMessage()) {
-      <p class="mt-3 text-xs leading-5 text-[#65716B]" role="status" aria-live="polite">{{ locationMessage() }}</p>
+      <p class="mt-3 text-xs leading-5" [class.text-[#A7471B]]="locationError()" [class.text-[#65716B]]="!locationError()" role="status" aria-live="polite">{{ locationMessage() }}</p>
     }
   </section>
 
@@ -101,7 +98,7 @@
     </div>
     <label class="flex items-center gap-2 text-xs sm:text-sm text-[#404944] self-start sm:self-auto">
       <span class="whitespace-nowrap font-medium">Sort by</span>
-      <select id="sort-junkshops" class="rounded-xl border border-[#E4E9ED] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#171C1F] outline-none focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10" aria-label="Sort junkshops">
+      <select id="sort-junkshops" [value]="sortMode()" (change)="onSortChange($event)" class="rounded-xl border border-[#E4E9ED] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#171C1F] outline-none focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10" aria-label="Sort junkshops">
         <option value="distance">Distance</option>
         <option value="name">Shop name</option>
       </select>
@@ -111,92 +108,123 @@
   <!-- Results list and map layout -->
   <div class="grid items-start gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:gap-8">
     <!-- Junkshop cards -->
-    <section class="space-y-4 sm:space-y-5" aria-label="Junkshop result list">
-      <article class="rl-rise overflow-hidden rounded-3xl border border-[#E4E9ED] bg-white shadow-[0_4px_20px_rgba(23,28,31,0.025)] transition hover:border-[#C8DCD2]" style="animation-delay: 140ms">
-        <div class="p-4 sm:p-6 lg:p-7">
-          <div class="flex items-start gap-3 sm:gap-4">
-            <div class="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E6F6EE] text-[#006C49]" aria-hidden="true">
-              <svg class="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8h18l-1.5 12h-15z"/><path d="M5 8l2-5h10l2 5M8 12v4m4-4v4m4-4v4"/></svg>
+    <section class="space-y-4 sm:space-y-5" aria-label="Junkshop result list" aria-live="polite">
+      @if (nearbyLoading()) {
+        <article class="overflow-hidden rounded-3xl border border-[#E4E9ED] bg-white p-4 sm:p-6 shadow-[0_4px_20px_rgba(23,28,31,0.025)]" role="status">
+          <div class="flex items-center gap-3">
+            <svg class="h-5 w-5 animate-spin text-[#006C49]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3"/><path class="opacity-80" fill="currentColor" d="M12 3a9 9 0 0 1 9 9h-3a6 6 0 0 0-6-6V3Z"/></svg>
+            <p class="text-sm font-semibold text-[#404944]">Finding nearby junkshops that accept this material…</p>
+          </div>
+          <div class="mt-4 space-y-3" aria-hidden="true">
+            <div class="h-20 animate-pulse rounded-2xl bg-[#F0F4F8]"></div>
+            <div class="h-20 animate-pulse rounded-2xl bg-[#F0F4F8]"></div>
+            <div class="h-20 animate-pulse rounded-2xl bg-[#F0F4F8]"></div>
+          </div>
+        </article>
+      } @else if (nearbyError()) {
+        <article class="rounded-3xl border border-[#F2D6AD] bg-[#FFFAF1] p-4 sm:p-6" role="alert">
+          <div class="flex items-start gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF4ED] text-[#A7471B]" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>
+            </span>
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold text-[#805600]">Could not load nearby junkshops</h3>
+              <p class="mt-1 text-xs sm:text-sm leading-5 text-[#805600]/85">{{ nearbyError() }}</p>
+              <button type="button" (click)="retryNearbySearch()" class="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#A7471B] px-4 py-2 text-xs sm:text-sm font-bold text-white transition hover:bg-[#8C3913] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A7471B]">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+                Retry
+              </button>
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-base font-bold text-[#003527]">Sample Junkshop A</h3>
-                <span class="inline-flex items-center gap-1 rounded-full bg-[#F0F8F4] px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#006C49]">
-                  <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>
-                  Verification status placeholder
-                </span>
+          </div>
+        </article>
+      } @else if (nearbySearched() && shops().length === 0) {
+        <article class="rounded-3xl border border-[#E4E9ED] bg-white p-4 sm:p-6 text-center shadow-[0_4px_20px_rgba(23,28,31,0.025)]" role="status">
+          <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0F8F4] text-[#006C49]" aria-hidden="true">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          </span>
+          <h3 class="mt-3 text-sm font-bold text-[#003527]">No verified junkshops found nearby</h3>
+          <p class="mt-1 text-xs sm:text-sm leading-5 text-[#65716B]">No verified shops within 10 km of your location accept this material yet. Try another material, or move to an area closer to a junkshop.</p>
+        </article>
+      } @else if (shops().length === 0) {
+        <article class="rounded-3xl border border-dashed border-[#D4E1DA] bg-white/70 p-4 sm:p-6 text-center" role="status">
+          <h3 class="text-sm font-bold text-[#003527]">Choose a material to see real junkshops</h3>
+          <p class="mt-1 text-xs sm:text-sm leading-5 text-[#65716B]">Pick the material you want to recycle above. RecycLens will search verified shops near your current location and list them here with prices and contact details.</p>
+        </article>
+      } @else if (visibleShops().length === 0) {
+        <article class="rounded-3xl border border-[#E4E9ED] bg-white p-4 sm:p-6 text-center shadow-[0_4px_20px_rgba(23,28,31,0.025)]" role="status">
+          <h3 class="text-sm font-bold text-[#003527]">No junkshops match “{{ searchQuery() }}”</h3>
+          <p class="mt-1 text-xs sm:text-sm leading-5 text-[#65716B]">None of the {{ shops().length }} nearby {{ shops().length === 1 ? 'shop matches' : 'shops match' }} your search. Try a different shop name or barangay.</p>
+          <button type="button" (click)="clearSearch()" class="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#006C49] bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[#006C49] transition hover:bg-[#F0F8F4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
+            Clear search
+          </button>
+        </article>
+      } @else {
+        @for (shop of visibleShops(); track shop.id) {
+          <article id="junkshop-card-{{ shop.id }}" [class]="cardClassList(shop)">
+            <div class="p-4 sm:p-6 lg:p-7">
+              <div class="flex items-start gap-3 sm:gap-4">
+                <div class="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E6F6EE] text-[#006C49]" aria-hidden="true">
+                  <svg class="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8h18l-1.5 12h-15z"/><path d="M5 8l2-5h10l2 5M8 12v4m4-4v4m4-4v4"/></svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-base font-bold text-[#003527]">{{ shop.name }}</h3>
+                    @if (shop.is_verified) {
+                      <span class="inline-flex items-center gap-1 rounded-full bg-[#F0F8F4] px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#006C49]">
+                        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                        Verified
+                      </span>
+                    }
+                    @if (distanceLabel(shop)) {
+                      <span class="inline-flex items-center gap-1 rounded-full bg-[#F0F4F8] px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#404944]">{{ distanceLabel(shop) }}</span>
+                    }
+                  </div>
+                  <p class="mt-1 flex items-start gap-1.5 text-xs sm:text-sm leading-5 text-[#65716B]"><svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ locationLabel(shop) }}</p>
+                </div>
               </div>
-              <p class="mt-1 flex items-start gap-1.5 text-xs sm:text-sm leading-5 text-[#65716B]"><svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Barangay / street, Tagum City</p>
-            </div>
-          </div>
 
-          <div class="mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-            <div class="rounded-2xl bg-[#F6FAFE] p-3">
-              <p class="text-xs font-medium text-[#65716B]">Approx. distance</p>
-              <p class="mt-0.5 text-xs sm:text-sm font-bold text-[#171C1F]">Distance placeholder</p>
-            </div>
-            <div class="rounded-2xl bg-[#F6FAFE] p-3">
-              <p class="text-xs font-medium text-[#65716B]">Operating hours</p>
-              <p class="mt-0.5 text-xs sm:text-sm font-bold text-[#171C1F]">Not provided</p>
-            </div>
-          </div>
-
-          <div class="mt-4">
-            <p class="mb-2 text-xs font-bold uppercase tracking-wide text-[#65716B]">Accepted materials</p>
-            <div class="flex flex-wrap gap-2">
-              <span class="rounded-lg border border-[#D4E1DA] bg-white px-2.5 py-1 text-xs font-semibold text-[#35634F]">Material tag placeholder</span>
-              <span class="rounded-lg border border-[#D4E1DA] bg-white px-2.5 py-1 text-xs font-semibold text-[#35634F]">Material tag placeholder</span>
-            </div>
-          </div>
-
-          <div class="mt-4 sm:mt-5 flex flex-col gap-2 border-t border-[#E4E9ED] pt-4 sm:flex-row">
-            <button type="button" class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#006C49] px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-[#00563B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
-              View shop details
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
-            <button type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#D4E1DA] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#006C49] transition hover:border-[#006C49] hover:bg-[#F0F8F4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-              View on map
-            </button>
-          </div>
-        </div>
-      </article>
-
-      <article class="rl-rise overflow-hidden rounded-3xl border border-[#E4E9ED] bg-white shadow-[0_4px_20px_rgba(23,28,31,0.025)] transition hover:border-[#C8DCD2]" style="animation-delay: 190ms">
-        <div class="p-4 sm:p-6 lg:p-7">
-          <div class="flex items-start gap-3 sm:gap-4">
-            <div class="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F0F4F8] text-[#404944]" aria-hidden="true">
-              <svg class="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16v13H4zM8 7V4h8v3M8 11h8m-8 4h5"/><path d="m3 7 2-3h14l2 3"/></svg>
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-base font-bold text-[#003527]">Sample Junkshop B</h3>
-                <span class="inline-flex items-center rounded-full bg-[#F0F4F8] px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#65716B]">Example record</span>
+              <div class="mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                <div class="rounded-2xl bg-[#F6FAFE] p-3">
+                  <p class="text-xs font-medium text-[#65716B]">Approx. distance</p>
+                  <p class="mt-0.5 text-xs sm:text-sm font-bold text-[#171C1F]">{{ distanceLabel(shop) || 'Not available' }}</p>
+                </div>
+                <div class="rounded-2xl bg-[#F6FAFE] p-3">
+                  <p class="text-xs font-medium text-[#65716B]">Operating hours</p>
+                  <p class="mt-0.5 text-xs sm:text-sm font-bold text-[#171C1F]">{{ shop.operating_hours || 'Not provided' }}</p>
+                </div>
+                <div class="rounded-2xl bg-[#F6FAFE] p-3">
+                  <p class="text-xs font-medium text-[#65716B]">Contact</p>
+                  <p class="mt-0.5 text-xs sm:text-sm font-bold text-[#171C1F]">{{ shop.phone || 'Not provided' }}</p>
+                </div>
+                <div class="rounded-2xl bg-[#F6FAFE] p-3">
+                  <p class="text-xs font-medium text-[#65716B]">Buying price</p>
+                  <p class="mt-0.5 text-xs sm:text-sm font-bold text-[#171C1F]">{{ priceLabel(shop) || 'Not provided' }}</p>
+                </div>
               </div>
-              <p class="mt-1 flex items-start gap-1.5 text-xs sm:text-sm leading-5 text-[#65716B]"><svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Barangay / street, Tagum City</p>
+
+              <div class="mt-4">
+                <p class="mb-2 text-xs font-bold uppercase tracking-wide text-[#65716B]">Accepted materials</p>
+                @if (shop.accepted_materials && shop.accepted_materials.length > 0) {
+                  <div class="flex flex-wrap gap-2">
+                    @for (material of shop.accepted_materials; track material.id) {
+                      <span class="rounded-lg border border-[#D4E1DA] bg-white px-2.5 py-1 text-xs font-semibold text-[#35634F]">{{ material.name }}</span>
+                    }
+                  </div>
+                } @else {
+                  <p class="text-xs leading-5 text-[#65716B]">Not provided</p>
+                }
+              </div>
+
+              <div class="mt-4 sm:mt-5 flex flex-col gap-2 border-t border-[#E4E9ED] pt-4 sm:flex-row">
+                <button type="button" (click)="viewOnMap(shop)" [attr.aria-pressed]="isShopSelected(shop)" class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#006C49] px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-[#00563B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
+                  View on map
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                </button>
+              </div>
             </div>
-          </div>
-
-          <div class="mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-            <div class="rounded-2xl bg-[#F6FAFE] p-3"><p class="text-xs font-medium text-[#65716B]">Approx. distance</p><p class="mt-0.5 text-xs sm:text-sm font-bold text-[#171C1F]">Distance placeholder</p></div>
-            <div class="rounded-2xl bg-[#F6FAFE] p-3"><p class="text-xs font-medium text-[#65716B]">Contact</p><p class="mt-0.5 text-xs sm:text-sm font-bold text-[#171C1F]">Not provided</p></div>
-          </div>
-
-          <div class="mt-4">
-            <p class="mb-2 text-xs font-bold uppercase tracking-wide text-[#65716B]">Accepted materials</p>
-            <div class="flex flex-wrap gap-2"><span class="rounded-lg border border-[#D4E1DA] bg-white px-2.5 py-1 text-xs font-semibold text-[#35634F]">Material tag placeholder</span><span class="rounded-lg border border-[#D4E1DA] bg-white px-2.5 py-1 text-xs font-semibold text-[#35634F]">Material tag placeholder</span></div>
-          </div>
-
-          <div class="mt-4 sm:mt-5 flex flex-col gap-2 border-t border-[#E4E9ED] pt-4 sm:flex-row">
-            <button type="button" class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#006C49] px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-[#00563B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">View shop details <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-            <button type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#D4E1DA] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#006C49] transition hover:border-[#006C49] hover:bg-[#F0F8F4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>View on map</button>
-          </div>
-        </div>
-      </article>
-
-      <p class="rounded-2xl border border-dashed border-[#D4E1DA] bg-white/70 px-4 py-3 text-xs leading-5 text-[#65716B]">
-        <strong class="text-[#404944]">Design preview:</strong> These example cards are placeholders, not real junkshop listings. Replace them with verified records from the RecycLens API.
-      </p>
+          </article>
+        }
+      }
     </section>
 
     <!-- Interactive OpenStreetMap panel -->
@@ -209,11 +237,14 @@
         <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F0F8F4] px-2.5 py-1 text-xs font-bold text-[#006C49]"><span class="h-1.5 w-1.5 rounded-full bg-[#006C49]"></span>Tagum City</span>
       </div>
       <app-junkshop-map
-        [shops]="shops()"
+        [shops]="visibleShops()"
         [loading]="nearbyLoading()"
         [errorMessage]="nearbyError()"
         [searched]="nearbySearched()"
         [locationPrompt]="mapPrompt()"
+        [userLocation]="userLocation()"
+        [selectedShopId]="selectedShopId()"
+        (shopSelected)="onShopSelectedFromMap($event)"
       />
     </section>
   </div>
@@ -226,6 +257,6 @@
     <a routerLink="/user/value-estimator" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#006C49] bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-[#006C49] transition hover:bg-[#E6F6EE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] self-start sm:self-auto">Open value estimator <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
   </section>
 
-  <!-- UI-only disclosure -->
-  <p class="text-center text-xs leading-5 text-[#65716B]">The map shows verified junkshops returned by the RecycLens nearby search. Other list cards, search, filters, and area selection remain preview placeholders.</p>
+  <!-- Data source disclosure -->
+  <p class="text-center text-xs leading-5 text-[#65716B]">Junkshop cards and map markers are loaded live from the RecycLens nearby search, using your current location and the material you selected. Distances, verification status, prices, and hours come from the RecycLens records and update as new data is added.</p>
 </div>

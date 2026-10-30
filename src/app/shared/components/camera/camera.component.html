@@ -3,7 +3,7 @@
     <button
       type="button"
       (click)="startCamera()"
-      class="group inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#007858] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#00664B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:min-w-[150px] sm:text-sm"
+      class="group inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#006C49] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#00583C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:min-w-[150px] sm:text-sm"
       aria-label="Start camera"
     >
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h2l1.2-1.5h3.6L14 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12" r="3.5"/></svg>
@@ -11,7 +11,7 @@
     </button>
   }
   @if (permissionDenied) {
-    <p class="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">Camera permission denied.</p>
+    <p class="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">{{ cameraErrorMessage || 'Camera permission denied.' }}</p>
   }
   @if (cameraActive && !permissionDenied) {
     <div class="space-y-3">

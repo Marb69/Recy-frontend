@@ -32,6 +32,7 @@ describe('FindJunkshopService', () => {
     expect(request.request.params.get('latitude')).toBe('7.448');
     expect(request.request.params.get('longitude')).toBe('125.804');
     expect(request.request.params.get('material_id')).toBe('12');
+    expect(request.request.params.get('radius_km')).toBe('10');
     expect(request.request.params.get('per_page')).toBe('50');
     expect(request.request.params.get('page')).toBe('1');
     request.flush({ data: [], meta: { current_page: 1, last_page: 1 } });

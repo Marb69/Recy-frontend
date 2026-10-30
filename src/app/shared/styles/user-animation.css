@@ -10,7 +10,11 @@
 }
 
 .rl-rise {
-  animation: rl-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* `backwards` (not `both`) keeps the entrance animation identical but
+     stops the final `translateY(0)` from persisting after it ends. A
+     lingering transform would make this wrapper the containing block for
+     `position: fixed` children (e.g. the Identify route-map modal). */
+  animation: rl-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

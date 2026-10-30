@@ -12,17 +12,34 @@ export class CameraComponent implements OnDestroy {
   stream: MediaStream | null = null;
   videoElement: HTMLVideoElement | null = null;
   permissionDenied = false;
+  cameraErrorMessage = '';
   cameraActive = false;
 
   startCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      // Insecure context or unsupported browser — not a permission problem.
+      this.permissionDenied = true;
+      this.cameraErrorMessage = 'Camera access is unavailable in this browser context. Use Upload Photo instead.';
+      return;
+    }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
       .then((s) => {
         this.stream = s;
         this.permissionDenied = false;
+        this.cameraErrorMessage = '';
         this.cameraActive = true;
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        const name = error instanceof DOMException ? error.name : '';
         this.permissionDenied = true;
+        this.cameraErrorMessage =
+          name === 'NotFoundError' || name === 'OverconstrainedError'
+            ? 'No camera was found on this device. Use Upload Photo instead.'
+            : name === 'NotReadableError'
+              ? 'The camera is being used by another app. Close it and try again, or use Upload Photo.'
+              : name === 'NotAllowedError' || name === 'SecurityError'
+                ? 'Camera permission denied. Allow camera access in your browser settings, or use Upload Photo.'
+                : 'Could not open the camera. Use Upload Photo instead.';
         this.cameraActive = false;
       });
   }

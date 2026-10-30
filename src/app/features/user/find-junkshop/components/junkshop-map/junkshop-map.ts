@@ -2,17 +2,40 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  EventEmitter,
   Input,
   OnChanges,
   OnDestroy,
+  Output,
   SimpleChanges,
   ViewChild,
   signal,
 } from '@angular/core';
 import * as L from 'leaflet';
-import { Junkshop } from '../../models/junkshop.model';
+import { Junkshop, JunkshopSearchLocation } from '../../models/junkshop.model';
 
 const TAGUM_CITY_CENTER: L.LatLngExpression = [7.448, 125.804];
+
+/** Custom pin sized so the permanent name tooltip clears the marker. */
+const JUNKSHOP_ICON = L.divIcon({
+  className: 'junkshop-marker-icon',
+  html: `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+      <path fill="#006c49" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"
+        d="M12 2.5c-3.9 0-7 3-7 6.8 0 5.1 7 12.2 7 12.2s7-7.1 7-12.2c0-3.8-3.1-6.8-7-6.8z"/>
+      <circle cx="12" cy="9.3" r="2.5" fill="#6cf8bb"/>
+    </svg>`,
+  iconSize: [24, 24],
+  iconAnchor: [12, 24],
+  popupAnchor: [0, -22],
+  tooltipAnchor: [0, 0],
+});
+
+const USER_LOCATION_ICON = L.divIcon({
+  className: 'junkshop-user-icon',
+  html: `<span class="junkshop-user-dot" aria-hidden="true"></span>`,
+  iconSize: [16, 16],
+  iconAnchor: [8, 8],
+});
 
 @Component({
   selector: 'app-junkshop-map',
@@ -27,219 +50,269 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
   @Input() errorMessage = '';
   @Input() searched = false;
   @Input() locationPrompt = 'Choose a material to load matching verified junkshops.';
+  @Input() userLocation: JunkshopSearchLocation | null = null;
+  /** Shop id that is currently active in the list, so its marker is highlighted. */
+  @Input() selectedShopId: number | null = null;
+
+  /** Emits when a marker (or its name label) is clicked so the page can highlight the matching card. */
+  @Output() shopSelected = new EventEmitter<Junkshop>();
 
   readonly selectedShop = signal<Junkshop | null>(null);
   readonly validMarkerCount = signal(0);
   readonly tilesUnavailable = signal(false);
 
   private map?: L.Map;
-  private tileLayer?: L.TileLayer;
-  private markerLayer?: L.FeatureGroup;
-  private userLocationMarker?: L.CircleMarker;
-  private resizeObserver?: ResizeObserver;
-  private resizeFrame = 0;
+  private markerLayer = L.layerGroup();
+  private userMarker?: L.Marker;
+  private shopMarkers = new Map<number, L.Marker>();
 
   ngAfterViewInit(): void {
-    if (this.map) return;
-
     this.map = L.map(this.mapHost.nativeElement, {
       center: TAGUM_CITY_CENTER,
-      zoom: 14,
-      minZoom: 11,
-      maxZoom: 19,
-      zoomControl: false,
-      scrollWheelZoom: true,
-      keyboard: true,
+      zoom: 13,
+      zoomControl: true,
+      attributionControl: true,
     });
 
-    L.control.zoom({ position: 'topright' }).addTo(this.map);
-
-    this.tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     });
-    this.tileLayer.on('tileerror', () => this.tilesUnavailable.set(true));
-    this.tileLayer.on('tileload', () => this.tilesUnavailable.set(false));
-    this.tileLayer.addTo(this.map);
 
-    this.markerLayer = L.featureGroup().addTo(this.map);
+    tiles.on('tileerror', () => this.tilesUnavailable.set(true));
+    tiles.on('tileload', () => this.tilesUnavailable.set(false));
+    tiles.addTo(this.map);
+
+    this.markerLayer.addTo(this.map);
+    this.renderUserLocation();
     this.updateMarkers();
-    this.observeMapSize();
-    requestAnimationFrame(() => this.map?.invalidateSize({ pan: false }));
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['shops'] && this.map) this.updateMarkers();
+    if (changes['shops'] || changes['userLocation']) {
+      this.renderUserLocation();
+      this.updateMarkers();
+    }
+
+    if (changes['selectedShopId']) {
+      this.applyMarkerHighlight();
+    }
   }
 
   ngOnDestroy(): void {
-    this.resizeObserver?.disconnect();
-    if (this.resizeFrame) cancelAnimationFrame(this.resizeFrame);
-    this.tileLayer?.off();
-    this.markerLayer?.clearLayers();
-    this.markerLayer = undefined;
-    this.userLocationMarker?.off();
-    this.map?.off();
     this.map?.remove();
     this.map = undefined;
-    this.tileLayer = undefined;
-    this.userLocationMarker = undefined;
+  }
+
+  /** Center the map on a shop, open its popup, and highlight it. Called by the page's "View on map". */
+  focusShop(shop: Junkshop): void {
+    const marker = this.shopMarkers.get(shop.id);
+
+    if (!marker || !this.map) {
+      return;
+    }
+
+    const latitude = this.parseCoordinate(shop.latitude);
+    const longitude = this.parseCoordinate(shop.longitude);
+
+    if (latitude === null || longitude === null) {
+      return;
+    }
+
+    this.selectedShop.set(shop);
+    this.map.setView([latitude, longitude], Math.max(this.map.getZoom(), 15), { animate: true });
+    marker.openPopup();
+  }
+
+  private parseCoordinate(value: number | string | null | undefined): number | null {
+    if (value === null || value === undefined || value === '') {
+      return null;
+    }
+
+    const parsed = Number(value);
+
+    return Number.isFinite(parsed) ? parsed : null;
   }
 
   private updateMarkers(): void {
-    if (!this.map || !this.markerLayer) return;
+    if (!this.map) {
+      return;
+    }
 
     this.markerLayer.clearLayers();
-    this.selectedShop.set(null);
+    this.shopMarkers.clear();
 
-    const seenIds = new Set<number>();
-    const coordinatesById = new Map<number, [number, number]>();
-    const locatedShops = this.shops.filter((shop) => {
-      if (!Number.isInteger(shop.id) || shop.id <= 0 || seenIds.has(shop.id)) return false;
-      const latitude = this.parseCoordinate(shop.latitude, -90, 90);
-      const longitude = this.parseCoordinate(shop.longitude, -180, 180);
-      if (latitude === null || longitude === null) return false;
+    const bounds = L.latLngBounds([]);
+    let validCount = 0;
 
-      seenIds.add(shop.id);
-      coordinatesById.set(shop.id, [latitude, longitude]);
-      return true;
-    });
+    for (const shop of this.shops) {
+      const latitude = this.parseCoordinate(shop.latitude);
+      const longitude = this.parseCoordinate(shop.longitude);
 
-    locatedShops.forEach((shop, index) => {
-      const marker = L.marker(
-        coordinatesById.get(shop.id)!,
-        {
-          icon: this.createNumberedIcon(index + 1),
-          title: shop.name,
-          alt: `${shop.name}, ${shop.is_verified ? 'verified' : 'unverified'} junkshop location`,
-          keyboard: true,
-        },
-      );
+      if (latitude === null || longitude === null || !this.isValidCoordinate(latitude, longitude)) {
+        continue;
+      }
 
-      marker.bindPopup(this.createPopupContent(shop), {
-        closeButton: true,
+      const marker = L.marker([latitude, longitude], {
+        icon: JUNKSHOP_ICON,
+        title: shop.name,
+        keyboard: true,
+        alt: shop.name,
+      });
+
+      // Always-visible label with the actual junkshop name.
+      marker.bindTooltip(shop.name, {
+        permanent: true,
+        direction: 'top',
+        offset: [0, -26],
+        className: 'junkshop-name-label',
+        opacity: 1,
+      });
+
+      marker.bindPopup(this.buildPopupHtml(shop), {
+        className: 'junkshop-popup',
         maxWidth: 280,
-        minWidth: 190,
+        closeButton: true,
       });
-      marker.on('click', () => this.selectedShop.set(shop));
-      marker.addTo(this.markerLayer!);
-    });
 
-    this.validMarkerCount.set(locatedShops.length);
-    if (locatedShops.length) {
-      const bounds = this.markerLayer.getBounds();
-      this.map.fitBounds(bounds.pad(0.15), { maxZoom: 15, animate: true });
+      marker.on('click', () => {
+        this.selectedShop.set(shop);
+        this.applyMarkerHighlight();
+        this.shopSelected.emit(shop);
+      });
+
+      marker.addTo(this.markerLayer);
+      // Permanent labels only auto-open if the marker is already on the map when bound.
+      marker.openTooltip();
+      this.shopMarkers.set(shop.id, marker);
+      bounds.extend([latitude, longitude]);
+      validCount += 1;
+    }
+
+    this.validMarkerCount.set(validCount);
+    this.applyMarkerHighlight();
+
+    if (bounds.isValid()) {
+      const options: L.FitBoundsOptions = { padding: [48, 48], maxZoom: 15 };
+
+      if (this.userLocation) {
+        const userLatitude = this.parseCoordinate(this.userLocation.latitude);
+        const userLongitude = this.parseCoordinate(this.userLocation.longitude);
+
+        if (userLatitude !== null && userLongitude !== null) {
+          bounds.extend([userLatitude, userLongitude]);
+        }
+      }
+
+      // getSize() is zero-sized in jsdom; fitBounds needs real dimensions.
+      if (this.map.getSize().x > 0) {
+        this.map.fitBounds(bounds, options);
+      }
+    } else if (this.userLocation) {
+      const userLatitude = this.parseCoordinate(this.userLocation.latitude);
+      const userLongitude = this.parseCoordinate(this.userLocation.longitude);
+
+      if (userLatitude !== null && userLongitude !== null && this.map.getSize().x > 0) {
+        this.map.setView([userLatitude, userLongitude], 14);
+      }
     }
   }
 
-  private parseCoordinate(
-    value: number | string | null | undefined,
-    minimum: number,
-    maximum: number,
-  ): number | null {
-    if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) return null;
-    const coordinate = Number(value);
-    return Number.isFinite(coordinate) && coordinate >= minimum && coordinate <= maximum
-      ? coordinate
-      : null;
-  }
+  private renderUserLocation(): void {
+    if (!this.map) {
+      return;
+    }
 
-  showUserLocation(location: L.LatLngExpression): void {
-    if (!this.map) return;
+    if (this.userMarker) {
+      this.userMarker.remove();
+      this.userMarker = undefined;
+    }
 
-    this.userLocationMarker?.remove();
-    this.userLocationMarker = L.circleMarker(location, {
-      radius: 9,
-      color: '#ffffff',
-      weight: 3,
-      fillColor: '#18a878',
-      fillOpacity: 1,
+    const latitude = this.parseCoordinate(this.userLocation?.latitude ?? null);
+    const longitude = this.parseCoordinate(this.userLocation?.longitude ?? null);
+
+    if (latitude === null || longitude === null || !this.isValidCoordinate(latitude, longitude)) {
+      return;
+    }
+
+    this.userMarker = L.marker([latitude, longitude], {
+      icon: USER_LOCATION_ICON,
+      title: 'Your location',
+      interactive: false,
+      keyboard: false,
     })
-      .bindPopup('Your current location')
+      .bindTooltip('Your location', { direction: 'bottom', offset: [0, 8], className: 'junkshop-user-label' })
       .addTo(this.map);
-
-    this.map.setView(location, 16, { animate: true });
   }
 
-  private createNumberedIcon(number: number): L.DivIcon {
-    const pin = document.createElement('span');
-    pin.setAttribute('aria-hidden', 'true');
-    pin.style.cssText = [
-      'display:grid',
-      'place-items:center',
-      'width:36px',
-      'height:36px',
-      'border:3px solid #fff',
-      'border-radius:50% 50% 50% 0',
-      'background:#006c49',
-      'box-shadow:0 3px 9px rgba(0,53,39,.32)',
-      'color:#fff',
-      'font:700 13px/1 "Plus Jakarta Sans",sans-serif',
-      'transform:rotate(-45deg)',
-    ].join(';');
+  private applyMarkerHighlight(): void {
+    for (const [id, marker] of this.shopMarkers) {
+      const element = marker.getElement();
 
-    const label = document.createElement('span');
-    label.textContent = String(number);
-    label.style.transform = 'rotate(45deg)';
-    pin.append(label);
+      if (!element) {
+        continue;
+      }
 
-    return L.divIcon({
-      className: '',
-      html: pin,
-      iconSize: [36, 36],
-      iconAnchor: [18, 34],
-      popupAnchor: [0, -32],
-    });
-  }
-
-  private createPopupContent(shop: Junkshop): HTMLElement {
-    const content = document.createElement('div');
-    content.style.cssText = 'min-width:170px;color:#404944;font:12px/1.5 "Plus Jakarta Sans",sans-serif';
-
-    const title = document.createElement('strong');
-    title.textContent = shop.name;
-    title.style.cssText = 'display:block;margin-bottom:2px;color:#003527;font-size:14px';
-
-    const verified = document.createElement('span');
-    verified.textContent = shop.is_verified ? 'Verified junkshop' : 'Unverified junkshop';
-    verified.style.cssText = 'display:block;margin-bottom:8px;color:#00714d;font-size:10px;font-weight:700';
-    content.append(title, verified);
-
-    this.appendPopupField(content, 'Address', [shop.address, shop.barangay, shop.city, shop.province]
-      .filter((part): part is string => Boolean(part?.trim()))
-      .join(', '));
-
-    if (shop.accepted_materials?.length) {
-      this.appendPopupField(content, 'Accepts', shop.accepted_materials.map((material) => material.name).join(', '));
+      if (this.selectedShopId !== null && id === this.selectedShopId) {
+        element.classList.add('is-selected');
+      } else {
+        element.classList.remove('is-selected');
+      }
     }
-    if (shop.phone) this.appendPopupField(content, 'Phone', shop.phone);
-    if (shop.operating_hours) this.appendPopupField(content, 'Hours', shop.operating_hours);
-    if (typeof shop.distance_km === 'number' && Number.isFinite(shop.distance_km)) {
-      this.appendPopupField(content, 'Distance', `${shop.distance_km.toFixed(2)} km`);
-    }
-    return content;
   }
 
-  private appendPopupField(parent: HTMLElement, label: string, value: string): void {
-    const field = document.createElement('p');
-    field.style.margin = '0 0 5px';
-    const heading = document.createElement('strong');
-    heading.textContent = `${label}: `;
-    field.append(heading, document.createTextNode(value));
-    parent.append(field);
+  private isValidCoordinate(latitude: number, longitude: number): boolean {
+    return Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
   }
 
-  private observeMapSize(): void {
-    if (!this.map) return;
+  private buildPopupHtml(shop: Junkshop): string {
+    const escapeHtml = (value: string): string =>
+      value.replace(/[&<>"']/g, (character) => {
+        const entities: Record<string, string> = {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        };
 
-    this.resizeObserver = new ResizeObserver(() => {
-      if (this.resizeFrame) cancelAnimationFrame(this.resizeFrame);
-      this.resizeFrame = requestAnimationFrame(() => {
-        this.map?.invalidateSize({ pan: false, debounceMoveend: true });
-        this.resizeFrame = 0;
+        return entities[character] ?? character;
       });
-    });
-    this.resizeObserver.observe(this.mapHost.nativeElement);
+
+    const details: string[] = [];
+
+    if (shop.distance_km !== null && shop.distance_km !== undefined) {
+      details.push(`${escapeHtml(String(shop.distance_km))} km away`);
+    }
+
+    const locationLine = [shop.address, shop.barangay, shop.city].filter((part): part is string => Boolean(part)).join(', ');
+
+    if (locationLine) {
+      details.push(escapeHtml(locationLine));
+    }
+
+    if (shop.operating_hours) {
+      details.push(`Open: ${escapeHtml(shop.operating_hours)}`);
+    }
+
+    if (shop.phone) {
+      details.push(`Contact: ${escapeHtml(shop.phone)}`);
+    }
+
+    const materialNames = (shop.accepted_materials ?? []).map((material) => escapeHtml(material.name));
+    const verifiedBadge = shop.is_verified ? `<span class="junkshop-popup-badge">Verified</span>` : '';
+
+    return `
+      <div class="junkshop-popup-body">
+        <p class="junkshop-popup-name">${escapeHtml(shop.name)}${verifiedBadge}</p>
+        ${details.map((detail) => `<p class="junkshop-popup-detail">${detail}</p>`).join('')}
+        ${
+          materialNames.length > 0
+            ? `<p class="junkshop-popup-detail">Accepts: ${materialNames.slice(0, 5).join(', ')}${
+                materialNames.length > 5 ? '…' : ''
+              }</p>`
+            : ''
+        }
+      </div>`;
   }
 }
