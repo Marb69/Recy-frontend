@@ -49,11 +49,11 @@ export class AccessControl implements OnInit {
   formErrors = signal<Record<string, string>>({});
 
   tableColumns = [
-    { header: 'USER & EMAIL', key: 'user' },
-    { header: 'ROLE', key: 'role' },
-    { header: 'STATUS', key: 'status' },
-    { header: 'CREATED', key: 'created_at' },
-    { header: 'ACTIONS', key: 'actions' },
+    { header: 'User & Email', key: 'user', width: '30%' },
+    { header: 'Role', key: 'role', width: '14%' },
+    { header: 'Status', key: 'status', width: '16%' },
+    { header: 'Created', key: 'created_at', width: '18%' },
+    { header: 'Actions', key: 'actions', width: '120px', align: 'center' as const },
   ];
 
   ngOnInit() {

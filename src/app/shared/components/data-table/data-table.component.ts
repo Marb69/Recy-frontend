@@ -9,9 +9,22 @@ export type LoadingState = 'idle' | 'loading' | 'error' | 'success';
 export interface TableColumn {
   key: string;
   header: string;
-  sortable?: boolean;
+  /** Header and cell alignment; must match the alignment classes on the page's <td> cells. */
+  align?: 'left' | 'center' | 'right';
+  /** Optional column width for the <colgroup>, e.g. '30%' or '120px'. */
+  width?: string;
 }
 
+/**
+ * Shared RecycLens data table.
+ *
+ * Pages supply two content templates:
+ *  - #rowTemplate: one <tr class="rt-row"> with <td class="rt-td"> cells (desktop, shown >= 1000px)
+ *  - #mobileCardTemplate (optional): one card <div> per row (shown below 1000px)
+ *
+ * Typography, padding, borders, hover, and action buttons come from the shared
+ * .rt-* styles in styles.css so every table follows the same design standard.
+ */
 @Component({
   selector: 'app-data-table',
   standalone: true,
@@ -31,37 +44,48 @@ export interface TableColumn {
 
       <!-- Empty state -->
       <div *ngIf="loadingState !== 'loading' && loadingState !== 'error' && (!data || data.length === 0)" class="text-center py-16 px-6">
-        <p class="text-[13px] font-semibold text-[#687776]">{{ emptyMessage }}</p>
-        <p class="text-[12px] text-[#9ba8a8] mt-1">{{ emptySubMessage }}</p>
+        <p class="text-[14px] font-semibold text-[#687776]">{{ emptyMessage }}</p>
+        <p class="text-[13px] text-[#9ba8a8] mt-1">{{ emptySubMessage }}</p>
       </div>
 
-      <!-- Scrollable table container -->
+      <!-- Desktop table (switches to the card list below 1000px) -->
       <div *ngIf="loadingState !== 'loading' && loadingState !== 'error' && data && data.length > 0" 
-           class="relative overflow-x-auto overflow-y-auto overscroll-x-contain"
+           class="relative overflow-x-auto overflow-y-auto overscroll-x-contain max-[1000px]:hidden"
            [style.max-height]="maxHeight">
-        <!-- Table header (sticky while scrolling) -->
-        <div class="sticky top-0 z-10 grid min-w-max gap-4 px-6 py-3.5 bg-[#f8fafb] border-b border-[#e8efef] 
-                    shadow-[0_2px_4px_rgba(0,0,0,0.03)]"
-             [ngClass]="headerVisibilityClass"
-             [style.grid-template-columns]="gridColumns">
-          <ng-container *ngIf="rowTemplate">
-            <ng-container *ngFor="let col of columns">
-          <div class="min-w-[120px] text-[11px] font-bold tracking-[.06em] text-[#485756]">
+        <table class="w-full min-w-[900px] table-fixed border-separate border-spacing-0">
+          <colgroup>
+            <col *ngFor="let col of columns" [style.width]="col.width || null" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th *ngFor="let col of columns" 
+                  scope="col" 
+                  class="rt-th"
+                  [class.text-center]="col.align === 'center'"
+                  [class.text-right]="col.align === 'right'">
                 {{ col.header }}
-              </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngIf="rowTemplate">
+              <ng-container *ngFor="let row of data">
+                <ng-container *ngTemplateOutlet="rowTemplate; context: { $implicit: row }"></ng-container>
+              </ng-container>
             </ng-container>
-          </ng-container>
-        </div>
+          </tbody>
+        </table>
+      </div>
 
-        <!-- Table body (scrolls with content) -->
-        <ng-container *ngIf="rowTemplate">
-          <ng-container *ngFor="let row of data; let i = index">
-            <ng-container *ngTemplateOutlet="rowTemplate; context: { $implicit: row, index: i }"></ng-container>
-          </ng-container>
+      <!-- Mobile card list (shown below 1000px) -->
+      <div *ngIf="mobileCardTemplate && loadingState !== 'loading' && loadingState !== 'error' && data && data.length > 0"
+           class="hidden max-[1000px]:block">
+        <ng-container *ngFor="let row of data">
+          <ng-container *ngTemplateOutlet="mobileCardTemplate; context: { $implicit: row }"></ng-container>
         </ng-container>
       </div>
 
-      <!-- Pagination controls (always visible below table) -->
+      <!-- Pagination controls (always visible below the table) -->
       <app-pagination 
         *ngIf="showPagination"
         [currentPage]="currentPage"
@@ -86,9 +110,8 @@ export class DataTableComponent {
   @Input() emptySubMessage = 'Try adjusting your search or filters';
   @Input() showRetry = true;
   @Input() showPagination = true;
-  @Input() maxHeight = '400px';
-  @Input() headerVisibilityClass = '';
-  
+  @Input() maxHeight = '480px';
+
   @Input() currentPage = 1;
   @Input() totalPages = 1;
   @Input() total = 0;
@@ -100,12 +123,5 @@ export class DataTableComponent {
   @Output() retry = new EventEmitter<void>();
 
   @ContentChild('rowTemplate', { static: true }) rowTemplate!: TemplateRef<any>;
-
-  get gridColumns(): string {
-    const colWidths = this.columns.map(col => {
-      if (col.key === 'actions') return '100px';
-      return 'minmax(120px, 1fr)';
-    });
-    return colWidths.join(' ');
-  }
+  @ContentChild('mobileCardTemplate', { static: true }) mobileCardTemplate?: TemplateRef<any>;
 }

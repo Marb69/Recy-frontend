@@ -59,12 +59,12 @@ export class JunkshopManagement implements OnInit {
   formErrors = signal<Record<string, string>>({});
 
   tableColumns = [
-    { header: 'JUNKSHOP & LOCATION', key: 'name' },
-    { header: 'CONTACT NUMBER', key: 'phone' },
-    { header: 'ACCEPTED MATERIALS', key: 'materials' },
-    { header: 'OPERATING HOURS', key: 'hours' },
-    { header: 'STATUS', key: 'status' },
-    { header: 'ACTIONS', key: 'actions' },
+    { header: 'Junkshop & Location', key: 'name', width: '28%' },
+    { header: 'Contact Number', key: 'phone', width: '14%' },
+    { header: 'Accepted Materials', key: 'materials', width: '22%' },
+    { header: 'Operating Hours', key: 'hours', width: '14%' },
+    { header: 'Status', key: 'status', width: '12%' },
+    { header: 'Actions', key: 'actions', width: '120px', align: 'center' as const },
   ];
 
   inactiveShopsCount = computed(() => this.summary().total - this.summary().active);

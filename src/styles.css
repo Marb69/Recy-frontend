@@ -898,3 +898,78 @@ td small {
   }
 }
 
+/* ==========================================================================
+   RecycLens shared data-table standard (rt-*)
+   Used by app-data-table and every table surface across the app.
+   Tokens: primary text #172a2a, secondary #687776, header text #485756,
+   header background #f8fafb, border #e8efef, brand #087457, danger #b03030.
+   Declared in the components layer so Tailwind utilities can still override.
+   ========================================================================== */
+@layer components {
+  .rt-th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 16px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #485756;
+    text-align: left;
+    vertical-align: middle;
+    background: #f8fafb;
+    border-bottom: 1px solid #e8efef;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 3%);
+  }
+
+  .rt-td {
+    padding: 20px 24px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #172a2a;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid #e8efef;
+  }
+
+  .rt-secondary {
+    font-size: 13px;
+    color: #687776;
+  }
+
+  .rt-row:hover .rt-td {
+    background: #f8fafb;
+  }
+
+  .rt-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .rt-action-btn:focus-visible {
+    outline: 2px solid #087457;
+    outline-offset: 2px;
+  }
+
+  .rt-action-btn--edit {
+    color: #087457;
+  }
+
+  .rt-action-btn--edit:hover {
+    background: #f0f4f8;
+  }
+
+  .rt-action-btn--danger {
+    color: #b03030;
+  }
+
+  .rt-action-btn--danger:hover {
+    background: #ffe8e8;
+  }
+}
+

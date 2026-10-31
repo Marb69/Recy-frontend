@@ -60,62 +60,59 @@
     class="border-t border-[#f0f2f4]"
   >
     <div class="max-h-[400px] overflow-auto overscroll-contain">
-      <table class="w-full min-w-[650px] text-left">
+      <table class="w-full min-w-[650px] table-fixed border-separate border-spacing-0 text-left">
+        <colgroup>
+          <col class="w-[24%]" />
+          <col class="w-[30%]" />
+          <col class="w-[20%]" />
+          <col class="w-[16%]" />
+          <col class="w-[160px]" />
+        </colgroup>
         <thead>
-          <tr class="border-b border-[#e8efef]">
-            <th class="sticky top-0 bg-white py-4 pr-4 text-[10px] font-bold tracking-[.06em] text-[#788582] uppercase">
-              Material
-            </th>
-            <th class="sticky top-0 bg-white py-4 px-4 text-[10px] font-bold tracking-[.06em] text-[#788582] uppercase">
-              Junkshop
-            </th>
-            <th class="sticky top-0 bg-white py-4 px-4 text-[10px] font-bold tracking-[.06em] text-[#788582] uppercase">
-              Buying Price
-            </th>
-            <th class="sticky top-0 bg-white py-4 px-4 text-[10px] font-bold tracking-[.06em] text-[#788582] uppercase">
-              Observed
-            </th>
-            <th class="sticky top-0 bg-white py-4 pl-4 text-[10px] font-bold tracking-[.06em] text-[#788582] uppercase">
-              Status
-            </th>
+          <tr>
+            <th scope="col" class="rt-th">Material</th>
+            <th scope="col" class="rt-th">Junkshop</th>
+            <th scope="col" class="rt-th">Buying Price</th>
+            <th scope="col" class="rt-th">Observed</th>
+            <th scope="col" class="rt-th">Status</th>
           </tr>
         </thead>
 
         <tbody>
-          <tr
-            *ngFor="let price of prices"
-            class="border-b border-[#f0f2f4] last:border-b-0 hover:bg-[#f8fbf9] transition-colors"
-          >
+          <tr *ngFor="let price of prices" class="rt-row">
             <!-- Material -->
-            <td class="py-4 pr-4">
-              <p class="text-[12px] font-bold text-[#173f36]">
+            <td class="rt-td">
+              <p class="font-semibold text-[#173f36] truncate">
                 {{ price.material?.name || 'Unknown material' }}
               </p>
             </td>
 
-            <!-- Junkshop -->
-            <td class="py-4 px-4">
-              <p class="text-[12px] font-semibold text-[#485756]">
-                {{ price.junkshop?.name || 'Unknown junkshop' }}
-              </p>
-              <p
-                *ngIf="price.junkshop?.address"
-                class="text-[10px] text-[#788582] mt-1 max-w-[180px]"
-              >
-                {{ price.junkshop?.address }}
-              </p>
+            <!-- Junkshop: name stacked above address -->
+            <td class="rt-td">
+              <div class="min-w-0">
+                <p class="font-medium truncate">
+                  {{ price.junkshop?.name || 'Unknown junkshop' }}
+                </p>
+                <p
+                  *ngIf="price.junkshop?.address"
+                  class="rt-secondary mt-1 truncate"
+                  [title]="price.junkshop?.address || ''"
+                >
+                  {{ price.junkshop?.address }}
+                </p>
+              </div>
             </td>
 
             <!-- Buying Price -->
-            <td class="py-4 px-4">
-              <p class="text-[12px] font-bold text-[#075340] whitespace-nowrap">
+            <td class="rt-td">
+              <p class="font-semibold text-[#075340] whitespace-nowrap">
                 {{ formatPrice(price) }}
               </p>
             </td>
 
             <!-- Observation Date -->
-            <td class="py-4 px-4">
-              <p class="text-[11px] text-[#485756] whitespace-nowrap">
+            <td class="rt-td">
+              <p class="rt-secondary whitespace-nowrap">
                 {{
                   price.observed_at
                     ? (price.observed_at | date:'MMM d, y')
@@ -125,9 +122,9 @@
             </td>
 
             <!-- Verification -->
-            <td class="py-4 pl-4">
+            <td class="rt-td">
               <span
-                class="inline-flex items-center gap-1 rounded-full text-[10px] font-bold px-2.5 py-1 whitespace-nowrap"
+                class="inline-flex items-center gap-1 rounded-full text-[12px] font-semibold px-2.5 py-1 whitespace-nowrap"
                 [ngClass]="price.is_verified
                   ? 'bg-[#e6f3ec] text-[#087457]'
                   : 'bg-[#f3f4f6] text-[#687776]'"

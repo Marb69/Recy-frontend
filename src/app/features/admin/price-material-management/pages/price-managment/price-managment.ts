@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MaterialPriceService } from '../../services/material-price.service';
-import { DataTableComponent } from '../../../../../shared/components/data-table/data-table.component';
+import { DataTableComponent, TableColumn, LoadingState } from '../../../../../shared/components/data-table/data-table.component';
 import { MaterialPrice, MaterialPriceFormData, Junkshop, Material } from '../../models/material-price.model';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../../environments/environment';
@@ -10,7 +10,7 @@ import { environment } from '../../../../../../environments/environment';
 @Component({
   selector: 'app-price-managment',
   standalone: true,
-  imports: [CommonModule, FormsModule, DataTableComponent, DecimalPipe],
+  imports: [CommonModule, FormsModule, DecimalPipe, DataTableComponent],
   templateUrl: './price-managment.html',
   styleUrl: './price-managment.css',
 })
@@ -19,8 +19,16 @@ export class PriceManagment implements OnInit {
   private readonly http = inject(HttpClient);
 
   materialPrices = signal<MaterialPrice[]>([]);
-  loadingState = signal<'idle' | 'loading' | 'error' | 'success'>('loading');
+  loadingState = signal<LoadingState>('loading');
   errorMessage = signal<string | null>(null);
+
+  tableColumns: TableColumn[] = [
+    { header: 'Material', key: 'material', width: '32%' },
+    { header: 'Junkshop', key: 'junkshop', width: '21%' },
+    { header: 'Price (Min–Max)', key: 'price', width: '18%', align: 'center' },
+    { header: 'Observed', key: 'observed_at', width: '16%', align: 'center' },
+    { header: 'Actions', key: 'actions', width: '120px', align: 'center' },
+  ];
   
   currentPage = signal(1);
   pageSize = signal(10);
@@ -51,14 +59,6 @@ export class PriceManagment implements OnInit {
   });
   submitting = signal(false);
   formErrors = signal<Record<string, string>>({});
-
-  tableColumns = [
-    { header: 'Material', key: 'material' },
-    { header: 'Junkshop', key: 'junkshop' },
-    { header: 'Price (Min-Max)', key: 'price' },
-    { header: 'Observed', key: 'observed_at' },
-    { header: 'Actions', key: 'actions' },
-  ];
 
   totalRecords = computed(() => this.totalItems());
   averagePrice = computed(() => {
