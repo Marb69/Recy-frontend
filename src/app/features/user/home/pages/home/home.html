@@ -12,7 +12,7 @@
       <span class="pointer-events-none absolute -bottom-20 -right-12 h-40 w-40 rounded-full bg-leaf/10" aria-hidden="true"></span>
 
       <div class="relative min-w-0">
-        <p class="mb-3 sm:mb-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-mist px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-ink">
+        <p class="mb-3 sm:mb-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-mist px-3 py-1 rl-eyebrow text-muted-ink">
           <svg class="h-3.5 w-3.5 text-leaf shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21Z" />
             <circle cx="12" cy="10.5" r="2.4" />
@@ -21,11 +21,11 @@
         </p>
         <h1
           id="home-welcome-heading"
-          class="mb-2.5 text-[22px] sm:text-[28px] lg:text-[32px] font-extrabold leading-[1.18] tracking-[-0.02em] text-forest"
+          class="mb-2.5 text-title text-forest"
         >
           What are we recycling today?
         </h1>
-        <p class="text-[14px] sm:text-[15px] leading-relaxed text-muted-ink">
+        <p class="text-sm leading-relaxed text-muted-ink">
           Identify your waste, learn how to handle it, and find where it can go next.
         </p>
       </div>
@@ -57,14 +57,14 @@
       ></span>
 
       <div class="relative min-w-0 flex-1">
-        <p class="mb-2 sm:mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-mint">Material identification</p>
-        <h2 class="mb-2 text-xl font-bold tracking-[-0.01em] sm:text-2xl lg:text-[28px]">Identify a material</h2>
-        <p class="mb-5 max-w-md text-[14px] sm:text-[14.5px] leading-relaxed text-white/80">
+        <p class="mb-2 sm:mb-3 rl-eyebrow text-mint">Material identification</p>
+        <h2 class="mb-2 text-h2">Identify a material</h2>
+        <p class="mb-5 max-w-md text-sm leading-relaxed text-white/80">
           Take a photo or upload an image to identify a supported waste material.
         </p>
         <a
           routerLink="/user/identify"
-          class="group inline-flex min-h-11 w-full sm:w-auto cursor-pointer items-center justify-center gap-2 rounded-full bg-mint px-6 py-3 text-sm font-bold text-forest transition-colors hover:bg-[#8ffdcf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint motion-reduce:transition-none"
+          class="group inline-flex min-h-11 w-full sm:w-auto cursor-pointer items-center justify-center gap-2 rounded-full bg-mint px-6 py-3 text-sm font-semibold text-forest transition-colors hover:bg-[#8ffdcf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint motion-reduce:transition-none"
         >
           Start identifying
           <svg
@@ -127,8 +127,8 @@
       <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M7 17 17 7M8 7h9v9" />
       </svg>
-      <h3 class="mb-1.5 text-base font-bold text-ink">Material Directory</h3>
-      <p class="text-[13.5px] leading-relaxed text-muted-ink">Browse material names, categories, descriptions, and handling guidance.</p>
+      <h3 class="mb-1.5 text-h4 text-ink">Material Directory</h3>
+      <p class="text-sm leading-relaxed text-muted-ink">Browse material names, categories, descriptions, and handling guidance.</p>
     </a>
 
     <!-- Find Junk Shops -->
@@ -145,8 +145,8 @@
       <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M7 17 17 7M8 7h9v9" />
       </svg>
-      <h3 class="mb-1.5 text-base font-bold text-ink">Find Junk Shops</h3>
-      <p class="text-[13.5px] leading-relaxed text-muted-ink">Find local facilities that accept a selected material.</p>
+      <h3 class="mb-1.5 text-h4 text-ink">Find Junk Shops</h3>
+      <p class="text-sm leading-relaxed text-muted-ink">Find local facilities that accept a selected material.</p>
     </a>
 
     <!-- Value Estimator -->
@@ -163,8 +163,8 @@
       <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M7 17 17 7M8 7h9v9" />
       </svg>
-      <h3 class="mb-1.5 text-base font-bold text-ink">Value Estimator</h3>
-      <p class="text-[13.5px] leading-relaxed text-muted-ink">Estimate recyclable value when a compatible, verified buying price is available.</p>
+      <h3 class="mb-1.5 text-h4 text-ink">Value Estimator</h3>
+      <p class="text-sm leading-relaxed text-muted-ink">Estimate recyclable value when a compatible, verified buying price is available.</p>
     </a>
 
     <!-- Disposal & Reuse Guidance -->
@@ -182,8 +182,8 @@
       <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M7 17 17 7M8 7h9v9" />
       </svg>
-      <h3 class="mb-1.5 text-base font-bold text-ink">Disposal &amp; Reuse Guidance</h3>
-      <p class="text-[13.5px] leading-relaxed text-muted-ink">Learn preparation, disposal, reuse, and relevant safety information.</p>
+      <h3 class="mb-1.5 text-h4 text-ink">Disposal &amp; Reuse Guidance</h3>
+      <p class="text-sm leading-relaxed text-muted-ink">Learn preparation, disposal, reuse, and relevant safety information.</p>
     </a>
   </section>
 
@@ -205,10 +205,10 @@
           </svg>
         </span>
         <div class="min-w-0">
-          <h2 id="local-focus-heading" class="mb-1.5 text-lg sm:text-xl lg:text-2xl font-extrabold tracking-[-0.01em] text-forest">
+          <h2 id="local-focus-heading" class="mb-1.5 text-h2 text-forest">
             Local recycling, made easier
           </h2>
-          <p class="max-w-2xl text-[14px] sm:text-[15px] leading-relaxed text-muted-ink">
+          <p class="max-w-2xl text-sm leading-relaxed text-muted-ink">
             RecycLens helps you find matching junk shops and recycling locations in Tagum City, Davao del Norte,
             so your sorted recyclables always have the right next stop.
           </p>
@@ -216,7 +216,7 @@
       </div>
       <a
         routerLink="/user/junkshops"
-        class="group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 self-stretch sm:self-start rounded-full border border-line bg-white px-5 py-3 text-sm font-bold text-leaf transition-colors hover:border-leaf hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none lg:self-auto"
+        class="group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 self-stretch sm:self-start rounded-full border border-line bg-white px-5 py-3 text-sm font-semibold text-leaf transition-colors hover:border-leaf hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none lg:self-auto"
       >
         Find junk shops
         <svg

@@ -6,6 +6,8 @@ import { environment } from '../../../../../../environments/environment';
 import { JunkshopManagementService } from '../../services/junkshop-management.service';
 import { Junkshop, JunkshopFormData, JunkshopSummary } from '../../models/junkshop.model';
 import { DataTableComponent, LoadingState } from '../../../../../shared/components/data-table/data-table.component';
+import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
+import { NotificationService } from '../../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-junkshop-management',
@@ -17,6 +19,8 @@ import { DataTableComponent, LoadingState } from '../../../../../shared/componen
 export class JunkshopManagement implements OnInit {
   private readonly junkshopService = inject(JunkshopManagementService);
   private readonly http = inject(HttpClient);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly notificationService = inject(NotificationService);
 
   junkshops = signal<Junkshop[]>([]);
   loadingState = signal<LoadingState>('loading');
@@ -59,12 +63,12 @@ export class JunkshopManagement implements OnInit {
   formErrors = signal<Record<string, string>>({});
 
   tableColumns = [
-    { header: 'JUNKSHOP & LOCATION', key: 'name' },
-    { header: 'CONTACT NUMBER', key: 'phone' },
-    { header: 'ACCEPTED MATERIALS', key: 'materials' },
-    { header: 'OPERATING HOURS', key: 'hours' },
-    { header: 'STATUS', key: 'status' },
-    { header: 'ACTIONS', key: 'actions' },
+    { header: 'Junkshop & Location', key: 'name', width: '28%' },
+    { header: 'Contact Number', key: 'phone', width: '14%' },
+    { header: 'Accepted Materials', key: 'materials', width: '22%' },
+    { header: 'Operating Hours', key: 'hours', width: '14%' },
+    { header: 'Status', key: 'status', width: '12%' },
+    { header: 'Actions', key: 'actions', width: '120px', align: 'center' as const },
   ];
 
   inactiveShopsCount = computed(() => this.summary().total - this.summary().active);
@@ -246,15 +250,29 @@ export class JunkshopManagement implements OnInit {
   }
 
   deleteJunkshop(shop: Junkshop) {
-    if (confirm(`Are you sure you want to deactivate ${shop.name}?`)) {
-      this.junkshopService.delete(shop.id).subscribe({
-        next: () => {
-          this.loadJunkshops();
-        },
-        error: (err) => {
-          alert(err.error?.message || 'Failed to deactivate junkshop.');
-        }
+    this.confirmationService
+      .confirm({
+        title: 'Deactivate Junkshop',
+        message: `Are you sure you want to deactivate ${shop.name}?`,
+        confirmText: 'Deactivate',
+        cancelText: 'Cancel',
+        type: 'warning',
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+
+        this.confirmationService.setLoading(true);
+        this.junkshopService.delete(shop.id).subscribe({
+          next: () => {
+            this.confirmationService.setLoading(false);
+            this.notificationService.success(`Junkshop "${shop.name}" deactivated successfully`);
+            this.loadJunkshops();
+          },
+          error: (err) => {
+            this.confirmationService.setLoading(false);
+            this.notificationService.error(err.error?.message || 'Failed to deactivate junkshop.');
+          },
+        });
       });
-    }
   }
 }

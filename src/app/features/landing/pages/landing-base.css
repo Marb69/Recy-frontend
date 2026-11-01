@@ -73,6 +73,10 @@
     margin-inline: auto;
   }
 
+  /* Marketing display type: Fraunces at display scale. The h1 clamp spans the
+     RecycLens display role (32px mobile → 48px desktop); h2 sits one clear step
+     below (30px mobile → 40px desktop) so hero, section, and card hierarchy is
+     unmistakable. Sizes live here so landing templates stay class-light. */
   app-landing h1,
   app-landing h2 {
     font-family: var(--rl-font-display);
@@ -80,9 +84,15 @@
     letter-spacing: -.035em;
     line-height: .98;
     color: var(--rl-forest);
+    text-wrap: balance;
+  }
+
+  app-landing h1 {
+    font-size: clamp(2rem, 1.1rem + 4.2vw, 3rem);
   }
 
   app-landing h2 {
+    font-size: clamp(1.75rem, 1.35rem + 2.2vw, 2.5rem);
     line-height: 1;
   }
 

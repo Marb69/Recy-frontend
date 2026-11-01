@@ -11,7 +11,7 @@ import { CommonModule } from '@angular/common';
       <button 
         *ngIf="showRetry"
         (click)="retry.emit()"
-        class="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-[11px] font-semibold px-4 py-2 hover:bg-[#f4f7f9] transition-colors">
+        class="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-sm font-semibold px-4 py-2 hover:bg-[#f4f7f9] transition-colors">
         Retry
       </button>
     </div>

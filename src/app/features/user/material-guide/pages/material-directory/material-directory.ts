@@ -193,4 +193,9 @@ export class MaterialDirectory {
     return this.categories.find((item) => item.value === category)?.label ?? category ?? 'Uncategorized';
   }
 
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    img.style.display = 'none';
+  }
+
 }

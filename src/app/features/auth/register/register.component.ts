@@ -8,9 +8,11 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs/operators';
 
 import { AuthService } from '../../../core/auth/auth.service';
+import { NotificationService } from '../../../shared/services/notification.service';
 import { observeRevealElements } from '../../../shared/animations/reveal-on-view';
 
 @Component({
@@ -21,6 +23,8 @@ import { observeRevealElements } from '../../../shared/animations/reveal-on-view
 })
 export class RegisterComponent implements OnDestroy {
   private readonly authService = inject(AuthService);
+  private readonly notificationService = inject(NotificationService);
+  private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly host = inject(ElementRef<HTMLElement>);
   private revealObserver: IntersectionObserver | null = null;
@@ -78,23 +82,29 @@ export class RegisterComponent implements OnDestroy {
       email: this.email.trim(),
       password: this.password,
       password_confirmation: this.passwordConfirmation,
-    }).subscribe({
-      next: (response) => {
+    }).pipe(
+      finalize(() => {
         this.isLoading = false;
+      })
+    ).subscribe({
+      next: (response) => {
         this.isError = false;
-        this.message =
-          response.message ??
-          'Account created successfully. You can now sign in.';
+        const successMessage = response.message ?? 'Account created successfully! You can now sign in.';
+        this.notificationService.success(successMessage);
 
         this.name = '';
         this.email = '';
         this.password = '';
         this.passwordConfirmation = '';
+        this.message = '';
+
+        setTimeout(() => {
+          this.router.navigate(['/login']);
+        }, 500);
       },
 
       error: (error) => {
         console.error('Registration failed:', error);
-        this.isLoading = false;
 
         const errors = error.error?.errors as
           | Record<string, string[]>
@@ -104,11 +114,12 @@ export class RegisterComponent implements OnDestroy {
           ? Object.values(errors).flat()[0]
           : undefined;
 
-        this.showError(
-          firstValidationError ??
+        const errorMessage = firstValidationError ??
           error.error?.message ??
-          'Unable to create your account. Please try again.',
-        );
+          'Unable to create your account. Please try again.';
+
+        this.notificationService.error(errorMessage);
+        this.showError(errorMessage);
       },
     });
   }

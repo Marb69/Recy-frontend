@@ -168,7 +168,7 @@
 
 .profile-identity__name {
   color: var(--color-ink, #171c1f);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.25;
 }
@@ -176,7 +176,7 @@
 .profile-identity__email {
   margin-top: 0.125rem;
   color: var(--color-muted-ink, #404944);
-  font-size: 0.71875rem;
+  font-size: 0.8125rem;
   line-height: 1.25;
 }
 
@@ -196,7 +196,7 @@
   border-radius: 0.5rem;
   background-color: transparent;
   color: #b03030;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
   text-align: left;

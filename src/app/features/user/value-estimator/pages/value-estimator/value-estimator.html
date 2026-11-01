@@ -7,8 +7,8 @@
     <div class="pointer-events-none absolute -bottom-20 right-32 h-40 w-40 rounded-full bg-[#6CF8BB]/10 blur-2xl" aria-hidden="true"></div>
     <div class="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <div class="max-w-2xl min-w-0">
-        <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#6CF8BB]">Make informed recycling decisions</p>
-        <h2 id="estimator-intro-title" class="text-lg sm:text-xl lg:text-2xl font-bold leading-tight">See what your recyclables could be worth.</h2>
+        <p class="mb-2 rl-eyebrow text-[#6CF8BB]">Make informed recycling decisions</p>
+        <h1 id="estimator-intro-title" class="text-title">See what your recyclables could be worth.</h1>
         <p class="mt-2 text-sm sm:text-base leading-relaxed text-white/75">Choose a material, select a junkshop with a valid buying price, and enter the weight in kilograms to estimate a possible value.</p>
       </div>
       <div class="flex max-w-sm items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-3.5 shrink-0">
@@ -33,7 +33,7 @@
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v15H4z"/><path d="M8 9h8M8 13h5M8 17h3"/><path d="M8 2v3m8-3v3"/></svg>
           </span>
           <div class="min-w-0 flex-1">
-            <h2 id="estimator-form-title" class="text-base sm:text-lg lg:text-xl font-bold text-[#003527]">Estimate your material value</h2>
+            <h2 id="estimator-form-title" class="text-h2 text-[#003527]">Estimate your material value</h2>
             <p class="mt-0.5 text-xs sm:text-sm leading-5 text-[#65716B]">Select a material and a junkshop that accepts it, then enter the weight in kilograms.</p>
           </div>
         </div>
@@ -41,10 +41,10 @@
 
       <div class="space-y-4 sm:space-y-5 p-4 sm:p-6 lg:p-7">
         <label class="block">
-          <span class="mb-1.5 block text-xs sm:text-sm font-semibold text-[#171C1F]">Material <span class="text-[#B54736]" aria-hidden="true">*</span></span>
+          <span class="mb-1.5 block text-sm font-semibold text-[#171C1F]">Material <span class="text-[#B54736]" aria-hidden="true">*</span></span>
           <span class="relative block">
             <svg class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#65716B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
-            <select id="estimator-material" [value]="selectedMaterialId() ?? ''" (change)="onMaterialChange($event)" [disabled]="materialsLoading() || materialsError() !== ''" class="w-full appearance-none rounded-xl border border-[#E4E9ED] bg-white py-3 pl-11 pr-10 text-xs sm:text-sm font-medium text-[#171C1F] outline-none transition hover:border-[#B6C7C0] focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10 disabled:cursor-wait disabled:opacity-70" aria-label="Select recyclable material">
+            <select id="estimator-material" [value]="selectedMaterialId() ?? ''" (change)="onMaterialChange($event)" [disabled]="materialsLoading() || materialsError() !== ''" class="w-full appearance-none rounded-xl border border-[#E4E9ED] bg-white py-3 pl-11 pr-10 text-sm font-medium text-[#171C1F] outline-none transition hover:border-[#B6C7C0] focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10 disabled:cursor-wait disabled:opacity-70" aria-label="Select recyclable material">
               <option value="">{{ materialsLoading() ? 'Loading materials…' : 'Select a material' }}</option>
               @for (material of materials(); track material.id) {
                 <option [value]="material.id">{{ material.name }}@if (material.category) { ({{ material.category }})}</option>
@@ -55,7 +55,7 @@
           @if (materialsError()) {
             <span class="mt-1.5 flex flex-wrap items-center gap-2 text-xs leading-5 text-[#A7471B]" role="status">
               {{ materialsError() }}
-              <button type="button" (click)="retryMaterials()" class="inline-flex min-h-8 items-center justify-center rounded-lg border border-[#E8C9B4] bg-white px-3 py-1 text-xs font-bold text-[#A7471B] transition hover:bg-[#FFF4ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A7471B]">Retry</button>
+              <button type="button" (click)="retryMaterials()" class="inline-flex min-h-8 items-center justify-center rounded-lg border border-[#E8C9B4] bg-white px-3 py-1 text-sm font-semibold text-[#A7471B] transition hover:bg-[#FFF4ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A7471B]">Retry</button>
             </span>
           } @else if (!materialsLoading() && materials().length === 0) {
             <span class="mt-1.5 block text-xs leading-5 text-[#65716B]">No active materials are available right now.</span>
@@ -65,10 +65,10 @@
         </label>
 
         <label class="block">
-          <span class="mb-1.5 block text-xs sm:text-sm font-semibold text-[#171C1F]">Junkshop <span class="text-[#B54736]" aria-hidden="true">*</span></span>
+          <span class="mb-1.5 block text-sm font-semibold text-[#171C1F]">Junkshop <span class="text-[#B54736]" aria-hidden="true">*</span></span>
           <span class="relative block">
             <svg class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#65716B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8h18l-1.5 12h-15z"/><path d="M5 8l2-5h10l2 5M8 12v4m4-4v4m4-4v4"/></svg>
-            <select id="estimator-junkshop" [value]="selectedShopId() ?? ''" (change)="onShopChange($event)" [disabled]="!selectedMaterialId() || shopsLoading() || shopsError() !== ''" class="w-full appearance-none rounded-xl border border-[#E4E9ED] bg-white py-3 pl-11 pr-10 text-xs sm:text-sm font-medium text-[#171C1F] outline-none transition hover:border-[#B6C7C0] focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10 disabled:cursor-not-allowed disabled:bg-[#F6FAF8] disabled:opacity-70" aria-label="Select junkshop">
+            <select id="estimator-junkshop" [value]="selectedShopId() ?? ''" (change)="onShopChange($event)" [disabled]="!selectedMaterialId() || shopsLoading() || shopsError() !== ''" class="w-full appearance-none rounded-xl border border-[#E4E9ED] bg-white py-3 pl-11 pr-10 text-sm font-medium text-[#171C1F] outline-none transition hover:border-[#B6C7C0] focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10 disabled:cursor-not-allowed disabled:bg-[#F6FAF8] disabled:opacity-70" aria-label="Select junkshop">
               <option value="">{{ !selectedMaterialId() ? 'Select a material first' : shopsLoading() ? 'Finding junkshops…' : 'Select a junkshop' }}</option>
               @for (shop of shops(); track shop.id) {
                 <option [value]="shop.id">{{ shopOptionLabel(shop) }}</option>
@@ -79,7 +79,7 @@
           @if (shopsError()) {
             <span class="mt-1.5 flex flex-wrap items-center gap-2 text-xs leading-5 text-[#A7471B]" role="status">
               {{ shopsError() }}
-              <button type="button" (click)="retryShops()" class="inline-flex min-h-8 items-center justify-center rounded-lg border border-[#E8C9B4] bg-white px-3 py-1 text-xs font-bold text-[#A7471B] transition hover:bg-[#FFF4ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A7471B]">Retry</button>
+              <button type="button" (click)="retryShops()" class="inline-flex min-h-8 items-center justify-center rounded-lg border border-[#E8C9B4] bg-white px-3 py-1 text-sm font-semibold text-[#A7471B] transition hover:bg-[#FFF4ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A7471B]">Retry</button>
             </span>
           } @else if (selectedMaterialId() && !shopsLoading() && shopsSearched() && shops().length === 0) {
             <span class="mt-1.5 block text-xs leading-5 text-[#65716B]">No verified junkshops near you accept this material yet. Try another material or use Find a junkshop to widen the search.</span>
@@ -98,7 +98,7 @@
 
         <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_140px]">
           <label class="block">
-            <span class="mb-1.5 block text-xs sm:text-sm font-semibold text-[#171C1F]">Estimated weight <span class="text-[#B54736]" aria-hidden="true">*</span></span>
+            <span class="mb-1.5 block text-sm font-semibold text-[#171C1F]">Estimated weight <span class="text-[#B54736]" aria-hidden="true">*</span></span>
             <span class="relative block">
               <svg class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#65716B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 8h14l2 12H3L5 8Z"/><path d="M9 8a3 3 0 0 1 6 0M12 12v3m0 0 2-1m-2 1-2-1"/></svg>
               <input id="estimator-weight" type="number" min="0" step="0.01" [value]="weightInput()" (input)="onWeightInput($event)" (blur)="weightTouched.set(true)" placeholder="e.g. 2.5" [attr.aria-invalid]="weightTouched() && weightError() ? 'true' : 'false'" [class]="weightInputClass()" aria-label="Enter material weight in kilograms" />
@@ -108,11 +108,11 @@
             }
           </label>
           <div>
-            <span class="mb-1.5 block text-xs sm:text-sm font-semibold text-[#171C1F]">Unit</span>
+            <span class="mb-1.5 block text-sm font-semibold text-[#171C1F]">Unit</span>
             <div class="flex min-h-[46px] items-center justify-between rounded-xl border border-[#E4E9ED] bg-[#F0F4F8] px-3.5 text-xs sm:text-sm font-semibold text-[#404944]">
               <span>Kilogram</span><span class="rounded-lg bg-white px-2 py-1 text-xs font-bold text-[#006C49]">kg</span>
             </div>
-            <p class="mt-1 text-[11px] text-[#65716B]">Only per-kg prices are supported</p>
+            <p class="mt-1 rl-helper text-[#65716B]">Only per-kg prices are supported</p>
           </div>
         </div>
 
@@ -125,7 +125,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <p class="text-xs sm:text-sm font-bold text-[#003527]">Buying price per kilogram</p>
-                <span class="inline-flex items-center gap-1 rounded-full border border-[#E4E9ED] bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#65716B]">
+                <span class="inline-flex items-center gap-1 rounded-full border border-[#E4E9ED] bg-white px-2 py-0.5 text-xs font-semibold text-[#65716B]">
                   <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
                   Price preview
                 </span>
@@ -141,7 +141,7 @@
           </div>
         </div>
 
-        <button type="button" (click)="submitEstimate()" [disabled]="!canSubmit()" [class]="calculateButtonClass()" class="inline-flex min-h-11 sm:min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white" aria-label="Calculate estimated value">
+        <button type="button" (click)="submitEstimate()" [disabled]="!canSubmit()" [class]="calculateButtonClass()" class="inline-flex min-h-11 sm:min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 sm:py-3 text-sm font-semibold text-white" aria-label="Calculate estimated value">
           @if (estimating()) {
             <svg class="h-4 w-4 sm:h-5 sm:w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3"/><path class="opacity-80" fill="currentColor" d="M12 3a9 9 0 0 1 9 9h-3a6 6 0 0 0-6-6V3Z"/></svg>
           } @else {
@@ -149,7 +149,7 @@
           }
           {{ calculateButtonLabel() }}
         </button>
-        <p class="text-center text-[11px] sm:text-xs leading-5 text-[#65716B]" role="status" aria-live="polite">
+        <p class="text-center rl-helper leading-5 text-[#65716B]" role="status" aria-live="polite">
           @if (!selectedMaterialId() || !selectedShopId() || weightError()) {
             Complete all required fields to calculate an estimate.
           } @else {
@@ -165,8 +165,8 @@
         <div class="border-b border-[#E4E9ED] p-4 sm:p-5">
           <div class="flex items-center justify-between gap-3">
             <div>
-              <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#00714D]">Your estimate</p>
-              <h2 id="estimate-result-title" class="mt-0.5 text-base sm:text-lg font-bold text-[#003527]">Estimated material value</h2>
+              <p class="rl-eyebrow text-[#00714D]">Your estimate</p>
+              <h2 id="estimate-result-title" class="mt-0.5 text-h2 text-[#003527]">Estimated material value</h2>
             </div>
             <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6F6EE] text-[#006C49]" aria-hidden="true">
               <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17 9 11l4 4 8-9"/><path d="M15 6h6v6"/></svg>
@@ -192,9 +192,9 @@
                   <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>
                 </span>
                 <div class="min-w-0">
-                  <h3 class="text-sm font-bold text-[#805600]">Could not calculate the estimate</h3>
+                  <h3 class="text-h4 text-[#805600]">Could not calculate the estimate</h3>
                   <p class="mt-1 text-xs sm:text-sm leading-5 text-[#805600]/85">{{ estimateError() }}</p>
-                  <button type="button" (click)="retryEstimate()" class="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#A7471B] px-4 py-2 text-xs sm:text-sm font-bold text-white transition hover:bg-[#8C3913] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A7471B]">
+                  <button type="button" (click)="retryEstimate()" class="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#A7471B] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#8C3913] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A7471B]">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
                     Retry
                   </button>
@@ -205,9 +205,9 @@
             <div class="rounded-2xl bg-[#003527] p-4 sm:p-5 lg:p-6 text-white">
               <div class="flex items-center justify-between gap-3">
                 <p class="text-xs sm:text-sm font-medium text-white/75">Estimated total range</p>
-                <span class="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#6CF8BB]">Live estimate</span>
+                <span class="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-xs font-semibold text-[#6CF8BB]">Live estimate</span>
               </div>
-              <p class="mt-2 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">₱{{ formatAmount(result.estimated_total_value.min) }} <span class="text-white/55">–</span> ₱{{ formatAmount(result.estimated_total_value.max) }}</p>
+              <p class="mt-2 text-stat">₱{{ formatAmount(result.estimated_total_value.min) }} <span class="text-white/55">–</span> ₱{{ formatAmount(result.estimated_total_value.max) }}</p>
               <p class="mt-1 text-xs leading-5 text-white/65">A low-to-high estimate based on the selected shop's valid price range.</p>
               <div class="mt-4 border-t border-white/10 pt-3.5">
                 <p class="text-xs font-medium text-white/65">Indicative midpoint</p>
@@ -238,8 +238,8 @@
                 <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#006C49]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
                 <div class="min-w-0">
                   <p class="text-xs sm:text-sm font-bold text-[#003527]">Price record details</p>
-                  <p class="mt-0.5 text-[11px] sm:text-xs leading-5 text-[#65716B]">Price observed: {{ formatDate(result.price_observed_at) }} · Valid until: {{ validUntilLabel(result.price_valid_until) }}</p>
-                  <p class="mt-0.5 text-[11px] sm:text-xs leading-5 text-[#65716B]">{{ result.notice }}</p>
+                  <p class="mt-0.5 rl-helper leading-5 text-[#65716B]">Price observed: {{ formatDate(result.price_observed_at) }} · Valid until: {{ validUntilLabel(result.price_valid_until) }}</p>
+                  <p class="mt-0.5 rl-helper leading-5 text-[#65716B]">{{ result.notice }}</p>
                 </div>
               </div>
             </div>
@@ -264,11 +264,11 @@
             </span>
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <h2 id="price-unavailable-title" class="text-sm sm:text-base font-bold text-[#6E4D0B]">Estimate unavailable</h2>
-                <span class="rounded-full border border-[#E8D9B6] bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#8B6416]">{{ reasonLabel(offer.reason) }}</span>
+                <h3 id="price-unavailable-title" class="text-h3 text-[#6E4D0B]">Estimate unavailable</h3>
+                <span class="rounded-full border border-[#E8D9B6] bg-white px-2 py-0.5 text-xs font-semibold text-[#8B6416]">{{ reasonLabel(offer.reason) }}</span>
               </div>
               <p class="mt-0.5 text-xs sm:text-sm leading-5 text-[#725D34]">{{ offer.message }}</p>
-              <p class="mt-1.5 text-[11px] sm:text-xs leading-5 text-[#725D34]">Try another junkshop for the same material, or pick a different material to see if a verified price is available.</p>
+              <p class="mt-1.5 rl-helper leading-5 text-[#725D34]">Try another junkshop for the same material, or pick a different material to see if a verified price is available.</p>
             </div>
           </div>
         </section>
@@ -279,18 +279,18 @@
               <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>
             </span>
             <div class="min-w-0">
-              <h2 id="price-unavailable-title" class="text-sm sm:text-base font-bold text-[#6E4D0B]">When an estimate is unavailable</h2>
+              <h3 id="price-unavailable-title" class="text-h3 text-[#6E4D0B]">When an estimate is unavailable</h3>
               <p class="mt-0.5 text-xs sm:text-sm leading-5 text-[#725D34]">RecycLens does not calculate or display a value when the selected price is missing, unverified, older than 30 days, expired, or does not support the required unit.</p>
             </div>
           </div>
           <div class="mt-3.5 space-y-2">
             <div class="flex gap-2.5 rounded-xl border border-[#F0E4C8] bg-white/75 p-2.5 sm:p-3">
               <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#C18A21]" aria-hidden="true"></span>
-              <div><p class="text-xs sm:text-sm font-semibold text-[#4F3C17]">Price not verified</p><p class="mt-0.5 text-[11px] sm:text-xs leading-5 text-[#725D34]">A valid, verified buying price is required before showing an estimate.</p></div>
+              <div><p class="text-xs sm:text-sm font-semibold text-[#4F3C17]">Price not verified</p><p class="mt-0.5 rl-helper leading-5 text-[#725D34]">A valid, verified buying price is required before showing an estimate.</p></div>
             </div>
             <div class="flex gap-2.5 rounded-xl border border-[#F0E4C8] bg-white/75 p-2.5 sm:p-3">
               <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#C18A21]" aria-hidden="true"></span>
-              <div><p class="text-xs sm:text-sm font-semibold text-[#4F3C17]">Unsupported unit</p><p class="mt-0.5 text-[11px] sm:text-xs leading-5 text-[#725D34]">The estimator expects weight in kilograms (kg), matched against per-kg price records.</p></div>
+              <div><p class="text-xs sm:text-sm font-semibold text-[#4F3C17]">Unsupported unit</p><p class="mt-0.5 rl-helper leading-5 text-[#725D34]">The estimator expects weight in kilograms (kg), matched against per-kg price records.</p></div>
             </div>
           </div>
         </section>
@@ -301,24 +301,24 @@
   <!-- How it works -->
   <section class="rounded-3xl border border-[#E4E9ED] bg-white p-5 sm:p-6" aria-labelledby="how-it-works-title">
     <div class="mb-4 sm:mb-5">
-      <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#00714D]">Simple steps</p>
-      <h2 id="how-it-works-title" class="mt-0.5 text-base sm:text-lg lg:text-xl font-bold text-[#003527]">How the estimator works</h2>
+      <p class="rl-eyebrow text-[#00714D]">Simple steps</p>
+      <h2 id="how-it-works-title" class="mt-0.5 text-h2 text-[#003527]">How the estimator works</h2>
       <p class="mt-0.5 text-xs sm:text-sm leading-5 text-[#65716B]">A transparent estimate based on material, shop, weight, and an eligible price record.</p>
     </div>
     <div class="grid gap-3 sm:gap-4 md:grid-cols-3">
       <article class="rl-rise rounded-2xl border border-[#E4E9ED] bg-[#F6FAFE] p-3.5 sm:p-4" style="animation-delay: 290ms">
         <span class="mb-2.5 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-[#E6F6EE] text-[#006C49]" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v15H4z"/><path d="M8 9h8M8 13h5"/></svg></span>
-        <p class="text-xs sm:text-sm font-bold text-[#003527]">01 · Choose details</p>
+        <p class="text-sm font-semibold text-[#003527]">01 · Choose details</p>
         <p class="mt-1 text-xs sm:text-sm leading-5 text-[#65716B]">Select a supported material and a junkshop that accepts it.</p>
       </article>
       <article class="rl-rise rounded-2xl border border-[#E4E9ED] bg-[#F6FAFE] p-3.5 sm:p-4" style="animation-delay: 340ms">
         <span class="mb-2.5 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-[#E6F6EE] text-[#006C49]" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l2 12H3L5 8Z"/><path d="M9 8a3 3 0 0 1 6 0M12 12v4"/></svg></span>
-        <p class="text-xs sm:text-sm font-bold text-[#003527]">02 · Enter weight</p>
+        <p class="text-sm font-semibold text-[#003527]">02 · Enter weight</p>
         <p class="mt-1 text-xs sm:text-sm leading-5 text-[#65716B]">Enter the material's weight in kilograms. Other units are not supported by this flow.</p>
       </article>
       <article class="rl-rise rounded-2xl border border-[#E4E9ED] bg-[#F6FAFE] p-3.5 sm:p-4" style="animation-delay: 390ms">
         <span class="mb-2.5 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-[#E6F6EE] text-[#006C49]" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
-        <p class="text-xs sm:text-sm font-bold text-[#003527]">03 · Review estimate</p>
+        <p class="text-sm font-semibold text-[#003527]">03 · Review estimate</p>
         <p class="mt-1 text-xs sm:text-sm leading-5 text-[#65716B]">Review the estimated range, midpoint, and price record validity before visiting.</p>
       </article>
     </div>
@@ -328,12 +328,12 @@
   <section class="grid gap-3 sm:gap-4 md:grid-cols-2" aria-label="Related RecycLens features">
     <a routerLink="/user/junkshops" class="rl-rise group flex items-center gap-3.5 sm:gap-4 rounded-2xl border border-[#E4E9ED] bg-white p-4 transition hover:border-[#B6D8C7] hover:shadow-[0_6px_24px_rgba(0,108,73,0.06)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:p-5" style="animation-delay: 440ms">
       <span class="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-[#E6F6EE] text-[#006C49]" aria-hidden="true"><svg class="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8h18l-1.5 12h-15z"/><path d="M5 8l2-5h10l2 5M8 12v4m4-4v4m4-4v4"/></svg></span>
-      <span class="min-w-0 flex-1"><span class="block text-xs sm:text-sm font-bold text-[#003527]">Find a junkshop</span><span class="mt-0.5 block text-xs leading-5 text-[#65716B]">Review shops and accepted recyclable materials.</span></span>
+      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-[#003527]">Find a junkshop</span><span class="mt-0.5 block text-xs leading-5 text-[#65716B]">Review shops and accepted recyclable materials.</span></span>
       <svg class="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-[#65716B] transition group-hover:translate-x-0.5 group-hover:text-[#006C49]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
     </a>
     <a routerLink="/user/identify" class="rl-rise group flex items-center gap-3.5 sm:gap-4 rounded-2xl border border-[#E4E9ED] bg-white p-4 transition hover:border-[#B6D8C7] hover:shadow-[0_6px_24px_rgba(0,108,73,0.06)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:p-5" style="animation-delay: 490ms">
       <span class="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-[#E6F6EE] text-[#006C49]" aria-hidden="true"><svg class="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16v13H4zM8 7l1-3h6l1 3"/><circle cx="12" cy="13" r="3.5"/><path d="M18 10h.01"/></svg></span>
-      <span class="min-w-0 flex-1"><span class="block text-xs sm:text-sm font-bold text-[#003527]">Identify a material</span><span class="mt-0.5 block text-xs leading-5 text-[#65716B]">Start with a waste material image or browse materials.</span></span>
+      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-[#003527]">Identify a material</span><span class="mt-0.5 block text-xs leading-5 text-[#65716B]">Start with a waste material image or browse materials.</span></span>
       <svg class="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-[#65716B] transition group-hover:translate-x-0.5 group-hover:text-[#006C49]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
     </a>
   </section>

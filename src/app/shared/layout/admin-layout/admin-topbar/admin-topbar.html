@@ -11,12 +11,12 @@
       </svg>
     </span>
     <span class="block">
-      <small class="block mb-0.5 text-[#087457] text-[7px] font-semibold tracking-wider">RECYLENS</small>
-      <strong class="block text-[#283a38] text-[17px] font-semibold">Admin</strong>
+      <small class="block mb-0.5 text-[#087457] rl-label">RECYLENS</small>
+      <strong class="block text-[#283a38] text-lg font-semibold">Admin</strong>
     </span>
   </a>
 
-  <div class="flex items-center gap-2 w-53.5 min-h-9.5 px-2.5 py-1.25 rounded-lg bg-[#edf2f5] text-[#273837] text-[10px] text-left max-[1050px]:w-43.75 min-[761px]:w-62.5 min-[761px]:text-[12px] max-[760px]:hidden" aria-label="Admin portal">
+  <div class="flex items-center gap-2 w-53.5 min-h-9.5 px-2.5 py-1.25 rounded-lg bg-[#edf2f5] text-[#273837] text-xs text-left max-[1050px]:w-43.75 min-[761px]:w-62.5 max-[760px]:hidden" aria-label="Admin portal">
     <svg class="w-3.5 h-3.5 text-[#087254] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 20h16M6 20V9l6-5 6 5v11" />
       <path d="M9 20v-5h6v5M9 10h.01M15 10h.01" />
@@ -29,7 +29,7 @@
       <circle cx="10.8" cy="10.8" r="6.3" />
       <path d="m16 16 4 4" />
     </svg>
-    <input type="search" placeholder="Global search unavailable" aria-label="Global search is not available" disabled class="w-full min-w-0 border-0 outline-0 bg-transparent text-[#263635] text-[10px] min-[761px]:text-[12px] disabled:cursor-not-allowed" />
+    <input type="search" placeholder="Global search unavailable" aria-label="Global search is not available" disabled class="w-full min-w-0 border-0 outline-0 bg-transparent text-[#263635] text-sm disabled:cursor-not-allowed" />
   </label>
 
   <button class="relative flex items-center justify-center w-8.5 h-8.5 rounded-lg bg-[#eef2f4] text-[#273837] border-0 opacity-60 cursor-not-allowed max-[760px]:w-7.25 max-[760px]:h-7.25 max-[760px]:col-3 max-[760px]:row-1 max-[760px]:justify-self-end" type="button" aria-label="Notifications are not available" title="Notifications are not available" disabled>
@@ -40,8 +40,8 @@
   </button>
 
   <div class="relative">
-    <button (click)="toggleUserMenu()" class="flex items-center gap-2 text-[#273837] bg-transparent border-0 font-bold text-[9px] text-right cursor-pointer max-[760px]:grid max-[760px]:col-4 max-[760px]:row-1 max-[760px]:justify-self-end min-[761px]:font-[11px] hover:opacity-80 transition-opacity" type="button" aria-label="User menu" aria-haspopup="menu" [attr.aria-controls]="userMenuOpen ? 'admin-user-menu' : null" [attr.aria-expanded]="userMenuOpen">
-      <span class="block max-[760px]:hidden">{{ currentUser()?.name || 'Loading...' }}<small class="block mt-0.75 text-[#647371] text-[8px] font-medium min-[761px]:text-[10px]">{{ currentUser()?.role || '' }}</small></span>
+    <button (click)="toggleUserMenu()" class="flex items-center gap-2 text-[#273837] bg-transparent border-0 font-semibold text-[13px] text-right cursor-pointer max-[760px]:grid max-[760px]:col-4 max-[760px]:row-1 max-[760px]:justify-self-end hover:opacity-80 transition-opacity" type="button" aria-label="User menu" aria-haspopup="menu" [attr.aria-controls]="userMenuOpen ? 'admin-user-menu' : null" [attr.aria-expanded]="userMenuOpen">
+      <span class="block max-[760px]:hidden">{{ currentUser()?.name || 'Loading...' }}<small class="block mt-0.75 text-[#647371] text-xs font-medium">{{ currentUser()?.role || '' }}</small></span>
       <span class="grid w-7.25 h-7.25 place-items-center rounded-full text-white bg-[#075340] max-[760px]:w-6.75 max-[760px]:h-6.75" aria-hidden="true">
         <svg viewBox="0 0 24 24" class="w-4.25 h-4.25 fill-none stroke-current stroke-[1.7] [stroke-linecap:round] [stroke-linejoin:round]">
           <circle cx="12" cy="8" r="3" />
@@ -54,17 +54,17 @@
       @if (userMenuOpen) {
         <div id="admin-user-menu" class="absolute top-full right-0 mt-1.5 max-h-[calc(100dvh-5rem)] w-48 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-lg bg-white border border-[#e2e9ed] shadow-[0_4px_12px_rgb(25_51_62/12%)] z-50" role="menu" aria-orientation="vertical">
           <div class="px-4 py-3 border-b border-[#eef2f2]">
-            <p class="text-[13px] font-semibold text-[#143d35] truncate">{{ currentUser()?.name || 'Account' }}</p>
-            <p class="text-[11px] text-[#687776] truncate">{{ currentUser()?.email || 'Account details unavailable' }}</p>
+            <p class="text-sm font-semibold text-[#143d35] truncate">{{ currentUser()?.name || 'Account' }}</p>
+            <p class="rl-helper text-[#687776] truncate">{{ currentUser()?.email || 'Account details unavailable' }}</p>
           </div>
-          <a routerLink="/admin/profile" (click)="closeUserMenu()" class="w-full flex items-center gap-2.5 px-4 py-3 text-[13px] font-medium text-[#172a2a] hover:bg-[#f4f7f9] transition-colors no-underline" role="menuitem">
+          <a routerLink="/admin/profile" (click)="closeUserMenu()" class="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-medium text-[#172a2a] hover:bg-[#f4f7f9] transition-colors no-underline" role="menuitem">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M5 21a7 7 0 0 1 14 0" />
             </svg>
             Profile
           </a>
-          <button (click)="logout()" [disabled]="logoutInProgress" class="w-full flex items-center gap-2.5 px-4 py-3 text-[13px] font-medium text-[#b03030] hover:bg-[#fef2f2] transition-colors border-0 cursor-pointer text-left disabled:opacity-60 disabled:cursor-wait" role="menuitem" type="button">
+          <button (click)="logout()" [disabled]="logoutInProgress" class="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-medium text-[#b03030] hover:bg-[#fef2f2] transition-colors border-0 cursor-pointer text-left disabled:opacity-60 disabled:cursor-wait" role="menuitem" type="button">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
               <polyline points="16 17 21 12 16 7" />

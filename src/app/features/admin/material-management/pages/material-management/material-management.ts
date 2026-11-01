@@ -1,12 +1,17 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MaterialService } from '../../services/material.service';
 import { Material, MaterialFormData } from '../../model/material.model';
 import { DataTableComponent, TableColumn, LoadingState } from '../../../../../shared/components/data-table/data-table.component';
 import { StatusBadgeComponent } from '../../../../../shared/components/status-badge/status-badge.component';
+import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
+import { NotificationService } from '../../../../../shared/services/notification.service';
 
 const CATEGORIES = ['Plastic', 'Metal', 'Paper', 'Glass', 'E-Waste', 'Fabric'] as const;
+const ACCEPTED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 @Component({
   selector: 'app-material-management',
@@ -15,17 +20,19 @@ const CATEGORIES = ['Plastic', 'Metal', 'Paper', 'Glass', 'E-Waste', 'Fabric'] a
   templateUrl: './material-management.html',
   styleUrl: './material-management.css',
 })
-export class MaterialManagement implements OnInit {
+export class MaterialManagement implements OnInit, OnDestroy {
   private readonly materialService = inject(MaterialService);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly notificationService = inject(NotificationService);
 
   readonly categories = CATEGORIES;
   
   tableColumns: TableColumn[] = [
-    { key: 'name', header: 'MATERIAL' },
-    { key: 'category', header: 'CATEGORY' },
-    { key: 'is_active', header: 'STATUS' },
-    { key: 'updated_at', header: 'UPDATED' },
-    { key: 'actions', header: 'ACTIONS' },
+    { key: 'name', header: 'Material', width: '30%' },
+    { key: 'category', header: 'Category', width: '16%' },
+    { key: 'is_active', header: 'Status', width: '14%' },
+    { key: 'updated_at', header: 'Updated', width: '18%' },
+    { key: 'actions', header: 'Actions', width: '120px', align: 'center' },
   ];
 
   materials = signal<Material[]>([]);
@@ -59,8 +66,25 @@ export class MaterialManagement implements OnInit {
   formErrors = signal<Record<string, string>>({});
   submitting = signal(false);
 
+  // Image upload state
+  selectedImage = signal<File | null>(null);
+  imagePreviewUrl = signal<string | null>(null);
+  private readonly currentImageBroken = signal(false);
+
+  /** The material's stored image, exposed by the API as `image_url`. */
+  readonly currentImageUrl = computed(() => this.editingMaterial()?.image_url ?? null);
+
+  /** Newly selected preview first, then the stored image, then a placeholder. */
+  readonly displayImageUrl = computed(() =>
+    this.imagePreviewUrl() ?? (this.currentImageBroken() ? null : this.currentImageUrl())
+  );
+
   ngOnInit(): void {
     this.loadMaterials();
+  }
+
+  ngOnDestroy(): void {
+    this.revokeImagePreview();
   }
 
   loadMaterials(): void {
@@ -143,6 +167,7 @@ export class MaterialManagement implements OnInit {
       recyclability: null,
       is_active: true,
     });
+    this.resetImageState();
     this.formErrors.set({});
     this.showModal.set(true);
   }
@@ -157,6 +182,7 @@ export class MaterialManagement implements OnInit {
       recyclability: material.recyclability,
       is_active: material.is_active,
     });
+    this.resetImageState();
     this.formErrors.set({});
     this.showModal.set(true);
   }
@@ -164,7 +190,42 @@ export class MaterialManagement implements OnInit {
   closeModal(): void {
     this.showModal.set(false);
     this.editingMaterial.set(null);
+    this.resetImageState();
     this.formErrors.set({});
+  }
+
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    // Reset so selecting the same file again still fires a change event.
+    input.value = '';
+
+    this.revokeImagePreview();
+
+    if (!file) {
+      this.selectedImage.set(null);
+      return;
+    }
+
+    const errors = { ...this.formErrors() };
+    delete errors['image'];
+
+    const validationError = this.validateImageFile(file);
+    if (validationError) {
+      errors['image'] = validationError;
+      this.formErrors.set(errors);
+      this.selectedImage.set(null);
+      return;
+    }
+
+    this.formErrors.set(errors);
+    this.selectedImage.set(file);
+    this.imagePreviewUrl.set(URL.createObjectURL(file));
+  }
+
+  /** Falls back to the placeholder when the stored image cannot be loaded. */
+  onImageLoadError(): void {
+    this.currentImageBroken.set(true);
   }
 
   validateForm(): boolean {
@@ -189,6 +250,14 @@ export class MaterialManagement implements OnInit {
       errors['recyclability'] = 'Recyclability info must not exceed 255 characters';
     }
 
+    const image = this.selectedImage();
+    if (image) {
+      const imageError = this.validateImageFile(image);
+      if (imageError) {
+        errors['image'] = imageError;
+      }
+    }
+
     this.formErrors.set(errors);
     return Object.keys(errors).length === 0;
   }
@@ -202,8 +271,8 @@ export class MaterialManagement implements OnInit {
     const data = this.formData();
 
     const request$ = this.modalMode() === 'add'
-      ? this.materialService.create(data)
-      : this.materialService.update(this.editingMaterial()!.id, data);
+      ? this.materialService.create(data, this.selectedImage())
+      : this.materialService.update(this.editingMaterial()!.id, this.buildUpdatePayload(data), this.selectedImage());
 
     request$.subscribe({
       next: () => {
@@ -227,19 +296,31 @@ export class MaterialManagement implements OnInit {
   }
 
   deleteMaterial(material: Material): void {
-    if (!confirm(`Are you sure you want to deactivate "${material.name}"? This will set it to inactive.`)) {
-      return;
-    }
+    this.confirmationService
+      .confirm({
+        title: 'Deactivate Material',
+        message: `Are you sure you want to deactivate "${material.name}"? This will set it to inactive.`,
+        confirmText: 'Deactivate',
+        cancelText: 'Cancel',
+        type: 'warning',
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
 
-    this.materialService.delete(material.id).subscribe({
-      next: () => {
-        this.loadMaterials();
-      },
-      error: (error) => {
-        console.error('Failed to delete material:', error);
-        alert(error?.error?.message || 'Failed to deactivate material. Please try again.');
-      },
-    });
+        this.confirmationService.setLoading(true);
+        this.materialService.delete(material.id).subscribe({
+          next: () => {
+            this.confirmationService.setLoading(false);
+            this.notificationService.success(`Material "${material.name}" deactivated successfully`);
+            this.loadMaterials();
+          },
+          error: (error) => {
+            this.confirmationService.setLoading(false);
+            console.error('Failed to delete material:', error);
+            this.notificationService.error(error?.error?.message || 'Failed to deactivate material. Please try again.');
+          },
+        });
+      });
   }
 
   formatDate(dateString: string | null): string {
@@ -251,5 +332,62 @@ export class MaterialManagement implements OnInit {
       day: 'numeric',
       year: 'numeric',
     });
+  }
+
+  private buildUpdatePayload(data: MaterialFormData): Partial<MaterialFormData> {
+    const original = this.editingMaterial();
+    if (!original) {
+      return data;
+    }
+
+    const payload: Partial<MaterialFormData> = {};
+
+    if (data.name !== original.name) {
+      payload.name = data.name;
+    }
+    if (data.category !== original.category) {
+      payload.category = data.category;
+    }
+    if (data.description !== original.description) {
+      payload.description = data.description;
+    }
+    if (data.recyclability !== original.recyclability) {
+      payload.recyclability = data.recyclability;
+    }
+    if (data.is_active !== original.is_active) {
+      payload.is_active = data.is_active;
+    }
+
+    return payload;
+  }
+
+  private validateImageFile(file: File): string | null {
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+    const hasValidExtension = ACCEPTED_IMAGE_EXTENSIONS.includes(extension);
+    const hasValidType = file.type === '' || ACCEPTED_IMAGE_TYPES.includes(file.type);
+
+    if (!hasValidExtension || !hasValidType) {
+      return 'Invalid image format. Only JPG, JPEG, PNG, and WEBP are allowed.';
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      return 'Image size must not exceed 5 MB.';
+    }
+
+    return null;
+  }
+
+  private resetImageState(): void {
+    this.revokeImagePreview();
+    this.selectedImage.set(null);
+    this.currentImageBroken.set(false);
+  }
+
+  private revokeImagePreview(): void {
+    const previewUrl = this.imagePreviewUrl();
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      this.imagePreviewUrl.set(null);
+    }
   }
 }
