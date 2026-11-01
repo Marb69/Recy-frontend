@@ -2,13 +2,13 @@
   <!-- Header -->
   <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
     <div>
-      <div class="text-[10px] font-bold tracking-[.08em] text-[#087457] mb-1">PRICE TRACKING</div>
-      <h1 class="text-[28px] font-extrabold text-[#143d35] leading-[1.15] tracking-[-.03em] mb-2">Price Management</h1>
-      <p class="text-[13px] text-[#687776] leading-[1.4]">Monitor and update buying prices from registered junkshops across Tagum City.</p>
+      <div class="rl-eyebrow text-[#087457] mb-1">PRICE TRACKING</div>
+      <h1 class="text-title text-[#143d35] mb-2">Price Management</h1>
+      <p class="text-sm text-[#687776]">Monitor and update buying prices from registered junkshops across Tagum City.</p>
     </div>
     <button 
       (click)="openAddModal()"
-      class="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-[#075340] text-white text-[12px] font-semibold px-4 py-2.5 shadow-[0_2px_6px_rgb(7_83_64/20%)] hover:bg-[#064d3e] transition-colors shrink-0">
+      class="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-[#075340] text-white text-sm font-semibold px-4 py-2.5 shadow-[0_2px_6px_rgb(7_83_64/20%)] hover:bg-[#064d3e] transition-colors shrink-0">
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       Add Price Record
     </button>
@@ -19,49 +19,49 @@
     <!-- Total records -->
     <div class="rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-5">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-[11px] font-bold tracking-[.06em] text-[#485756]">TOTAL RECORDS</h3>
+        <h3 class="rl-label text-[#485756]">TOTAL RECORDS</h3>
         <span class="w-8 h-8 rounded-full bg-[#f0f2f4] text-[#687776] flex items-center justify-center">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
         </span>
       </div>
-      <div class="text-[32px] font-extrabold text-[#143d35] leading-none mb-2">{{ totalRecords() }}</div>
-      <p class="text-[11px] text-[#788582]">{{ totalRecords() }} this month</p>
+      <div class="text-stat text-[#143d35] mb-2">{{ totalRecords() }}</div>
+      <p class="rl-helper text-[#788582]">{{ totalRecords() }} this month</p>
     </div>
 
     <!-- Average price -->
     <div class="rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-5">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-[11px] font-bold tracking-[.06em] text-[#485756]">AVG. PRICE/KG</h3>
+        <h3 class="rl-label text-[#485756]">AVG. PRICE/KG</h3>
         <span class="w-8 h-8 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         </span>
       </div>
-      <div class="text-[32px] font-extrabold text-[#143d35] leading-none mb-2">{{ averagePrice() | number:'1.2-2' }}</div>
-      <p class="text-[11px] text-[#788582]">Across all materials</p>
+      <div class="text-stat text-[#143d35] mb-2">{{ averagePrice() | number:'1.2-2' }}</div>
+      <p class="rl-helper text-[#788582]">Across all materials</p>
     </div>
 
     <!-- Active materials -->
     <div class="rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-5">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-[11px] font-bold tracking-[.06em] text-[#485756]">MATERIALS TRACKED</h3>
+        <h3 class="rl-label text-[#485756]">MATERIALS TRACKED</h3>
         <span class="w-8 h-8 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
         </span>
       </div>
-      <div class="text-[32px] font-extrabold text-[#143d35] leading-none mb-2">{{ uniqueMaterials() }}</div>
-      <p class="text-[11px] text-[#788582]">Unique grade types</p>
+      <div class="text-stat text-[#143d35] mb-2">{{ uniqueMaterials() }}</div>
+      <p class="rl-helper text-[#788582]">Unique grade types</p>
     </div>
 
     <!-- Contributing shops -->
     <div class="rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-5">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-[11px] font-bold tracking-[.06em] text-[#485756]">CONTRIBUTING SHOPS</h3>
+        <h3 class="rl-label text-[#485756]">CONTRIBUTING SHOPS</h3>
         <span class="w-8 h-8 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         </span>
       </div>
-      <div class="text-[32px] font-extrabold text-[#143d35] leading-none mb-2">{{ uniqueShops() }}</div>
-      <p class="text-[11px] text-[#788582]">With price entries</p>
+      <div class="text-stat text-[#143d35] mb-2">{{ uniqueShops() }}</div>
+      <p class="rl-helper text-[#788582]">With price entries</p>
     </div>
   </div>
 
@@ -74,13 +74,13 @@
         [ngModel]="searchQuery()"
         (ngModelChange)="onSearchChange($event)"
         placeholder="Search material, grade, or junkshop..." 
-        class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-[13px] text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]"
+        class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]"
       />
     </div>
     <div class="relative sm:w-[160px]">
       <select 
         (change)="onJunkshopFilterChange($event)"
-        class="cursor-pointer w-full appearance-none pl-3 pr-9 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-[13px] text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]">
+        class="cursor-pointer w-full appearance-none pl-3 pr-9 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-sm text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]">
         <option value="">Junkshop: All</option>
         <option *ngFor="let shop of junkshops" [value]="shop.id">{{ shop.name }}</option>
       </select>
@@ -89,7 +89,7 @@
     <div class="relative sm:w-[160px]">
       <select 
         (change)="onVerificationFilterChange($event)"
-        class="cursor-pointer w-full appearance-none pl-3 pr-9 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-[13px] text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]">
+        class="cursor-pointer w-full appearance-none pl-3 pr-9 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-sm text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]">
         <option value="">Verified: All</option>
         <option value="true">Verified Only</option>
         <option value="false">Unverified Only</option>
@@ -129,7 +129,7 @@
         <!-- Junkshop: name stacked above address -->
         <td class="rt-td">
           <div class="min-w-0">
-            <p class="font-medium truncate">{{ price.junkshop?.name || 'N/A' }}</p>
+            <p class="font-semibold truncate">{{ price.junkshop?.name || 'N/A' }}</p>
             <p *ngIf="price.junkshop?.address" class="rt-secondary mt-0.5 truncate" [title]="price.junkshop?.address || ''">{{ price.junkshop?.address }}</p>
           </div>
         </td>
@@ -172,14 +172,14 @@
       <div class="p-4 border-b border-[#e8efef] last:border-b-0">
         <div class="flex items-start justify-between gap-3 mb-3">
           <div class="min-w-0">
-            <p class="text-[14px] font-semibold text-[#172a2a] break-words">{{ price.material?.name || 'N/A' }}</p>
+            <p class="text-[16px] font-semibold text-[#172a2a] break-words">{{ price.material?.name || 'N/A' }}</p>
             <p *ngIf="price.material?.slug" class="rt-secondary mt-0.5">Slug: {{ price.material?.slug }}</p>
           </div>
-          <span class="shrink-0 text-[14px] font-semibold text-[#087457]">
+          <span class="shrink-0 text-[16px] font-semibold text-[#087457]">
             ₱{{ formatPrice(price.min_price) }}–₱{{ formatPrice(price.max_price) }} / {{ price.unit }}
           </span>
         </div>
-        <div class="space-y-1.5 text-[13px] text-[#485756]">
+        <div class="space-y-1.5 text-[15px] text-[#485756]">
           <p class="break-words"><strong>Junkshop:</strong> {{ price.junkshop?.name || 'N/A' }}</p>
           <p *ngIf="price.junkshop?.address" class="break-words text-[#687776]">{{ price.junkshop?.address }}</p>
           <p><strong>Observed:</strong> {{ formatDate(price.observed_at) }}</p>
@@ -187,11 +187,11 @@
         <div class="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-[#f0f2f4]">
           <button
             (click)="openEditModal(price)"
-            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#dde6ed] text-[#087457] text-[12px] font-semibold hover:bg-[#f0f4f8]"
+            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#dde6ed] text-[#087457] text-sm font-semibold hover:bg-[#f0f4f8]"
             aria-label="Edit price record">Edit</button>
           <button
             (click)="deletePriceRecord(price)"
-            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#f5d0d0] text-[#b03030] text-[12px] font-semibold hover:bg-[#ffe8e8]"
+            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#f5d0d0] text-[#b03030] text-sm font-semibold hover:bg-[#ffe8e8]"
             aria-label="Deactivate price record">Deactivate</button>
         </div>
       </div>
@@ -212,7 +212,7 @@
     
     <!-- Modal Header -->
     <div class="sticky top-0 bg-white border-b border-[#e8efef] px-6 py-5 flex items-center justify-between">
-      <h2 class="text-lg font-bold text-[#143d35]">
+      <h2 class="text-h3 text-[#143d35]">
         {{ modalMode() === 'add' ? 'Add Price Record' : 'Edit Price Record' }}
       </h2>
       <button 
@@ -225,18 +225,18 @@
     <!-- Modal Body -->
     <div class="px-6 py-5 space-y-4">
       <!-- General error -->
-      <div *ngIf="formErrors()['_general']" class="mb-4 p-3 rounded-lg bg-[#ffe8e8] border border-[#ffc7c7] text-[#c73830] text-[13px]">
+      <div *ngIf="formErrors()['_general']" class="mb-4 p-3 rounded-lg bg-[#ffe8e8] border border-[#ffc7c7] text-[#c73830] text-sm">
         {{ formErrors()['_general'] }}
       </div>
 
       <!-- Junkshop -->
       <div>
-        <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">
+        <label class="block text-sm font-semibold text-[#172a2a] mb-2">
           Junkshop <span class="text-[#b03030]">*</span>
         </label>
         <select 
           [(ngModel)]="formData().junkshop_id"
-          class="w-full px-3 py-2.5 rounded-lg border text-[13px] text-[#172a2a] focus:outline-none transition"
+          class="w-full px-3 py-2.5 rounded-lg border text-sm text-[#172a2a] focus:outline-none transition"
           [class.border-[#dde6ed]]="!formErrors()['junkshop_id']"
           [class.border-[#b03030]]="!!formErrors()['junkshop_id']"
           [class.focus:border-[#087457]]="!formErrors()['junkshop_id']"
@@ -245,17 +245,17 @@
           <option [value]="null">Select a junkshop</option>
           <option *ngFor="let shop of junkshops" [value]="shop.id">{{ shop.name }}</option>
         </select>
-        <p *ngIf="formErrors()['junkshop_id']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['junkshop_id'] }}</p>
+        <p *ngIf="formErrors()['junkshop_id']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['junkshop_id'] }}</p>
       </div>
 
       <!-- Material -->
       <div>
-        <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">
+        <label class="block text-sm font-semibold text-[#172a2a] mb-2">
           Material <span class="text-[#b03030]">*</span>
         </label>
         <select 
           [(ngModel)]="formData().material_id"
-          class="w-full px-3 py-2.5 rounded-lg border text-[13px] text-[#172a2a] focus:outline-none transition"
+          class="w-full px-3 py-2.5 rounded-lg border text-sm text-[#172a2a] focus:outline-none transition"
           [class.border-[#dde6ed]]="!formErrors()['material_id']"
           [class.border-[#b03030]]="!!formErrors()['material_id']"
           [class.focus:border-[#087457]]="!formErrors()['material_id']"
@@ -264,12 +264,12 @@
           <option [value]="null">Select a material</option>
           <option *ngFor="let mat of materials" [value]="mat.id">{{ mat.name }}</option>
         </select>
-        <p *ngIf="formErrors()['material_id']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['material_id'] }}</p>
+        <p *ngIf="formErrors()['material_id']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['material_id'] }}</p>
       </div>
 
       <!-- Min Price -->
       <div>
-        <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">
+        <label class="block text-sm font-semibold text-[#172a2a] mb-2">
           Min Price <span class="text-[#b03030]">*</span>
         </label>
         <div class="relative">
@@ -279,7 +279,7 @@
             step="0.01"
             [(ngModel)]="formData().min_price"
             placeholder="0.00"
-            class="w-full pl-8 pr-3 py-2.5 rounded-lg border text-[13px] text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none transition"
+            class="w-full pl-8 pr-3 py-2.5 rounded-lg border text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none transition"
             [class.border-[#dde6ed]]="!formErrors()['min_price']"
             [class.border-[#b03030]]="!!formErrors()['min_price']"
             [class.focus:border-[#087457]]="!formErrors()['min_price']"
@@ -287,12 +287,12 @@
             [class.focus:ring-[#087457]]="!formErrors()['min_price']"
           />
         </div>
-        <p *ngIf="formErrors()['min_price']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['min_price'] }}</p>
+        <p *ngIf="formErrors()['min_price']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['min_price'] }}</p>
       </div>
 
       <!-- Max Price -->
       <div>
-        <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">
+        <label class="block text-sm font-semibold text-[#172a2a] mb-2">
           Max Price <span class="text-[#b03030]">*</span>
         </label>
         <div class="relative">
@@ -302,7 +302,7 @@
             step="0.01"
             [(ngModel)]="formData().max_price"
             placeholder="0.00"
-            class="w-full pl-8 pr-3 py-2.5 rounded-lg border text-[13px] text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none transition"
+            class="w-full pl-8 pr-3 py-2.5 rounded-lg border text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none transition"
             [class.border-[#dde6ed]]="!formErrors()['max_price']"
             [class.border-[#b03030]]="!!formErrors()['max_price']"
             [class.focus:border-[#087457]]="!formErrors()['max_price']"
@@ -310,12 +310,12 @@
             [class.focus:ring-[#087457]]="!formErrors()['max_price']"
           />
         </div>
-        <p *ngIf="formErrors()['max_price']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['max_price'] }}</p>
+        <p *ngIf="formErrors()['max_price']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['max_price'] }}</p>
       </div>
 
       <!-- Unit -->
       <div>
-        <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">
+        <label class="block text-sm font-semibold text-[#172a2a] mb-2">
           Unit <span class="text-[#b03030]">*</span>
         </label>
         <div class="flex gap-4">
@@ -327,7 +327,7 @@
               name="unit"
               class="w-4 h-4 text-[#087457] border-[#dde6ed]"
             />
-            <span class="text-[13px] text-[#172a2a]">per kg</span>
+            <span class="text-sm text-[#172a2a]">per kg</span>
           </label>
           <label class="flex items-center gap-2 cursor-pointer">
             <input 
@@ -337,50 +337,50 @@
               name="unit"
               class="w-4 h-4 text-[#087457] border-[#dde6ed]"
             />
-            <span class="text-[13px] text-[#172a2a]">per piece</span>
+            <span class="text-sm text-[#172a2a]">per piece</span>
           </label>
         </div>
-        <p *ngIf="formErrors()['unit']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['unit'] }}</p>
+        <p *ngIf="formErrors()['unit']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['unit'] }}</p>
       </div>
 
       <!-- Source -->
       <div>
-        <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">
+        <label class="block text-sm font-semibold text-[#172a2a] mb-2">
           Source <span class="text-[#b03030]">*</span>
         </label>
         <input 
           type="text"
           [(ngModel)]="formData().source"
           placeholder="e.g. Market Survey, Daily Report"
-          class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-[13px] text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition"
+          class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition"
         />
-        <p *ngIf="formErrors()['source']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['source'] }}</p>
+        <p *ngIf="formErrors()['source']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['source'] }}</p>
       </div>
 
       <!-- Observed At -->
       <div>
-        <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">
+        <label class="block text-sm font-semibold text-[#172a2a] mb-2">
           Observed At <span class="text-[#b03030]">*</span>
         </label>
         <input 
           type="date"
           [(ngModel)]="formData().observed_at"
-          class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-[13px] text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition"
+          class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-sm text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition"
         />
-        <p *ngIf="formErrors()['observed_at']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['observed_at'] }}</p>
+        <p *ngIf="formErrors()['observed_at']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['observed_at'] }}</p>
       </div>
 
       <!-- Valid Until -->
       <div>
-        <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">
+        <label class="block text-sm font-semibold text-[#172a2a] mb-2">
           Valid Until (Optional)
         </label>
         <input 
           type="date"
           [(ngModel)]="formData().valid_until"
-          class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-[13px] text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition"
+          class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-sm text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition"
         />
-        <p *ngIf="formErrors()['valid_until']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['valid_until'] }}</p>
+        <p *ngIf="formErrors()['valid_until']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['valid_until'] }}</p>
       </div>
 
       <!-- Is Verified -->
@@ -391,7 +391,7 @@
           id="is_verified"
           class="w-4 h-4 rounded border border-[#dde6ed] cursor-pointer"
         />
-        <label for="is_verified" class="text-[13px] text-[#172a2a] cursor-pointer">
+        <label for="is_verified" class="text-sm text-[#172a2a] cursor-pointer">
           Verified price record
         </label>
       </div>
@@ -401,7 +401,7 @@
     <div class="sticky bottom-0 bg-[#f8fafb] border-t border-[#e8efef] px-6 py-4 flex items-center justify-end gap-3">
       <button 
         (click)="closeModal()"
-        class="cursor-pointer px-4 py-2 rounded-lg border border-[#dde6ed] text-[12px] font-semibold text-[#172a2a] hover:bg-[#f4f7f9] transition-colors">
+        class="cursor-pointer px-4 py-2 rounded-lg border border-[#dde6ed] text-sm font-semibold text-[#172a2a] hover:bg-[#f4f7f9] transition-colors">
         Cancel
       </button>
       <button 
@@ -409,7 +409,7 @@
         [disabled]="submitting()"
         [class.opacity-50]="submitting()"
         [class.cursor-not-allowed]="submitting()"
-        class="cursor-pointer px-4 py-2 rounded-lg bg-[#075340] text-white text-[12px] font-semibold hover:bg-[#064d3e] transition-colors disabled:hover:bg-[#075340]">
+        class="cursor-pointer px-4 py-2 rounded-lg bg-[#075340] text-white text-sm font-semibold hover:bg-[#064d3e] transition-colors disabled:hover:bg-[#075340]">
         {{ submitting() ? 'Saving...' : (modalMode() === 'add' ? 'Create Record' : 'Update Record') }}
       </button>
     </div>

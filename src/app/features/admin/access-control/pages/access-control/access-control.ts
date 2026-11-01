@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { AccessControlService } from '../../services/access-control.service';
 import { AdminUser, AdminUserFormData, AdminUserSummary } from '../../models/admin-user.model';
 import { DataTableComponent, LoadingState } from '../../../../../shared/components/data-table/data-table.component';
+import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
+import { NotificationService } from '../../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-access-control',
@@ -14,6 +16,8 @@ import { DataTableComponent, LoadingState } from '../../../../../shared/componen
 })
 export class AccessControl implements OnInit {
   private readonly accessControlService = inject(AccessControlService);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly notificationService = inject(NotificationService);
 
   users = signal<AdminUser[]>([]);
   loadingState = signal<LoadingState>('loading');
@@ -176,16 +180,30 @@ export class AccessControl implements OnInit {
   }
 
   deleteUser(user: AdminUser) {
-    if (confirm(`Are you sure you want to delete user ${user.name}? This action cannot be undone.`)) {
-      this.accessControlService.delete(user.id).subscribe({
-        next: () => {
-          this.loadUsers();
-        },
-        error: (err) => {
-          alert(err.error?.message || 'Failed to delete user.');
-        }
+    this.confirmationService
+      .confirm({
+        title: 'Delete User',
+        message: `Are you sure you want to delete user ${user.name}? This action cannot be undone.`,
+        confirmText: 'Delete',
+        cancelText: 'Cancel',
+        type: 'danger',
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+
+        this.confirmationService.setLoading(true);
+        this.accessControlService.delete(user.id).subscribe({
+          next: () => {
+            this.confirmationService.setLoading(false);
+            this.notificationService.success(`User "${user.name}" deleted successfully`);
+            this.loadUsers();
+          },
+          error: (err) => {
+            this.confirmationService.setLoading(false);
+            this.notificationService.error(err.error?.message || 'Failed to delete user.');
+          },
+        });
       });
-    }
   }
 
   formatDate(date: string) {

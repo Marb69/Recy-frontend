@@ -4,22 +4,22 @@
   <!-- Header -->
   <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 sm:mb-6">
     <div>
-      <div class="text-[10px] font-bold tracking-[.08em] text-[#087457] mb-1">
+      <div class="rl-eyebrow text-[#087457] mb-1">
         OPERATIONS OVERVIEW
       </div>
 
-      <h1 class="text-[28px] font-extrabold text-[#143d35] leading-[1.15] tracking-[-.03em] mb-2">
+      <h1 class="text-title text-[#143d35] mb-2">
         Dashboard Overview
       </h1>
 
-      <p class="text-[13px] text-[#687776] leading-[1.4]">
+      <p class="text-sm text-[#687776]">
         Monitor material catalog coverage, junkshop verification, and buying price records.
       </p>
     </div>
 
     <a
       routerLink="/admin/materials"
-      class="inline-flex items-center gap-2 rounded-lg bg-[#075340] text-white text-[12px] font-semibold px-4 py-2.5 shadow-[0_2px_6px_rgb(7_83_64/20%)] hover:bg-[#064d3e] transition-colors shrink-0"
+      class="inline-flex items-center gap-2 rounded-lg bg-[#075340] text-white text-sm font-semibold px-4 py-2.5 shadow-[0_2px_6px_rgb(7_83_64/20%)] hover:bg-[#064d3e] transition-colors shrink-0"
     >
       <svg
         class="w-4 h-4"
@@ -65,19 +65,19 @@
       class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-6"
     >
       <div class="flex items-center justify-between mb-3 gap-3">
-        <h2 class="text-base sm:text-[18px] font-extrabold text-[#143d35] tracking-[-.02em]">
+        <h2 class="text-h3 text-[#143d35]">
           Material Catalog Summary
         </h2>
 
         <span
-          class="inline-flex items-center gap-1.5 rounded-full bg-[#e6f3ec] text-[#087457] text-[10px] font-bold px-2.5 py-1 shrink-0"
+          class="inline-flex items-center gap-1.5 rounded-full bg-[#e6f3ec] text-[#087457] text-xs font-semibold px-2.5 py-1 shrink-0"
         >
           {{ materialsLoading ? '—' : activeMaterialsCount }}
           Active Grades
         </span>
       </div>
 
-      <p class="text-[12px] text-[#788582] mb-5">
+      <p class="rl-helper text-[#788582] mb-5">
         Active recyclable grades registered by category.
       </p>
 
@@ -94,7 +94,7 @@
       class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-6"
     >
       <div class="flex items-center justify-between mb-3 gap-3">
-        <h2 class="text-base sm:text-[18px] font-extrabold text-[#143d35] tracking-[-.02em]">
+        <h2 class="text-h3 text-[#143d35]">
           Verified Junkshop Network
         </h2>
 
@@ -111,7 +111,7 @@
         </svg>
       </div>
 
-      <p class="text-[12px] text-[#788582] mb-5">
+      <p class="rl-helper text-[#788582] mb-5">
         Active, verified facilities in Tagum City.
       </p>
 
@@ -132,18 +132,18 @@
   >
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-3">
       <div>
-        <h2 class="text-base sm:text-[18px] font-extrabold text-[#143d35] tracking-[-.02em]">
+        <h2 class="text-h3 text-[#143d35]">
           Recent Buying Prices
         </h2>
 
-        <p class="text-[12px] text-[#788582]">
+        <p class="rl-helper text-[#788582]">
           Latest price observations from Tagum City junkshops.
         </p>
       </div>
 
       <a
         routerLink="/admin/material-prices"
-        class="text-[13px] font-bold text-[#075340] underline underline-offset-2 shrink-0"
+        class="text-sm font-semibold text-[#075340] underline underline-offset-2 shrink-0"
       >
         View all prices →
       </a>

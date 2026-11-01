@@ -13,10 +13,10 @@ import { RouterLink } from '@angular/router';
       >
         ✳
       </div>
-      <p class="mb-2 text-[10px] font-extrabold tracking-[0.16em] text-emerald-600">
+      <p class="rl-eyebrow mb-2 text-emerald-600">
         ACCOUNT RECOVERY
       </p>
-      <h1 class="text-2xl font-extrabold tracking-tight text-emerald-950 sm:text-3xl">
+      <h1 class="font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] text-emerald-950 sm:text-[34px]">
         Forgot your password?
       </h1>
       <p class="mt-2 text-sm leading-6 text-slate-500">
@@ -34,17 +34,17 @@ import { RouterLink } from '@angular/router';
         placeholder="name@example.com"
         required
       /><button
-        class="mt-2 min-h-12 rounded-xl bg-emerald-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-500/20"
+        class="mt-2 min-h-12 rounded-xl bg-emerald-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-500/20"
         type="submit"
       >
         Send reset instructions →
       </button>
       @if (message) {
-        <p class="text-xs text-emerald-700" role="status">{{ message }}</p>
+        <p class="rl-helper text-emerald-700" role="status">{{ message }}</p>
       }
     </form>
     <p class="mt-6 text-center">
-      <a class="text-sm font-bold text-emerald-700 hover:underline" routerLink="/login"
+      <a class="text-xs font-semibold text-emerald-700 hover:underline" routerLink="/login"
         >← Back to sign in</a
       >
     </p>

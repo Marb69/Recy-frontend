@@ -2,13 +2,13 @@
   <!-- Header -->
   <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
     <div>
-      <div class="text-[10px] font-bold tracking-[.08em] text-[#087457] mb-1">CATALOG & STANDARD GRADES</div>
-      <h1 class="text-[28px] font-extrabold text-[#143d35] leading-[1.15] tracking-[-.03em] mb-2">Material Management</h1>
-      <p class="text-[13px] text-[#687776] leading-[1.4]">View and manage accepted recyclable materials and their availability.</p>
+      <div class="rl-eyebrow text-[#087457] mb-1">CATALOG & STANDARD GRADES</div>
+      <h1 class="text-title text-[#143d35] mb-2">Material Management</h1>
+      <p class="text-sm text-[#687776]">View and manage accepted recyclable materials and their availability.</p>
     </div>
     <button 
       (click)="openAddModal()"
-      class="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-[#075340] text-white text-[12px] font-semibold px-4 py-2.5 shadow-[0_2px_6px_rgb(7_83_64/20%)] hover:bg-[#064d3e] transition-colors shrink-0">
+      class="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-[#075340] text-white text-sm font-semibold px-4 py-2.5 shadow-[0_2px_6px_rgb(7_83_64/20%)] hover:bg-[#064d3e] transition-colors shrink-0">
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       Add Material
     </button>
@@ -24,7 +24,7 @@
       [class.text-[#173f36]]="!!selectedCategory()"
       [class.border]="!!selectedCategory()"
       [class.border-[#e8efef]]="!!selectedCategory()"
-      class="cursor-pointer inline-flex items-center gap-1.5 rounded-lg text-[12px] font-semibold px-4 py-2 transition-colors">
+      class="cursor-pointer inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold px-4 py-2 transition-colors">
       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
       All Materials
     </button>
@@ -37,7 +37,7 @@
       [class.text-[#173f36]]="selectedCategory() !== category"
       [class.border]="selectedCategory() !== category"
       [class.border-[#e8efef]]="selectedCategory() !== category"
-      class="cursor-pointer rounded-lg text-[12px] font-semibold px-4 py-2 transition-colors">
+      class="cursor-pointer rounded-lg text-sm font-semibold px-4 py-2 transition-colors">
       {{ category }}
     </button>
   </div>
@@ -51,13 +51,13 @@
         [ngModel]="searchQuery()"
         (ngModelChange)="onSearchChange($event)"
         placeholder="Search by material name or category..." 
-        class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-[13px] text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]"
+        class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]"
       />
     </div>
     <div class="relative sm:w-[140px]">
       <select 
         (change)="onStatusFilterChange($event)"
-        class="cursor-pointer w-full appearance-none pl-3 pr-9 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-[13px] text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]">
+        class="cursor-pointer w-full appearance-none pl-3 pr-9 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-sm text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]">
         <option value="">Status: All</option>
         <option value="active">Active</option>
         <option value="inactive">Inactive</option>
@@ -134,23 +134,23 @@
       <div class="p-4 border-b border-[#e8efef] last:border-b-0">
         <div class="flex items-start justify-between gap-3 mb-2">
           <div class="min-w-0">
-            <p class="text-[14px] font-semibold text-[#172a2a] break-words">{{ material.name }}</p>
+            <p class="text-[16px] font-semibold text-[#172a2a] break-words">{{ material.name }}</p>
             <p *ngIf="material.slug" class="rt-secondary mt-0.5 break-all">{{ material.slug }}</p>
           </div>
           <app-status-badge class="shrink-0" [isActive]="material.is_active"></app-status-badge>
         </div>
-        <div class="space-y-1 text-[13px] text-[#485756]">
+        <div class="space-y-1 text-[15px] text-[#485756]">
           <p><strong>Category:</strong> {{ material.category || 'N/A' }}</p>
           <p><strong>Updated:</strong> {{ formatDate(material.updated_at) }}</p>
         </div>
         <div class="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-[#f0f2f4]">
           <button
             (click)="openEditModal(material)"
-            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#dde6ed] text-[#087457] text-[12px] font-semibold hover:bg-[#f0f4f8]"
+            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#dde6ed] text-[#087457] text-sm font-semibold hover:bg-[#f0f4f8]"
             aria-label="Edit material">Edit</button>
           <button
             (click)="deleteMaterial(material)"
-            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#f5d0d0] text-[#b03030] text-[12px] font-semibold hover:bg-[#ffe8e8]"
+            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#f5d0d0] text-[#b03030] text-sm font-semibold hover:bg-[#ffe8e8]"
             aria-label="Deactivate material">Deactivate</button>
         </div>
       </div>
@@ -171,7 +171,7 @@
     
     <!-- Modal Header -->
     <div class="sticky top-0 bg-white border-b border-[#e8efef] px-6 py-5 flex items-center justify-between">
-      <h2 class="text-lg font-bold text-[#143d35]">
+      <h2 class="text-h3 text-[#143d35]">
         {{ modalMode() === 'add' ? 'Add New Material' : 'Edit Material' }}
       </h2>
       <button 
@@ -184,7 +184,7 @@
     <!-- Modal Body -->
     <div class="px-6 py-5">
       <!-- General error -->
-      <div *ngIf="formErrors()['_general']" class="mb-4 p-3 rounded-lg bg-[#ffe8e8] border border-[#ffc7c7] text-[#c73830] text-[13px]">
+      <div *ngIf="formErrors()['_general']" class="mb-4 p-3 rounded-lg bg-[#ffe8e8] border border-[#ffc7c7] text-[#c73830] text-sm">
         {{ formErrors()['_general'] }}
       </div>
 
@@ -192,61 +192,61 @@
       <div class="space-y-4">
         <!-- Material Name -->
         <div>
-          <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">
+          <label class="block text-sm font-semibold text-[#172a2a] mb-2">
             Material Name <span class="text-[#b03030]">*</span>
           </label>
           <input 
             type="text"
             [(ngModel)]="formData().name"
             placeholder="e.g. Plastic Bottle"
-            class="w-full px-3 py-2.5 rounded-lg border text-[13px] text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none transition"
+            class="w-full px-3 py-2.5 rounded-lg border text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none transition"
             [class.border-[#dde6ed]]="!formErrors()['name']"
             [class.border-[#b03030]]="!!formErrors()['name']"
             [class.focus:border-[#087457]]="!formErrors()['name']"
             [class.focus:ring-1]="!formErrors()['name']"
             [class.focus:ring-[#087457]]="!formErrors()['name']"
           />
-          <p *ngIf="formErrors()['name']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['name'] }}</p>
+          <p *ngIf="formErrors()['name']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['name'] }}</p>
         </div>
 
         <!-- Category -->
         <div>
-          <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">Category</label>
+          <label class="block text-sm font-semibold text-[#172a2a] mb-2">Category</label>
           <select 
             [(ngModel)]="formData().category"
-            class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-[13px] text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition">
+            class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-sm text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition">
             <option [value]="null">Select a category</option>
             <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
           </select>
-          <p *ngIf="formErrors()['category']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['category'] }}</p>
+          <p *ngIf="formErrors()['category']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['category'] }}</p>
         </div>
 
         <!-- Description -->
         <div>
-          <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">Description</label>
+          <label class="block text-sm font-semibold text-[#172a2a] mb-2">Description</label>
           <textarea 
             [(ngModel)]="formData().description"
             placeholder="Provide details about this material..."
             rows="3"
-            class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-[13px] text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition resize-none"></textarea>
-          <p *ngIf="formErrors()['description']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['description'] }}</p>
+            class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition resize-none"></textarea>
+          <p *ngIf="formErrors()['description']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['description'] }}</p>
         </div>
 
         <!-- Recyclability -->
         <div>
-          <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">Recyclability Info</label>
+          <label class="block text-sm font-semibold text-[#172a2a] mb-2">Recyclability Info</label>
           <input 
             type="text"
             [(ngModel)]="formData().recyclability"
             placeholder="e.g. 100% Recyclable"
-            class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-[13px] text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition"
+            class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition"
           />
-          <p *ngIf="formErrors()['recyclability']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['recyclability'] }}</p>
+          <p *ngIf="formErrors()['recyclability']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['recyclability'] }}</p>
         </div>
 
         <!-- Material Image -->
         <div>
-          <label class="block text-[12px] font-semibold text-[#172a2a] mb-2">Material Image</label>
+          <label class="block text-sm font-semibold text-[#172a2a] mb-2">Material Image</label>
           <div class="flex items-center gap-3">
             <div class="w-16 h-16 shrink-0 rounded-lg border border-[#dde6ed] bg-[#f8fafb] overflow-hidden flex items-center justify-center">
               <img 
@@ -263,12 +263,12 @@
                 type="file"
                 accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                 (change)="onImageSelected($event)"
-                class="block w-full text-[12px] text-[#485756] file:mr-3 file:cursor-pointer file:rounded-lg file:border file:border-[#dde6ed] file:bg-white file:px-3 file:py-2 file:text-[12px] file:font-semibold file:text-[#087457] hover:file:bg-[#f0f4f8] focus:outline-none"
+                class="block w-full text-sm text-[#485756] file:mr-3 file:cursor-pointer file:rounded-lg file:border file:border-[#dde6ed] file:bg-white file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#087457] hover:file:bg-[#f0f4f8] focus:outline-none"
               />
-              <p class="text-[11px] text-[#9ba8a8] mt-1">JPG, JPEG, PNG or WEBP. Max 5 MB.<span *ngIf="modalMode() === 'edit'"> Leave empty to keep the current image.</span></p>
+              <p class="rl-helper text-[#9ba8a8] mt-1">JPG, JPEG, PNG or WEBP. Max 5 MB.<span *ngIf="modalMode() === 'edit'"> Leave empty to keep the current image.</span></p>
             </div>
           </div>
-          <p *ngIf="formErrors()['image']" class="text-[11px] text-[#b03030] mt-1">{{ formErrors()['image'] }}</p>
+          <p *ngIf="formErrors()['image']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['image'] }}</p>
         </div>
 
         <!-- Active status -->
@@ -279,7 +279,7 @@
             id="is_active"
             class="w-4 h-4 rounded border border-[#dde6ed] cursor-pointer"
           />
-          <label for="is_active" class="text-[13px] text-[#172a2a] cursor-pointer">
+          <label for="is_active" class="text-sm text-[#172a2a] cursor-pointer">
             Active material
           </label>
         </div>
@@ -290,7 +290,7 @@
     <div class="sticky bottom-0 bg-[#f8fafb] border-t border-[#e8efef] px-6 py-4 flex items-center justify-end gap-3">
       <button 
         (click)="closeModal()"
-        class="cursor-pointer px-4 py-2 rounded-lg border border-[#dde6ed] text-[12px] font-semibold text-[#172a2a] hover:bg-[#f4f7f9] transition-colors">
+        class="cursor-pointer px-4 py-2 rounded-lg border border-[#dde6ed] text-sm font-semibold text-[#172a2a] hover:bg-[#f4f7f9] transition-colors">
         Cancel
       </button>
       <button 
@@ -298,7 +298,7 @@
         [disabled]="submitting()"
         [class.opacity-50]="submitting()"
         [class.cursor-not-allowed]="submitting()"
-        class="cursor-pointer px-4 py-2 rounded-lg bg-[#075340] text-white text-[12px] font-semibold hover:bg-[#064d3e] transition-colors disabled:hover:bg-[#075340]">
+        class="cursor-pointer px-4 py-2 rounded-lg bg-[#075340] text-white text-sm font-semibold hover:bg-[#064d3e] transition-colors disabled:hover:bg-[#075340]">
         {{ submitting() ? 'Saving...' : (modalMode() === 'add' ? 'Create Material' : 'Update Material') }}
       </button>
     </div>

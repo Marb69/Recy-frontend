@@ -52,7 +52,7 @@ export interface TableColumn {
       <div *ngIf="loadingState !== 'loading' && loadingState !== 'error' && data && data.length > 0" 
            class="relative overflow-x-auto overflow-y-auto overscroll-x-contain max-[1000px]:hidden"
            [style.max-height]="maxHeight">
-        <table class="w-full min-w-[900px] table-fixed border-separate border-spacing-0">
+        <table class="w-full min-w-[1000px] table-fixed border-separate border-spacing-0">
           <colgroup>
             <col *ngFor="let col of columns" [style.width]="col.width || null" />
           </colgroup>

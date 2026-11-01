@@ -11,7 +11,7 @@
       <div class="hero-copy">
         <h1
           id="hero-title"
-          class="max-w-[25ch] text-[clamp(2.6rem,4.8vw,4.6rem)] leading-[.96] tracking-[-.04em] max-[640px]:text-[clamp(1.75rem,8vw,3.2rem)]"
+          class="max-w-[25ch] leading-[.96] tracking-[-.04em]"
         >
           Before you throw it away, give it another look.
         </h1>
@@ -23,14 +23,14 @@
           class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-[1.1rem] max-[640px]:flex-col max-[640px]:items-stretch"
         >
           <a
-            class="inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-leaf px-[1.6rem] text-base font-bold leading-none text-white no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-forest max-[640px]:w-full"
+            class="inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-leaf px-[1.6rem] text-base font-semibold leading-none text-white no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-forest max-[640px]:w-full"
             href="#features"
           >
             Identify your waste
             <svg class="h-4.5 w-4.5" lucideArrowRight aria-hidden="true"></svg>
           </a>
           <a
-            class="border-b border-current pb-[.15rem] text-base font-bold text-forest no-underline transition-colors duration-150 hover:text-leaf max-[640px]:self-start"
+            class="border-b border-current pb-[.15rem] text-base font-semibold text-forest no-underline transition-colors duration-150 hover:text-leaf max-[640px]:self-start"
             href="#how-it-works"
             >See how it works</a
           >
@@ -159,7 +159,7 @@
       </div>
 
       <div data-reveal>
-        <h2 id="identify-title" class="max-w-[14ch] text-[clamp(2.2rem,4vw,3.9rem)]">Look closer before you let go.</h2>
+        <h2 id="identify-title" class="max-w-[14ch]">Look closer before you let go.</h2>
         <p class="mt-5 max-w-[50ch] text-[1.125rem] leading-[1.65] text-muted-ink">
           Snap a photo of an item and RecycLens gives you a starting point: what it is likely made of, how to
           prepare it, and what to do next.
@@ -206,7 +206,7 @@
       <div data-reveal>
         <h2
           id="final-title"
-          class="text-[clamp(2.2rem,4.8vw,4.6rem)] leading-[.95]"
+          class="leading-[.95]"
         >
           Give it another look.
         </h2>
@@ -215,14 +215,14 @@
         </p>
         <div class="mt-[1.8rem] flex flex-wrap gap-[.8rem]">
           <a
-            class="cursor-pointer inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-forest px-[1.6rem] text-base font-bold leading-none text-mint no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-[#0a3d2f]"
+            class="cursor-pointer inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-forest px-[1.6rem] text-base font-semibold leading-none text-mint no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-[#0a3d2f]"
             [routerLink]="authState.authenticated() ? authState.dashboardUrl() : '/register'"
           >
             {{ authState.authenticated() ? 'Start Recycling' : 'Get Started' }}
             <svg class="h-4.5 w-4.5" lucideArrowRight aria-hidden="true"></svg>
           </a>
           <a
-            class="cursor-pointer inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-forest bg-transparent px-[1.6rem] text-base font-bold leading-none text-forest no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-forest hover:text-white"
+            class="cursor-pointer inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-forest bg-transparent px-[1.6rem] text-base font-semibold leading-none text-forest no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-forest hover:text-white"
             [routerLink]="authState.authenticated() ? authState.dashboardUrl() : '/login'"
           >{{ authState.authenticated() ? 'Go to Dashboard' : 'Sign In' }}</a>
         </div>

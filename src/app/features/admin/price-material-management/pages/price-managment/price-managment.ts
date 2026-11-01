@@ -6,6 +6,8 @@ import { DataTableComponent, TableColumn, LoadingState } from '../../../../../sh
 import { MaterialPrice, MaterialPriceFormData, Junkshop, Material } from '../../models/material-price.model';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../../environments/environment';
+import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
+import { NotificationService } from '../../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-price-managment',
@@ -17,6 +19,8 @@ import { environment } from '../../../../../../environments/environment';
 export class PriceManagment implements OnInit {
   private readonly priceService = inject(MaterialPriceService);
   private readonly http = inject(HttpClient);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly notificationService = inject(NotificationService);
 
   materialPrices = signal<MaterialPrice[]>([]);
   loadingState = signal<LoadingState>('loading');
@@ -214,11 +218,30 @@ export class PriceManagment implements OnInit {
   }
 
   deletePriceRecord(price: MaterialPrice) {
-    if (confirm('Are you sure you want to deactivate this price record?')) {
-      this.priceService.delete(price.id).subscribe(() => {
-        this.loadMaterialPrices();
+    this.confirmationService
+      .confirm({
+        title: 'Deactivate Price Record',
+        message: 'Are you sure you want to deactivate this price record?',
+        confirmText: 'Deactivate',
+        cancelText: 'Cancel',
+        type: 'warning',
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+
+        this.confirmationService.setLoading(true);
+        this.priceService.delete(price.id).subscribe({
+          next: () => {
+            this.confirmationService.setLoading(false);
+            this.notificationService.success('Price record deactivated successfully');
+            this.loadMaterialPrices();
+          },
+          error: (err) => {
+            this.confirmationService.setLoading(false);
+            this.notificationService.error(err?.error?.message || 'Failed to deactivate price record.');
+          },
+        });
       });
-    }
   }
 
   formatPrice(price: number) {

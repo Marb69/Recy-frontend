@@ -9,7 +9,7 @@
     <div
       class="inline-block w-6 h-6 border-2 border-[#dce9e3] border-t-[#087457] rounded-full animate-spin mb-3"
     ></div>
-    <p class="text-[12px] text-[#788582]">
+    <p class="rl-helper text-[#788582]">
       Loading recent buying prices...
     </p>
   </div>
@@ -19,14 +19,14 @@
     *ngIf="!loading && error"
     class="text-center py-8 border-t border-[#f0f2f4]"
   >
-    <p class="text-[13px] font-semibold text-[#b03030] mb-3">
+    <p class="text-sm font-semibold text-[#b03030] mb-3">
       {{ error }}
     </p>
 
     <button
       type="button"
       (click)="onRetry()"
-      class="inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-[11px] font-semibold px-4 py-2 hover:bg-[#f4f7f9] transition-colors"
+      class="inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-sm font-semibold px-4 py-2 hover:bg-[#f4f7f9] transition-colors"
     >
       Retry
     </button>
@@ -37,18 +37,18 @@
     *ngIf="!loading && !error && prices.length === 0"
     class="text-center py-8 border-t border-[#f0f2f4]"
   >
-    <p class="text-[13px] font-semibold text-[#485756] mb-1">
+    <p class="text-sm font-semibold text-[#485756] mb-1">
       No buying price records yet
     </p>
 
-    <p class="text-[12px] text-[#788582] mb-4">
+    <p class="rl-helper text-[#788582] mb-4">
       Price observations will appear here when available.
     </p>
 
     <button
       type="button"
       (click)="onRetry()"
-      class="inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-[11px] font-semibold px-4 py-2 hover:bg-[#f4f7f9] transition-colors"
+      class="inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-sm font-semibold px-4 py-2 hover:bg-[#f4f7f9] transition-colors"
     >
       Retry
     </button>
@@ -60,7 +60,7 @@
     class="border-t border-[#f0f2f4]"
   >
     <div class="max-h-[400px] overflow-auto overscroll-contain">
-      <table class="w-full min-w-[650px] table-fixed border-separate border-spacing-0 text-left">
+      <table class="w-full min-w-[900px] table-fixed border-separate border-spacing-0 text-left">
         <colgroup>
           <col class="w-[24%]" />
           <col class="w-[30%]" />
@@ -90,7 +90,7 @@
             <!-- Junkshop: name stacked above address -->
             <td class="rt-td">
               <div class="min-w-0">
-                <p class="font-medium truncate">
+                <p class="font-semibold truncate">
                   {{ price.junkshop?.name || 'Unknown junkshop' }}
                 </p>
                 <p
@@ -124,7 +124,7 @@
             <!-- Verification -->
             <td class="rt-td">
               <span
-                class="inline-flex items-center gap-1 rounded-full text-[12px] font-semibold px-2.5 py-1 whitespace-nowrap"
+                class="inline-flex items-center gap-1 rounded-full text-[13px] font-semibold px-2.5 py-1 whitespace-nowrap"
                 [ngClass]="price.is_verified
                   ? 'bg-[#e6f3ec] text-[#087457]'
                   : 'bg-[#f3f4f6] text-[#687776]'"
@@ -144,11 +144,11 @@
 
     <!-- Table Footer -->
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-4">
-      <p class="text-[11px] text-[#788582]">
+      <p class="rl-helper text-[#788582]">
         Showing {{ prices.length }} recent price records
       </p>
 
-      <p class="text-[11px] font-semibold text-[#485756]">
+      <p class="rl-helper font-semibold text-[#485756]">
         Total records:
         <span class="text-[#075340]">
           {{ total === null ? '—' : total }}

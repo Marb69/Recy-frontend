@@ -20,7 +20,7 @@
       </figcaption>
     </figure>
     <div data-reveal>
-      <h2 id="how-title" class="max-w-[14ch] text-[clamp(2.2rem,4vw,3.9rem)] text-paper">
+      <h2 id="how-title" class="max-w-[14ch] text-paper">
         From a photo to a clearer next step.
       </h2>
       <p class="mt-5 max-w-[50ch] text-[1.125rem] leading-[1.65] text-[#b9cec5]">
@@ -33,7 +33,7 @@
             >1</span
           >
           <div>
-            <h3 class="text-[1.02rem] text-white">Frame the item</h3>
+            <h3 class="text-h4 text-white">Frame the item</h3>
             <p class="mt-[.2rem] text-base leading-normal text-[#b7ccc3]">
               Take a clear photo against a plain background. Include the base, label, or cap when it helps.
             </p>
@@ -45,7 +45,7 @@
             >2</span
           >
           <div>
-            <h3 class="text-[1.02rem] text-white">Read the guidance</h3>
+            <h3 class="text-h4 text-white">Read the guidance</h3>
             <p class="mt-[.2rem] text-base leading-normal text-[#b7ccc3]">
               See the likely material and the preparation steps that give it the best chance of being accepted.
             </p>
@@ -57,7 +57,7 @@
             >3</span
           >
           <div>
-            <h3 class="text-[1.02rem] text-white">Choose what happens next</h3>
+            <h3 class="text-h4 text-white">Choose what happens next</h3>
             <p class="mt-[.2rem] text-base leading-normal text-[#b7ccc3]">
               Recycle it, reuse it, repair it, or set it aside for a junkshop. The decision stays yours.
             </p>
@@ -78,7 +78,7 @@
       class="mb-[2.2rem] grid grid-cols-[1.15fr_.85fr] items-end gap-8 max-[900px]:grid-cols-1"
       data-reveal
     >
-      <h2 id="materials-title" class="max-w-[13ch] text-[clamp(2.2rem,4vw,3.9rem)]">
+      <h2 id="materials-title" class="max-w-[13ch]">
         Four materials. Different rules.
       </h2>
       <p
@@ -129,7 +129,7 @@
     class="wrap grid grid-cols-[minmax(0,.95fr)_minmax(0,1.05fr)] items-center gap-[clamp(2rem,5vw,5rem)] max-[900px]:grid-cols-1"
   >
     <div data-reveal>
-      <h2 id="reuse-title" class="max-w-[13ch] text-[clamp(2.2rem,4vw,3.9rem)]">
+      <h2 id="reuse-title" class="max-w-[13ch]">
         Not all waste needs to be waste.
       </h2>
       <p class="mt-5 max-w-[50ch] text-[1.125rem] leading-[1.65] text-muted-ink">
@@ -229,7 +229,7 @@
     class="flex flex-col justify-center px-[clamp(1.5rem,5vw,4.5rem)] py-[clamp(3rem,6vw,5.5rem)] max-[640px]:px-5 max-[640px]:py-10"
     data-reveal
   >
-    <h2 id="junkshops-title" class="max-w-[15ch] text-[clamp(2.2rem,4vw,3.9rem)] text-paper">
+    <h2 id="junkshops-title" class="max-w-[15ch] text-paper">
       Before the trip, know what you're carrying.
     </h2>
     <p class="mt-5 max-w-[50ch] text-[1.125rem] leading-[1.65] text-[#b9cec5]">
@@ -255,7 +255,7 @@
     </ul>
     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
       <a
-        class="inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-mint px-[1.6rem] text-base font-bold leading-none text-forest no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-white"
+        class="inline-flex min-h-13 items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-mint px-[1.6rem] text-base font-semibold leading-none text-forest no-underline transition-[background-color,color,border-color,transform] duration-180 hover:bg-white"
         [routerLink]="authState.authenticated() ? authState.dashboardUrl() : '/register'"
       >
         {{ authState.authenticated() ? 'Start Recycling' : 'Get Started' }}

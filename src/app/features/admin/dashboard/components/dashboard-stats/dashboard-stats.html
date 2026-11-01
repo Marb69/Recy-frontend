@@ -4,7 +4,7 @@
   <!-- Active Materials -->
   <div class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-5">
     <div class="flex items-start justify-between gap-2 mb-2">
-      <h3 class="text-[10px] sm:text-[11px] font-bold tracking-[.06em] text-[#485756]">
+      <h3 class="rl-label text-[#485756]">
         ACTIVE MATERIALS
       </h3>
       <span class="w-8 h-8 shrink-0 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
@@ -15,16 +15,16 @@
         </svg>
       </span>
     </div>
-    <p class="text-2xl sm:text-3xl font-extrabold tracking-[-.04em] leading-tight text-[#143d35]" aria-live="polite">
+    <p class="text-stat text-[#143d35]" aria-live="polite">
       {{ materialsLoading || materialsError ? '--' : activeMaterials }}
     </p>
-    <p class="mt-1 text-[11px] text-[#788582]">Active materials</p>
+    <p class="mt-1 rl-helper text-[#788582]">Active materials</p>
   </div>
 
   <!-- Active Junkshops -->
   <div class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-5">
     <div class="flex items-start justify-between gap-2 mb-2">
-      <h3 class="text-[10px] sm:text-[11px] font-bold tracking-[.06em] text-[#485756]">
+      <h3 class="rl-label text-[#485756]">
         ACTIVE JUNKSHOPS
       </h3>
       <span class="w-8 h-8 shrink-0 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
@@ -34,16 +34,16 @@
         </svg>
       </span>
     </div>
-    <p class="text-2xl sm:text-3xl font-extrabold tracking-[-.04em] leading-tight text-[#143d35]" aria-live="polite">
+    <p class="text-stat text-[#143d35]" aria-live="polite">
       {{ junkshopsLoading || junkshopsError ? '--' : activeJunkshops }}
     </p>
-    <p class="mt-1 text-[11px] text-[#788582]">Active facilities</p>
+    <p class="mt-1 rl-helper text-[#788582]">Active facilities</p>
   </div>
 
   <!-- Verified Junkshops -->
   <div class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-5">
     <div class="flex items-start justify-between gap-2 mb-2">
-      <h3 class="text-[10px] sm:text-[11px] font-bold tracking-[.06em] text-[#485756]">
+      <h3 class="rl-label text-[#485756]">
         VERIFIED JUNKSHOPS
       </h3>
       <span class="w-8 h-8 shrink-0 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
@@ -53,16 +53,16 @@
         </svg>
       </span>
     </div>
-    <p class="text-2xl sm:text-3xl font-extrabold tracking-[-.04em] leading-tight text-[#143d35]" aria-live="polite">
+    <p class="text-stat text-[#143d35]" aria-live="polite">
       {{ verifiedLoading || junkshopsError ? '--' : verifiedJunkshops }}
     </p>
-    <p class="mt-1 text-[11px] text-[#788582]">Verified partners</p>
+    <p class="mt-1 rl-helper text-[#788582]">Verified partners</p>
   </div>
 
   <!-- Buying Price Records -->
   <div class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-5">
     <div class="flex items-start justify-between gap-2 mb-2">
-      <h3 class="text-[10px] sm:text-[11px] font-bold tracking-[.06em] text-[#485756]">
+      <h3 class="rl-label text-[#485756]">
         BUYING PRICE RECORDS
       </h3>
       <span class="w-8 h-8 shrink-0 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
@@ -73,10 +73,10 @@
         </svg>
       </span>
     </div>
-    <p class="text-2xl sm:text-3xl font-extrabold tracking-[-.04em] leading-tight text-[#143d35]" aria-live="polite">
+    <p class="text-stat text-[#143d35]" aria-live="polite">
       {{ pricesLoading || pricesError || priceRecords === null ? '--' : priceRecords }}
     </p>
-    <p class="mt-1 text-[11px] text-[#788582]">Buying price records</p>
+    <p class="mt-1 rl-helper text-[#788582]">Buying price records</p>
   </div>
 
 </div>

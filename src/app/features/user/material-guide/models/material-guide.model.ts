@@ -4,6 +4,7 @@ export interface GuideMaterial {
   slug: string;
   category: string | null;
   description: string | null;
+  image_url: string | null;
   recyclability: string | null;
   is_active: boolean;
   created_at: string | null;
@@ -24,6 +25,7 @@ export interface GuideMaterialResponse {
   slug?: string;
   category?: string | null;
   description?: string | null;
+  image_url?: string | null;
   recyclability?: string | null;
   is_active?: boolean;
   created_at?: string | null;

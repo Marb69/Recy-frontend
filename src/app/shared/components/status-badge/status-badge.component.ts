@@ -9,7 +9,7 @@ import { Component, Input } from '@angular/core';
       [class.text-[#00714d]]="isActive"
       [class.bg-[#ffe8e8]]="!isActive"
       [class.text-[#c73830]]="!isActive"
-      class="px-2 py-1 rounded-full text-[11px] font-semibold">
+      class="px-2 py-1 rounded-full text-[13px] font-semibold">
       {{ isActive ? 'Active' : 'Inactive' }}
     </span>
   `,

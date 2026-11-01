@@ -10,14 +10,14 @@
         </span>
         <span class="text-[1.375rem] font-extrabold tracking-tighter text-forest">Recyc<span class="text-leaf">Lens</span></span>
       </a>
-      <span class="hidden rounded-full border border-line bg-paper px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-forest sm:inline-flex sm:items-center sm:gap-1.5">
+      <span class="rl-eyebrow hidden rounded-full border border-line bg-paper px-3 py-1.5 text-forest sm:inline-flex sm:items-center sm:gap-1.5">
         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
         Secure sign in
       </span>
     </div>
 
-    <p class="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-leaf">Welcome back</p>
-    <h1 class="font-display text-[2rem] font-medium leading-[1.05] tracking-[-0.035em] text-forest sm:text-[2.25rem]">Sign in to your account</h1>
+    <p class="rl-eyebrow mb-2 text-leaf">Welcome back</p>
+    <h1 class="font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] text-forest sm:text-[34px]">Sign in to your account</h1>
     <p class="mt-2 max-w-md text-sm leading-6 text-muted-ink">Access your recycling dashboard and keep your community moving toward a cleaner future.</p>
   </header>
 
@@ -33,19 +33,19 @@
 
   <form (ngSubmit)="onSubmit()" novalidate aria-label="Login form" class="space-y-5">
     <div>
-      <label for="email" class="mb-2 block text-[13px] font-bold text-slate-800">Email address</label>
+      <label for="email" class="mb-2 block text-sm font-semibold text-slate-800">Email address</label>
       <div class="relative">
         <svg class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
         <input id="email" type="email" name="email" [(ngModel)]="email" #emailControl="ngModel" required email autocomplete="email" placeholder="you@example.com" [attr.aria-invalid]="emailControl.touched && emailControl.invalid" [attr.aria-describedby]="emailControl.touched && emailControl.invalid ? 'email-error' : null" class="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-leaf focus:ring-4 focus:ring-leaf/10 aria-[invalid=true]:border-rose-400 aria-[invalid=true]:focus:ring-rose-500/10" />
       </div>
-      @if (emailControl.touched && emailControl.errors?.['required']) { <p id="email-error" class="mt-1.5 text-xs font-medium text-rose-700">Enter your email address.</p> }
-      @else if (emailControl.touched && emailControl.errors?.['email']) { <p id="email-error" class="mt-1.5 text-xs font-medium text-rose-700">Enter a valid email address.</p> }
+      @if (emailControl.touched && emailControl.errors?.['required']) { <p id="email-error" class="mt-1.5 rl-helper font-medium text-rose-700">Enter your email address.</p> }
+      @else if (emailControl.touched && emailControl.errors?.['email']) { <p id="email-error" class="mt-1.5 rl-helper font-medium text-rose-700">Enter a valid email address.</p> }
     </div>
 
     <div>
       <div class="mb-2 flex items-center justify-between gap-3">
-        <label for="password" class="block text-[13px] font-bold text-slate-800">Password</label>
-        <a routerLink="/forgot-password" class="rounded text-xs font-bold text-leaf outline-none transition hover:text-forest hover:underline focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2">Forgot password?</a>
+        <label for="password" class="block text-sm font-semibold text-slate-800">Password</label>
+        <a routerLink="/forgot-password" class="rounded text-[13px] font-semibold text-leaf outline-none transition hover:text-forest hover:underline focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2">Forgot password?</a>
       </div>
       <div class="relative">
         <svg class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
@@ -58,7 +58,7 @@
           }
         </button>
       </div>
-      @if (passwordControl.touched && passwordControl.errors?.['required']) { <p id="password-error" class="mt-1.5 text-xs font-medium text-rose-700">Enter your password.</p> }
+      @if (passwordControl.touched && passwordControl.errors?.['required']) { <p id="password-error" class="mt-1.5 rl-helper font-medium text-rose-700">Enter your password.</p> }
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-0.5">
@@ -72,16 +72,16 @@
       </span>
     </div>
 
-    <button type="submit" [disabled]="isLoading" [attr.aria-busy]="isLoading" class="inline-flex min-h-11 w-full items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-leaf px-5 text-sm font-bold leading-none text-white no-underline outline-none focus-visible:ring-4 focus-visible:ring-leaf/20 disabled:cursor-wait disabled:opacity-70">
+    <button type="submit" [disabled]="isLoading" [attr.aria-busy]="isLoading" class="inline-flex min-h-11 w-full items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-leaf px-5 text-sm font-semibold leading-none text-white no-underline outline-none focus-visible:ring-4 focus-visible:ring-leaf/20 disabled:cursor-wait disabled:opacity-70">
       @if (isLoading) { <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span> }
       {{ isLoading ? 'Signing in…' : 'Sign in' }}
       @if (!isLoading) { <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg> }
     </button>
   </form>
 
-  <div class="mt-7 flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400" aria-hidden="true"><span class="h-px flex-1 bg-slate-200"></span><span>Recycling made practical</span><span class="h-px flex-1 bg-slate-200"></span></div>
+  <div class="rl-label mt-7 flex items-center gap-4 text-slate-400" aria-hidden="true"><span class="h-px flex-1 bg-slate-200"></span><span>Recycling made practical</span><span class="h-px flex-1 bg-slate-200"></span></div>
 
-  <p class="mt-6 text-center text-sm text-slate-600">New to RecycLens? <a routerLink="/register" class="ml-1 font-extrabold text-leaf outline-none transition hover:text-forest hover:underline focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2">Create an account</a></p>
+  <p class="mt-6 text-center text-sm text-slate-600">New to RecycLens? <a routerLink="/register" class="ml-1 font-bold text-leaf outline-none transition hover:text-forest hover:underline focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2">Create an account</a></p>
 
   <div class="mt-5 flex justify-center">
     <a routerLink="/" class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-500 outline-none transition hover:bg-slate-50 hover:text-forest focus-visible:ring-2 focus-visible:ring-leaf">

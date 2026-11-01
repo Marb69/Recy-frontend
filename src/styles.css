@@ -38,6 +38,48 @@
   --color-cream-50: #fffdf6;
   --color-cream-100: #fef9ec;
   --color-cream-200: #fdebdc;
+
+  /* ----------------------------------------------------------------------
+     RecycLens typography scale — roles, not arbitrary values.
+     Mobile-first clamps keep the hierarchy readable from 320px to 1440px+.
+       text-display  32→48px  (marketing hero / display only)
+       text-title    26→34px  (page title, one per page)
+       text-h2       22→26px  (main section heading)
+       text-h3       19→21px  (subsection / panel / modal heading)
+       text-h4       17→19px  (card heading)
+       text-stat      24→32px  (metric / stat values)
+     Supporting roles use built-ins so nothing drifts:
+       body 15–16px (text-base), secondary 14px (text-sm), helper 13px
+       (.rl-helper), caption 12px (text-xs), buttons 14px semibold
+       (text-sm font-semibold), form labels 14px semibold, nav 13–14px.
+     ---------------------------------------------------------------------- */
+  --text-display: clamp(2rem, 1.1rem + 4.2vw, 3rem);
+  --text-display--line-height: 1.05;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.02em;
+
+  --text-title: clamp(1.625rem, 1.42rem + 1vw, 2.125rem);
+  --text-title--line-height: 1.15;
+  --text-title--font-weight: 700;
+  --text-title--letter-spacing: -0.02em;
+
+  --text-h2: clamp(1.375rem, 1.26rem + 0.55vw, 1.625rem);
+  --text-h2--line-height: 1.25;
+  --text-h2--font-weight: 600;
+  --text-h2--letter-spacing: -0.01em;
+
+  --text-h3: clamp(1.1875rem, 1.13rem + 0.3vw, 1.3125rem);
+  --text-h3--line-height: 1.3;
+  --text-h3--font-weight: 600;
+
+  --text-h4: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  --text-h4--line-height: 1.35;
+  --text-h4--font-weight: 600;
+
+  --text-stat: clamp(1.5rem, 1.31rem + 0.9vw, 2rem);
+  --text-stat--line-height: 1.1;
+  --text-stat--font-weight: 700;
+  --text-stat--letter-spacing: -0.02em;
 }
 
 :root {
@@ -88,6 +130,34 @@ body {
   }
 }
 
+/* --------------------------------------------------------------------------
+   RecycLens shared typography helpers (components layer — Tailwind utilities
+   can still override them). Use these instead of one-off text-[NNpx] values.
+   -------------------------------------------------------------------------- */
+@layer components {
+  /* Page-level eyebrow: the green caps label above page/section titles. */
+  .rl-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Micro caps label: stat labels, field-group labels, table micro-labels. */
+  .rl-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* Helper / metadata text: field hints, errors, captions, table footers. */
+  .rl-helper {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+}
+
 .brand-mark {
   display: grid;
   width: 34px;
@@ -109,231 +179,6 @@ body {
   stroke-width: 1.8;
 }
 
-.table-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid #e2e9ed;
-  border-radius: 8px;
-  background: #f0f4f6;
-  color: #7a8987;
-}
-
-.table-search input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: #263635;
-  font-size: 10px;
-}
-
-.page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 20px;
-}
-
-.page-heading-card {
-  padding: 18px 20px;
-  border: 1px solid #eaf0f3;
-  border-radius: 12px;
-  background: #fff;
-}
-
-.eyebrow {
-  margin: 0 0 5px;
-  color: #07815f;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .09em;
-}
-
-.page-heading h1 {
-  margin: 0;
-  color: #123d34;
-  font-size: clamp(22px, 2.3vw, 30px);
-  font-weight: 700;
-  letter-spacing: -.04em;
-}
-
-.page-description {
-  margin: 4px 0 0;
-  color: #788582;
-  font-size: 12px;
-}
-
-.button {
-  display: inline-flex;
-  min-height: 34px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 0 13px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 10px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.button-primary {
-  color: #fff;
-  background: #064d3e;
-}
-
-.button-primary:hover {
-  background: #08664f;
-}
-
-.button-light {
-  border-color: #e6ecef;
-  color: #34504a;
-  background: #f1f5f7;
-}
-
-.ui-icon {
-  display: block;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-
-.metric-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 16px;
-}
-
-.metric-card,
-.panel {
-  border: 1px solid #eaf0f3;
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgb(25 51 62 / 2%);
-}
-
-.metric-card {
-  min-height: 106px;
-  padding: 15px;
-  box-sizing: border-box;
-}
-
-.metric-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: #586866;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: .03em;
-}
-
-.metric-icon {
-  display: grid;
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-  place-items: center;
-  border-radius: 6px;
-  color: #067659;
-  background: #c9f7e7;
-  font-size: 13px;
-}
-
-.metric-icon .ui-icon {
-  width: 13px;
-  height: 13px;
-}
-
-.metric-icon.neutral {
-  color: #4c6260;
-  background: #e9eff1;
-}
-
-.metric-value {
-  margin: 8px 0 2px;
-  color: #182323;
-  font-size: clamp(24px, 2.7vw, 32px);
-  font-weight: 700;
-  letter-spacing: -.04em;
-  line-height: 1.1;
-}
-
-.metric-value small,
-.metric-card h2 small {
-  color: #6d7b78;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-.metric-card p {
-  margin: 0;
-  color: #7a8784;
-  font-size: 10px;
-}
-
-.metric-card .metric-good,
-.metric-green {
-  color: #07815f;
-}
-
-
-.panel {
-  overflow: hidden;
-}
-
-
-.panel-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.panel-heading h2,
-.subsidy-panel h2 {
-  margin: 0;
-  color: #283a38;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.panel-heading p {
-  margin: 3px 0 0;
-  color: #7a8784;
-  font-size: 10px;
-}
-
-
-
-
-.data-panel {
-  margin-bottom: 16px;
-}
-
-.data-panel > .filter-toolbar,
-.data-panel > .panel-heading {
-  padding: 15px 16px;
-}
-
-
-.table-scroll {
-  overflow-x: auto;
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -344,577 +189,79 @@ thead {
   background: #f1f5f7;
 }
 
-th {
-  padding: 10px 14px;
-  color: #6b7977;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: .03em;
-  white-space: nowrap;
-}
-
-td {
-  padding: 11px 14px;
-  border-top: 1px solid #edf1f3;
-  color: #4b5b58;
-  font-size: 10px;
-  vertical-align: middle;
-}
-
-td strong,
-td small {
-  display: block;
-}
-
-td strong {
-  color: #263936;
-  font-size: 10px;
-  font-weight: 600;
-}
-
-td small {
-  margin-top: 3px;
-  color: #81908d;
-  font-size: 9px;
-}
-
-
-.status-pill,
-.category-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 8px;
-  border-radius: 99px;
-  color: #087457;
-  background: #c9f7e7;
-  font-size: 8px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.status-pill .ui-icon {
-  width: 10px;
-  height: 10px;
-}
-
-.status-pill.paused {
-  color: #64716f;
-  background: #e9eef0;
-}
-
-.table-footer {
-  display: flex;
-  min-height: 36px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 14px;
-  color: #73807e;
-  background: #f7f9fa;
-  font-size: 9px;
-}
-
-.filter-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 14px;
-}
-
-.filter-tabs button,
-.metric-units button {
-  display: inline-flex;
-  min-height: 31px;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 12px;
-  border: 1px solid #e8edef;
-  border-radius: 8px;
-  color: #53625f;
-  background: #fff;
-  font-size: 9px;
-  cursor: pointer;
-}
-
-.filter-tabs .ui-icon {
-  width: 12px;
-  height: 12px;
-}
-
-.filter-tabs button.selected,
-.metric-units button.selected {
-  border-color: #064d3e;
-  color: #fff;
-  background: #064d3e;
-}
-
-.filter-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.table-search {
-  width: min(100%, 440px);
-  min-height: 37px;
-  padding: 0 10px;
-}
-
-.table-search .ui-icon {
-  width: 14px;
-  height: 14px;
-}
-
-.table-search input {
-  font-size: 10px;
-}
-
-.toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.select-control {
-  display: inline-flex;
-  min-height: 34px;
-  align-items: center;
-  gap: 7px;
-  padding: 0 10px;
-  border: 1px solid #e7edef;
-  border-radius: 8px;
-  color: #485956;
-  background: #f5f8f9;
-  font-size: 9px;
-  white-space: nowrap;
-}
-
-.select-control select {
-  max-width: 135px;
-  border: 0;
-  outline: 0;
-  color: inherit;
-  background: transparent;
-  font-size: inherit;
-}
-
-
-.category-pill {
-  margin: 1px;
-  color: #087457;
-  background: #d2f6e9;
-}
-
-.category-pill.metals {
-  color: #52615f;
-  background: #e7edef;
-}
-
-.category-pill.paper {
-  color: #475955;
-  background: #e9edef;
-}
-
-.category-pill.glass {
-  color: #a43d3d;
-  background: #ffeded;
-}
-
-
-.pagination {
-  display: flex;
-  gap: 4px;
-}
-
-.pagination button {
-  display: inline-grid;
-  place-items: center;
-  min-width: 25px;
-  height: 25px;
-  border: 1px solid #e3eaed;
-  border-radius: 6px;
-  color: #52615e;
-  background: #fff;
-  font-size: 9px;
-}
-
-.pagination .ui-icon {
-  width: 12px;
-  height: 12px;
-}
-
-.pagination button.current {
-  border-color: #064d3e;
-  color: #fff;
-  background: #064d3e;
-}
-
-.pagination button:disabled {
-  color: #aeb9b7;
-}
-
-
-
-
-
-@media (max-width: 1050px) {
-
-
-  .metric-grid {
-    gap: 9px;
+/* Table element defaults live in the base layer so the shared .rt-* standard
+   (components layer) and Tailwind utilities can override them. Values are kept
+   in sync with .rt-th / .rt-td / .rt-secondary below. */
+@layer base {
+  th {
+    padding: 18px 24px;
+    color: #334240;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    line-height: 1.25;
+    vertical-align: middle;
   }
 
-  .metric-card {
-    padding: 12px;
-  }
-}
-
-@media (max-width: 760px) {
-
-  .panel {
-    min-width: 0;
-  }
-
-
-
-
-  .metric-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-
-  .page-heading {
-    align-items: flex-start;
-  }
-
-  .page-heading .button {
-    align-self: center;
-  }
-
-  .filter-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: thin;
-  }
-
-  .filter-tabs button {
-    flex: 0 0 auto;
-  }
-
-
-  .table-scroll {
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-
-
-
-
-}
-
-@media (max-width: 480px) {
-
-
-  .page-heading {
-    flex-direction: column;
-  }
-
-  .page-heading .button {
-    align-self: flex-start;
-  }
-
-
-
-
-  .page-description {
-    font-size: 10px;
+  td {
+    padding: 20px 24px;
+    border-top: 1px solid #edf1f3;
+    color: #172a2a;
+    font-size: 16px;
     line-height: 1.5;
+    vertical-align: middle;
   }
 
-  .page-heading h1 {
-    font-size: 20px;
-  }
-
-  .page-heading {
-    gap: 9px;
-    margin-bottom: 13px;
-  }
-
-  .page-heading .button {
-    min-height: 31px;
-  }
-
-  .metric-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-
-  .metric-card {
-    min-height: 82px;
-    min-width: 0;
-    padding: 10px;
-  }
-
-  .metric-label {
-    gap: 5px;
-    font-size: 7px;
-  }
-
-  .metric-value {
-    margin-top: 6px;
-    font-size: clamp(20px, 6vw, 25px);
-  }
-
-  .metric-value small {
-    font-size: 10px;
-  }
-
-  .panel-heading {
-    flex-wrap: wrap;
-  }
-
-
-  .panel-heading h2 {
-    font-size: 13px;
-  }
-
-
-
-  .data-panel > .panel-heading {
-    padding: 12px;
-  }
-
-
-  .filter-toolbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .table-search {
-    width: auto;
-  }
-
-  .toolbar-actions,
-  .select-control {
-    min-width: 0;
-  }
-
-  .toolbar-actions {
-    justify-content: space-between;
-  }
-
-  .toolbar-actions .select-control {
-    flex: 1;
-    justify-content: space-between;
-  }
-
-
-
-
-
-
-
-
-
-  .table-footer {
-    flex-wrap: wrap;
-    justify-content: center;
-    padding: 7px 10px;
-  }
-
-  .table-footer > :first-child {
-    width: 100%;
-    text-align: center;
-  }
-
-  .table-footer > .pagination {
-    width: auto;
-    justify-content: center;
-    margin-inline: auto;
-  }
-
-  .table-scroll {
-    overflow: visible;
-  }
-
-  .table-scroll table,
-  .table-scroll tbody {
+  td strong,
+  td small {
     display: block;
-    width: 100%;
-    min-width: 0;
   }
 
-  .table-scroll thead {
-    display: none;
+  td strong {
+    color: #263936;
+    font-size: 16px;
+    font-weight: 600;
   }
 
-  .table-scroll tbody tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 10px;
-    margin: 9px 10px;
-    padding: 4px 10px;
-    border: 1px solid #e8eef0;
-    border-radius: 9px;
-    background: #fff;
-    box-shadow: 0 2px 6px rgb(25 51 62 / 3%);
-  }
-
-  .table-scroll tbody td {
-    display: block;
-    min-width: 0;
-    padding: 7px 0;
-    border: 0;
-    overflow-wrap: anywhere;
-    font-size: 9px;
-  }
-
-  .table-scroll tbody td::before {
-    display: block;
-    margin-bottom: 3px;
-    color: #85928f;
-    font-size: 7px;
-    font-weight: 700;
-    letter-spacing: .03em;
-    text-transform: uppercase;
-  }
-
-  .table-scroll tbody td strong {
-    font-size: 9px;
-  }
-
-  .table-scroll tbody td small {
-    font-size: 8px;
-    overflow-wrap: anywhere;
-  }
-
-
-
-
-
-}
-
-
-@media (max-width: 380px) {
-  .metric-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-
-
-  .page-heading-card {
-    padding: 14px;
-  }
-
-  .filter-tabs button {
-    padding: 0 9px;
-  }
-
-
-  .table-scroll tbody tr {
-    margin-right: 7px;
-    margin-left: 7px;
-    padding-right: 8px;
-    padding-left: 8px;
-  }
-
-}
-
-@media (min-width: 761px) {
-  .admin-content .eyebrow {
-    font-size: 10px;
-  }
-
-  .admin-content .page-heading h1 {
-    font-size: clamp(28px, 2.4vw, 34px);
-  }
-
-  .admin-content .page-description {
-    font-size: 14px;
-  }
-
-  .admin-content .button {
-    min-height: 38px;
-    font-size: 12px;
-  }
-
-  .admin-content .metric-label {
-    font-size: 10px;
-  }
-
-  .admin-content .metric-value {
-    font-size: clamp(28px, 2.7vw, 36px);
-  }
-
-  .admin-content .metric-card p,
-  .admin-content .panel-heading p {
-    font-size: 12px;
-  }
-
-  .admin-content .panel-heading h2 {
-    font-size: 18px;
-  }
-
-  .admin-content th {
-    padding: 12px 16px;
-    font-size: 10px;
-  }
-
-  .admin-content td {
-    padding: 13px 16px;
-    font-size: 12px;
+  td small {
+    margin-top: 3px;
+    color: #687776;
+    font-size: 15px;
     line-height: 1.45;
-  }
-
-  .admin-content td strong {
-    font-size: 13px;
-  }
-
-  .admin-content td small {
-    font-size: 11px;
-  }
-
-  .admin-content .filter-tabs button,
-  .admin-content .select-control {
-    min-height: 36px;
-    font-size: 11px;
-  }
-
-  .admin-content .table-search input {
-    font-size: 12px;
-  }
-
-  .admin-content .status-pill,
-  .admin-content .category-pill {
-    font-size: 10px;
-  }
-
-  .admin-content .table-footer,
-  .admin-content .pagination button {
-    font-size: 11px;
   }
 }
 
 /* ==========================================================================
    RecycLens shared data-table standard (rt-*)
    Used by app-data-table and every table surface across the app.
-   Tokens: primary text #172a2a, secondary #687776, header text #485756,
+   Tokens: primary text #172a2a, secondary #687776, header text #334240,
    header background #f8fafb, border #e8efef, brand #087457, danger #b03030.
    Declared in the components layer so Tailwind utilities can still override.
    ========================================================================== */
 @layer components {
+  /* Disable native browser password reveal buttons to avoid duplicate icons */
+  input::-webkit-password-toggle-button,
+  input::-webkit-credentials-auto-fill-button,
+  input::-webkit-contacts-auto-fill-button {
+    visibility: hidden;
+    display: none !important;
+    pointer-events: none;
+    height: 0;
+    width: 0;
+    margin: 0;
+  }
+
   .rt-th {
     position: sticky;
     top: 0;
     z-index: 10;
-    padding: 16px 24px;
-    font-size: 14px;
+    /* 16px text + 18px block padding + 1px border ≈ 57px header height */
+    padding: 18px 24px;
+    font-size: 16px;
     font-weight: 600;
+    letter-spacing: 0.03em;
     line-height: 1.25;
-    color: #485756;
+    color: #334240;
     text-align: left;
     vertical-align: middle;
     background: #f8fafb;
@@ -923,9 +270,11 @@ td small {
   }
 
   .rt-td {
+    /* 20px block padding (18–22px) + 16px text at 1.5 line-height ≈ 68px rows */
     padding: 20px 24px;
-    font-size: 14px;
-    line-height: 1.4;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
     color: #172a2a;
     text-align: left;
     vertical-align: middle;
@@ -933,7 +282,8 @@ td small {
   }
 
   .rt-secondary {
-    font-size: 13px;
+    font-size: 15px;
+    line-height: 1.45;
     color: #687776;
   }
 
@@ -972,4 +322,3 @@ td small {
     background: #ffe8e8;
   }
 }
-

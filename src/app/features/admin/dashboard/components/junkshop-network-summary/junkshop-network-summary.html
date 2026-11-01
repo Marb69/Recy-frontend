@@ -10,7 +10,7 @@
       class="inline-block w-6 h-6 border-2 border-[#dce9e3] border-t-[#087457] rounded-full animate-spin mb-3"
     ></div>
 
-    <p class="text-[12px] text-[#788582]">
+    <p class="rl-helper text-[#788582]">
       Loading verified junkshops...
     </p>
   </div>
@@ -20,14 +20,14 @@
     *ngIf="!loading && error"
     class="text-center py-10"
   >
-    <p class="text-[13px] font-semibold text-[#b03030] mb-2">
+    <p class="text-sm font-semibold text-[#b03030] mb-2">
       {{ error }}
     </p>
 
     <button
       type="button"
       (click)="onRetry()"
-      class="inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-[11px] font-semibold px-3 py-1.5 hover:bg-[#f4f7f9] transition-colors"
+      class="inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-sm font-semibold px-3 py-1.5 hover:bg-[#f4f7f9] transition-colors"
     >
       Retry
     </button>
@@ -55,18 +55,18 @@
       </span>
     </div>
 
-    <p class="text-[13px] font-semibold text-[#485756] mb-1">
+    <p class="text-sm font-semibold text-[#485756] mb-1">
       No verified junkshops available
     </p>
 
-    <p class="text-[12px] text-[#788582]">
+    <p class="rl-helper text-[#788582]">
       Active, verified facilities will appear here when available.
     </p>
 
     <button
       type="button"
       (click)="onRetry()"
-      class="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-[11px] font-semibold px-3 py-1.5 hover:bg-[#f4f7f9] transition-colors"
+      class="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#dde6ed] text-[#064d3e] text-sm font-semibold px-3 py-1.5 hover:bg-[#f4f7f9] transition-colors"
     >
       Retry
     </button>
@@ -102,13 +102,13 @@
       <!-- Facility Information -->
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2 mb-1">
-          <h3 class="text-[13px] font-bold text-[#173f36] break-words">
+          <h3 class="text-sm font-semibold text-[#173f36] break-words">
             {{ junkshop.name }}
           </h3>
 
           <span
             *ngIf="junkshop.is_verified"
-            class="inline-flex items-center gap-1 rounded-full bg-[#e6f3ec] text-[#087457] text-[9px] font-bold px-2 py-1"
+            class="inline-flex items-center gap-1 rounded-full bg-[#e6f3ec] text-[#087457] text-xs font-semibold px-2 py-1"
           >
             <svg
               class="w-3 h-3"
@@ -125,13 +125,13 @@
           </span>
         </div>
 
-        <p class="text-[11px] text-[#788582] leading-relaxed break-words">
+        <p class="rl-helper text-[#788582] leading-relaxed break-words">
           {{ getAddress(junkshop) || 'Address not provided' }}
         </p>
 
         <p
           *ngIf="junkshop.phone"
-          class="text-[11px] text-[#687776] mt-1"
+          class="rl-helper text-[#687776] mt-1"
         >
           {{ junkshop.phone }}
         </p>
@@ -140,11 +140,11 @@
 
     <!-- Summary Footer -->
     <div class="border-t border-[#f0f2f4] pt-4 flex items-center justify-between gap-3">
-      <span class="text-[11px] text-[#788582]">
+      <span class="rl-helper text-[#788582]">
         Registered junkshops in Tagum City
       </span>
 
-      <span class="text-[13px] font-extrabold text-[#143d35]">
+      <span class="text-sm font-bold text-[#143d35]">
         {{ total }}
       </span>
     </div>

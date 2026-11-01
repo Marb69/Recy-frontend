@@ -3,3 +3,19 @@
   width: 100%;
 }
 
+/* Active state for the category filter chips. Declared unlayered so it always
+   beats Tailwind's layered utilities (bg-white / text-[…] / hover:bg-…) —
+   the previous [class.bg-[#006C49]] binding lost that cascade and rendered
+   white text on a white chip. */
+.category-chip--active,
+.category-chip--active:hover {
+  border-color: #006c49 !important;
+  background-color: #f0f9f5 !important;
+  color: #003527 !important;
+  box-shadow: 0 2px 4px rgb(0 108 73 / 12%);
+}
+
+.category-chip--active svg {
+  color: #006c49 !important;
+}
+

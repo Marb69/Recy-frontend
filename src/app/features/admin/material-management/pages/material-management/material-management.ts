@@ -5,6 +5,8 @@ import { MaterialService } from '../../services/material.service';
 import { Material, MaterialFormData } from '../../model/material.model';
 import { DataTableComponent, TableColumn, LoadingState } from '../../../../../shared/components/data-table/data-table.component';
 import { StatusBadgeComponent } from '../../../../../shared/components/status-badge/status-badge.component';
+import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
+import { NotificationService } from '../../../../../shared/services/notification.service';
 
 const CATEGORIES = ['Plastic', 'Metal', 'Paper', 'Glass', 'E-Waste', 'Fabric'] as const;
 const ACCEPTED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
@@ -20,6 +22,8 @@ const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 })
 export class MaterialManagement implements OnInit, OnDestroy {
   private readonly materialService = inject(MaterialService);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly notificationService = inject(NotificationService);
 
   readonly categories = CATEGORIES;
   
@@ -292,19 +296,31 @@ export class MaterialManagement implements OnInit, OnDestroy {
   }
 
   deleteMaterial(material: Material): void {
-    if (!confirm(`Are you sure you want to deactivate "${material.name}"? This will set it to inactive.`)) {
-      return;
-    }
+    this.confirmationService
+      .confirm({
+        title: 'Deactivate Material',
+        message: `Are you sure you want to deactivate "${material.name}"? This will set it to inactive.`,
+        confirmText: 'Deactivate',
+        cancelText: 'Cancel',
+        type: 'warning',
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
 
-    this.materialService.delete(material.id).subscribe({
-      next: () => {
-        this.loadMaterials();
-      },
-      error: (error) => {
-        console.error('Failed to delete material:', error);
-        alert(error?.error?.message || 'Failed to deactivate material. Please try again.');
-      },
-    });
+        this.confirmationService.setLoading(true);
+        this.materialService.delete(material.id).subscribe({
+          next: () => {
+            this.confirmationService.setLoading(false);
+            this.notificationService.success(`Material "${material.name}" deactivated successfully`);
+            this.loadMaterials();
+          },
+          error: (error) => {
+            this.confirmationService.setLoading(false);
+            console.error('Failed to delete material:', error);
+            this.notificationService.error(error?.error?.message || 'Failed to deactivate material. Please try again.');
+          },
+        });
+      });
   }
 
   formatDate(dateString: string | null): string {
