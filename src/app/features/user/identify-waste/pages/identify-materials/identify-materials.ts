@@ -9,6 +9,7 @@ import { IdentifyWasteService } from '../../services/identify-waste.service';
 import { FindJunkshopService } from '../../../find-junkshop/services/find-junkshop.service';
 import { IdentifyJunkshop, JunkshopSearchLocation, NearbyJunkshopPrice } from '../../models/nearby-junkshop.model';
 import { RouteMapModal } from '../../components/route-map-modal/route-map-modal';
+import { MaterialCatalogMatcher } from '../../services/material-catalog-matcher';
 
 @Component({
   selector: 'app-identify-materials',
@@ -23,7 +24,10 @@ export class IdentifyMaterials implements OnDestroy {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly nearbyApi = inject(FindJunkshopService);
   private identifyRequest?: Subscription;
+  private catalogRequest?: Subscription;
   private nearbyRequest?: Subscription;
+  private readonly materialMatcher = new MaterialCatalogMatcher();
+  private suggestedCatalogSlug: string | null = null;
   private searchLocation: JunkshopSearchLocation | null = null;
   uploadedFile: File | null = null;
   uploadPreviewUrl: string | null = null;
@@ -37,6 +41,8 @@ export class IdentifyMaterials implements OnDestroy {
   nearbyError: string | null = null;
   nearbySearched = false;
   nearbyLocationMessage: string | null = null;
+  catalogMatching = false;
+  catalogMatchError: string | null = null;
   manualLocation = '';
   selectedShopId: number | null = null;
   routeModalOpen = false;
@@ -76,6 +82,10 @@ export class IdentifyMaterials implements OnDestroy {
     this.identificationMessage = null;
     this.identifyRequest?.unsubscribe();
     this.identifying = false;
+    this.catalogRequest?.unsubscribe();
+    this.catalogMatching = false;
+    this.catalogMatchError = null;
+    this.suggestedCatalogSlug = null;
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
     if (!allowed.includes(file.type)) {
       this.uploadError = 'Only JPG, PNG, WEBP allowed.';
@@ -104,8 +114,8 @@ export class IdentifyMaterials implements OnDestroy {
       }))
       .subscribe({
         next: (response) => {
-          this.result = response.data;
           this.identificationMessage = response.message ?? null;
+          this.resolveCatalogMatch(response.data);
           // Nearby shops are no longer auto-triggered: the browser permission
           // prompt now only fires from an explicit "Use my location" click.
         },
@@ -123,7 +133,11 @@ export class IdentifyMaterials implements OnDestroy {
 
   clearUpload() {
     this.identifyRequest?.unsubscribe();
+    this.catalogRequest?.unsubscribe();
     this.identifying = false;
+    this.catalogMatching = false;
+    this.catalogMatchError = null;
+    this.suggestedCatalogSlug = null;
     this.uploadedFile = null;
     if (this.uploadPreviewUrl) URL.revokeObjectURL(this.uploadPreviewUrl);
     this.uploadPreviewUrl = null;
@@ -132,6 +146,60 @@ export class IdentifyMaterials implements OnDestroy {
     this.result = null;
     this.resetNearby();
     if (this.fileInput) this.fileInput.nativeElement.value = '';
+  }
+
+  retryCatalogMatch(): void {
+    if (this.result) this.resolveCatalogMatch(this.result, this.suggestedCatalogSlug);
+  }
+
+  private resolveCatalogMatch(
+    result: IdentificationResult,
+    suggestedSlug: string | null = result.matched_material?.slug ?? null,
+  ): void {
+    this.catalogRequest?.unsubscribe();
+    this.suggestedCatalogSlug = suggestedSlug;
+    this.result = { ...result, matched_material: null };
+    this.catalogMatching = true;
+    this.catalogMatchError = null;
+    this.nearbyRequest?.unsubscribe();
+    this.nearbyShops = [];
+    this.nearbyLoading = false;
+    this.nearbySearched = false;
+    this.nearbyError = null;
+    this.nearbyLocationMessage = null;
+
+    this.catalogRequest = this.nearbyApi.getAllMaterials().subscribe({
+      next: (catalog) => {
+        if (!this.result || this.result.id !== result.id) return;
+        const match = this.materialMatcher.match(
+          result.identification,
+          catalog,
+          suggestedSlug,
+        );
+        this.result = {
+          ...result,
+          matched_material: match
+            ? {
+                ...match,
+                is_active: match.is_active ?? true,
+                description: null,
+                recyclability: null,
+                created_at: null,
+                updated_at: null,
+              }
+            : null,
+        };
+        this.catalogMatching = false;
+        this.changeDetector.markForCheck();
+      },
+      error: () => {
+        if (!this.result || this.result.id !== result.id) return;
+        this.result = { ...result, matched_material: null };
+        this.catalogMatching = false;
+        this.catalogMatchError = 'The active material catalog could not be loaded. Your prediction is shown above, but junkshops cannot be searched until the catalog is available.';
+        this.changeDetector.markForCheck();
+      },
+    });
   }
 
 
@@ -325,6 +393,7 @@ export class IdentifyMaterials implements OnDestroy {
 
   ngOnDestroy(): void {
     this.identifyRequest?.unsubscribe();
+    this.catalogRequest?.unsubscribe();
     this.nearbyRequest?.unsubscribe();
     if (this.uploadPreviewUrl) URL.revokeObjectURL(this.uploadPreviewUrl);
   }

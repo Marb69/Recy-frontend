@@ -3,13 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { EMPTY, Observable, expand, map, toArray } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { PaginatedResponse } from '../../../../shared/models/api-response.model';
-import { Junkshop, JunkshopMaterial, JunkshopSearchLocation } from '../models/junkshop.model';
+import { JunkshopMaterial, JunkshopSearchLocation, NearbyJunkshopsResponse } from '../models/junkshop.model';
 
 @Injectable({ providedIn: 'root' })
 export class FindJunkshopService {
-  /** Search radius in kilometers; the backend accepts 1–50. */
-  static readonly SEARCH_RADIUS_KM = 10;
-
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
 
@@ -18,20 +15,12 @@ export class FindJunkshopService {
     return this.http.get<PaginatedResponse<JunkshopMaterial>>(`${this.apiUrl}/materials`, { params });
   }
 
-  getNearbyJunkshops(
-    location: JunkshopSearchLocation,
-    materialId: number,
-  ): Observable<PaginatedResponse<Junkshop>> {
-    const baseParams = new HttpParams()
-      .set('latitude', String(location.latitude))
-      .set('longitude', String(location.longitude))
-      .set('material_id', String(materialId))
-      .set('radius_km', String(FindJunkshopService.SEARCH_RADIUS_KM))
-      .set('per_page', '50');
-    const url = `${this.apiUrl}/junkshops/nearby`;
-    const loadPage = (page: number) => this.http.get<PaginatedResponse<Junkshop>>(url, {
-      params: baseParams.set('page', String(page)),
-    });
+  getAllMaterials(): Observable<JunkshopMaterial[]> {
+    const baseParams = new HttpParams().set('per_page', '50');
+    const loadPage = (page: number) => this.http.get<PaginatedResponse<JunkshopMaterial>>(
+      `${this.apiUrl}/materials`,
+      { params: baseParams.set('page', String(page)) },
+    );
 
     return loadPage(1).pipe(
       expand((response) => {
@@ -42,10 +31,19 @@ export class FindJunkshopService {
           : EMPTY;
       }),
       toArray(),
-      map((pages) => ({
-        ...pages[0],
-        data: pages.flatMap((page) => Array.isArray(page.data) ? page.data : []),
-      })),
+      map((pages) => pages.flatMap((page) => Array.isArray(page.data) ? page.data : [])),
     );
+  }
+
+  getNearbyJunkshops(
+    location: JunkshopSearchLocation,
+    materialId: number,
+  ): Observable<NearbyJunkshopsResponse> {
+    const params = new HttpParams()
+      .set('latitude', String(location.latitude))
+      .set('longitude', String(location.longitude))
+      .set('material_id', String(materialId));
+
+    return this.http.get<NearbyJunkshopsResponse>(`${this.apiUrl}/junkshops/nearby`, { params });
   }
 }

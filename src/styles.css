@@ -321,4 +321,22 @@ thead {
   .rt-action-btn--danger:hover {
     background: #ffe8e8;
   }
+
+  .rt-action-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .rt-action-btn:disabled:hover {
+    background: transparent;
+  }
+}
+.auth-page input[type='password']::-ms-reveal,
+.auth-page input[type='password']::-webkit-reveal,
+.auth-page input[type='password']::-webkit-password-reveal-button,
+.auth-page input[type='password']::-webkit-credentials-auto-fill-button {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }

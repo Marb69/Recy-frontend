@@ -148,7 +148,12 @@
             <button (click)="openEditModal(shop)" title="Edit junkshop" class="rt-action-btn rt-action-btn--edit" aria-label="Edit junkshop">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
-            <button (click)="deleteJunkshop(shop)" title="Deactivate junkshop" class="rt-action-btn rt-action-btn--danger" aria-label="Deactivate junkshop">
+            <button 
+              (click)="deleteJunkshop(shop)" 
+              [disabled]="!shop.is_active"
+              [title]="shop.is_active ? 'Deactivate junkshop' : 'Already deactivated'"
+              class="rt-action-btn rt-action-btn--danger" 
+              [attr.aria-label]="shop.is_active ? 'Deactivate junkshop' : 'Cannot deactivate: already inactive'">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             </button>
           </div>
@@ -188,7 +193,12 @@
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#f0f2f4]">
           <button (click)="openEditModal(shop)" class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#dde6ed] text-[#485756] text-sm font-semibold hover:bg-[#f0f2f4]">Edit</button>
-          <button (click)="deleteJunkshop(shop)" class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#f5d0d0] text-[#b03030] text-sm font-semibold hover:bg-[#ffe8e8]">Deactivate</button>
+          <button 
+            (click)="deleteJunkshop(shop)" 
+            [disabled]="!shop.is_active"
+            [title]="shop.is_active ? 'Deactivate junkshop' : 'Already deactivated'"
+            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#f5d0d0] text-[#b03030] text-sm font-semibold hover:bg-[#ffe8e8] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+            [attr.aria-label]="shop.is_active ? 'Deactivate junkshop' : 'Cannot deactivate: already inactive'">Deactivate</button>
         </div>
       </div>
     </ng-template>

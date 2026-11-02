@@ -39,6 +39,7 @@
         <input id="name" type="text" name="name" [(ngModel)]="name" #nameControl="ngModel" required autocomplete="name" placeholder="Your name" [attr.aria-invalid]="nameControl.touched && nameControl.invalid" [attr.aria-describedby]="nameControl.touched && nameControl.invalid ? 'name-error' : null" class="h-11 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-leaf focus:ring-4 focus:ring-leaf/10 aria-[invalid=true]:border-rose-400 aria-[invalid=true]:focus:ring-rose-500/10" />
       </div>
       @if (nameControl.touched && nameControl.errors?.['required']) { <p id="name-error" class="mt-1.5 rl-helper font-medium text-rose-700">Enter your name.</p> }
+      @else if (backendErrors['name']?.length) { @for (err of backendErrors['name']; track err) { <p class="mt-1.5 rl-helper font-medium text-rose-700">{{ err }}</p> } }
     </div>
 
     <div>
@@ -49,6 +50,7 @@
       </div>
       @if (emailControl.touched && emailControl.errors?.['required']) { <p id="email-error" class="mt-1.5 rl-helper font-medium text-rose-700">Enter your email address.</p> }
       @else if (emailControl.touched && emailControl.errors?.['email']) { <p id="email-error" class="mt-1.5 rl-helper font-medium text-rose-700">Enter a valid email address.</p> }
+      @else if (backendErrors['email']?.length) { @for (err of backendErrors['email']; track err) { <p id="email-error" class="mt-1.5 rl-helper font-medium text-rose-700">{{ err }}</p> } }
     </div>
 
     <div>
@@ -66,6 +68,7 @@
       </div>
       @if (passwordControl.touched && passwordControl.errors?.['required']) { <p id="password-error" class="mt-1.5 rl-helper font-medium text-rose-700">Create a password.</p> }
       @else if (passwordControl.touched && passwordControl.errors?.['minlength']) { <p id="password-error" class="mt-1.5 rl-helper font-medium text-rose-700">Use at least 8 characters.</p> }
+      @else if (backendErrors['password']?.length) { @for (err of backendErrors['password']; track err) { <p id="password-error" class="mt-1.5 rl-helper font-medium text-rose-700">{{ err }}</p> } }
       @else { <p id="password-hint" class="mt-1.5 rl-helper text-slate-500">Use at least 8 characters.</p> }
     </div>
 
@@ -84,6 +87,7 @@
       </div>
       @if (confirmationControl.touched && confirmationControl.errors?.['required']) { <p id="confirmation-error" class="mt-1.5 rl-helper font-medium text-rose-700">Confirm your password.</p> }
       @else if (confirmationControl.touched && passwordConfirmation && passwordConfirmation !== password) { <p id="confirmation-error" class="mt-1.5 rl-helper font-medium text-rose-700">Passwords do not match.</p> }
+      @else if (backendErrors['password_confirmation']?.length) { @for (err of backendErrors['password_confirmation']; track err) { <p id="confirmation-error" class="mt-1.5 rl-helper font-medium text-rose-700">{{ err }}</p> } }
     </div>
 
     <button type="submit" [disabled]="isLoading" [attr.aria-busy]="isLoading" class="inline-flex min-h-11 w-full items-center justify-center gap-[.6rem] rounded-full border border-transparent bg-leaf px-5 text-sm font-semibold leading-none text-white no-underline outline-none focus-visible:ring-4 focus-visible:ring-leaf/20 disabled:cursor-wait disabled:opacity-70">

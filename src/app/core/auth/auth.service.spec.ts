@@ -5,7 +5,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 
-describe('AuthService logout', () => {
+describe('AuthService session persistence', () => {
   let service: AuthService;
   let httpTesting: HttpTestingController;
 
@@ -21,6 +21,24 @@ describe('AuthService logout', () => {
     httpTesting.verify();
     localStorage.removeItem('recyclens_access_token');
     sessionStorage.removeItem('recyclens_access_token');
+  });
+
+  it('keeps the login token across browser sessions when Remember me is selected', () => {
+    service.login({ email: 'user@example.com', password: 'secret' }, true).subscribe();
+    httpTesting.expectOne(`${environment.apiUrl}/auth/login`).flush({ token: 'persistent-token' });
+
+    expect(localStorage.getItem('recyclens_access_token')).toBe('persistent-token');
+    expect(sessionStorage.getItem('recyclens_access_token')).toBeNull();
+    expect(service.getToken()).toBe('persistent-token');
+  });
+
+  it('keeps the login token for this browser session when Remember me is not selected', () => {
+    service.login({ email: 'user@example.com', password: 'secret' }, false).subscribe();
+    httpTesting.expectOne(`${environment.apiUrl}/auth/login`).flush({ token: 'session-token' });
+
+    expect(localStorage.getItem('recyclens_access_token')).toBeNull();
+    expect(sessionStorage.getItem('recyclens_access_token')).toBe('session-token');
+    expect(service.getToken()).toBe('session-token');
   });
 
   it('clears the stored token after the API confirms logout', () => {

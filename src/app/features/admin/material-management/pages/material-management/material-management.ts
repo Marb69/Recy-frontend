@@ -296,6 +296,10 @@ export class MaterialManagement implements OnInit, OnDestroy {
   }
 
   deleteMaterial(material: Material): void {
+    if (!material.is_active) {
+      return;
+    }
+
     this.confirmationService
       .confirm({
         title: 'Deactivate Material',

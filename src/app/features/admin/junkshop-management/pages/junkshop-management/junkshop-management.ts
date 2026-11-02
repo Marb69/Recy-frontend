@@ -186,6 +186,8 @@ export class JunkshopManagement implements OnInit {
       name: shop.name,
       address: shop.address,
       barangay: shop.barangay || '',
+      latitude: shop.latitude,
+      longitude: shop.longitude,
       phone: shop.phone || '',
       operating_hours: shop.operating_hours || '',
       notes: shop.notes || '',
@@ -250,6 +252,10 @@ export class JunkshopManagement implements OnInit {
   }
 
   deleteJunkshop(shop: Junkshop) {
+    if (!shop.is_active) {
+      return;
+    }
+
     this.confirmationService
       .confirm({
         title: 'Deactivate Junkshop',

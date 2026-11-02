@@ -237,7 +237,7 @@
         <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F0F8F4] px-2.5 py-1 text-xs font-bold text-[#006C49]"><span class="h-1.5 w-1.5 rounded-full bg-[#006C49]"></span>Tagum City</span>
       </div>
       <app-junkshop-map
-        [shops]="visibleShops()"
+        [shops]="shops()"
         [loading]="nearbyLoading()"
         [errorMessage]="nearbyError()"
         [searched]="nearbySearched()"

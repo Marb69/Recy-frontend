@@ -1,0 +1,6 @@
+/* Inputs tinted red when their field carries a validation error. Defined
+   here (not as a Tailwind arbitrary class) so it can be toggled with a
+   plain [class.*] binding. */
+.rl-field-invalid {
+  border-color: #b03030;
+}

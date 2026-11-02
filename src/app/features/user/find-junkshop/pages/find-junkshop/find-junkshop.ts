@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,10 +15,11 @@ const TAGUM_CITY_CENTER: JunkshopSearchLocation = { latitude: 7.448, longitude: 
   templateUrl: './find-junkshop.html',
   styleUrl: './find-junkshop.css',
 })
-export class FindJunkshop implements OnInit {
+export class FindJunkshop implements OnInit, OnDestroy {
   private readonly api = inject(FindJunkshopService);
   private readonly destroyRef = inject(DestroyRef);
   private nearbyRequest?: Subscription;
+  private locationWatchId: number | null = null;
   private searchLocation = TAGUM_CITY_CENTER;
 
   @ViewChild(JunkshopMap) private map?: JunkshopMap;
@@ -64,6 +65,13 @@ export class FindJunkshop implements OnInit {
   ngOnInit(): void {
     this.loadMaterials();
     this.locateUserAutomatically();
+  }
+
+  ngOnDestroy(): void {
+    if (this.locationWatchId !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+      navigator.geolocation.clearWatch(this.locationWatchId);
+    }
+    this.nearbyRequest?.unsubscribe();
   }
 
   onMaterialChange(event: Event): void {
@@ -176,15 +184,16 @@ export class FindJunkshop implements OnInit {
     this.locationError.set(false);
     this.locationMessage.set('Finding your location…');
 
-    navigator.geolocation.getCurrentPosition(
+    this.locationWatchId = navigator.geolocation.watchPosition(
       ({ coords }) => {
         const location: JunkshopSearchLocation = { latitude: coords.latitude, longitude: coords.longitude };
+        const previous = this.userLocation();
         this.searchLocation = location;
         this.userLocation.set(location);
         this.locatingUser.set(false);
         this.locationError.set(false);
-        this.locationMessage.set('Map centered on your current location.');
-        if (this.selectedMaterialId()) this.loadNearbyJunkshops();
+        this.locationMessage.set('Your location is being used to keep the nearest shop and route up to date.');
+        if (this.selectedMaterialId() && (!previous || this.distanceBetween(previous, location) > 0.03)) this.loadNearbyJunkshops();
       },
       (error) => {
         const message = error.code === error.PERMISSION_DENIED
@@ -199,8 +208,16 @@ export class FindJunkshop implements OnInit {
         this.locationError.set(true);
         this.locatingUser.set(false);
       },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 },
     );
+  }
+
+  private distanceBetween(a: JunkshopSearchLocation, b: JunkshopSearchLocation): number {
+    const radians = (degrees: number) => degrees * Math.PI / 180;
+    const dLat = radians(b.latitude - a.latitude);
+    const dLon = radians(b.longitude - a.longitude);
+    const value = Math.sin(dLat / 2) ** 2 + Math.cos(radians(a.latitude)) * Math.cos(radians(b.latitude)) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.asin(Math.sqrt(value));
   }
 
   private loadMaterials(): void {

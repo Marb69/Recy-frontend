@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  ChangeDetectorRef,
   Component,
   DOCUMENT,
   ElementRef,
@@ -8,8 +9,9 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { switchMap, finalize } from 'rxjs/operators';
 
-import { AuthService, AuthUser } from '../../../core/auth/auth.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { observeRevealElements } from '../../../shared/animations/reveal-on-view';
 
 @Component({
@@ -20,6 +22,7 @@ import { observeRevealElements } from '../../../shared/animations/reveal-on-view
 })
 export class LoginComponent implements OnDestroy {
   private readonly authService = inject(AuthService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -37,19 +40,33 @@ export class LoginComponent implements OnDestroy {
 
   email = '';
   password = '';
-  rememberMe = false;
   showPassword = false;
 
   message = '';
   isLoading = false;
   isError = false;
 
+  backendErrors: Record<string, string[]> = {};
+  authError = '';
+  submitted = false;
+
+  clearAuthError(field: 'email' | 'password'): void {
+    this.authError = '';
+    delete this.backendErrors[field];
+  }
+
   onSubmit(): void {
+    if (this.isLoading) {
+      return;
+    }
+
     this.message = '';
     this.isError = false;
+    this.backendErrors = {};
+    this.authError = '';
+    this.submitted = true;
 
-    if (!this.email.trim() || !this.password) {
-      this.showError('Please enter your email and password.');
+    if (!this.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim()) || !this.password) {
       return;
     }
 
@@ -61,47 +78,45 @@ export class LoginComponent implements OnDestroy {
           email: this.email.trim(),
           password: this.password,
         },
-        this.rememberMe,
+      )
+      .pipe(
+        switchMap(() => this.authService.getCurrentUser()),
+        finalize(() => {
+          this.isLoading = false;
+          this.changeDetector.markForCheck();
+        }),
       )
       .subscribe({
-        next: () => {
-          this.authService.getCurrentUser().subscribe({
-            next: (user) => {
-              const role = user.role?.trim().toLowerCase();
-              const isAdmin = user.is_admin === true || role === 'admin';
+        next: (user) => {
+          const role = user.role?.trim().toLowerCase();
+          const isAdmin = user.is_admin === true || role === 'admin';
 
-              this.isLoading = false;
-
-              if (isAdmin) {
-                this.router.navigateByUrl('/admin/overview');
-              } else {
-                this.router.navigateByUrl('/user/home');
-              }
-            },
-
-            error: (error) => {
-              console.error('Failed to retrieve current user:', error);
-
-              this.authService.clearSession();
-              this.isLoading = false;
-
-              this.showError('Unable to load your account details. Please sign in again.');
-            },
-          });
+          if (isAdmin) {
+            this.router.navigateByUrl('/admin/overview');
+          } else {
+            this.router.navigateByUrl('/user/home');
+          }
         },
 
         error: (error) => {
-          console.error('Login failed:', error);
-
+          // Reset before reading the response so even an unexpected error shape
+          // cannot leave the submit button in its pending state.
           this.isLoading = false;
+          console.error('Login process failed:', error);
 
-          if (error.status === 401 || error.status === 422) {
-            this.showError('Invalid email or password.');
+          if (error.status === 422 && error.error?.errors && Object.keys(error.error.errors).length > 0) {
+            const errors = error.error.errors as Record<string, string[]>;
+            this.backendErrors = { ...errors };
+          } else if (error.status === 401) {
+            this.authError = error.error?.message ?? 'The provided credentials are incorrect.';
+          } else if (error.status === 422) {
+            this.showError(error.error?.message ?? 'Please check the entered information.');
           } else if (error.status === 0) {
             this.showError('Unable to connect to the server.');
           } else {
             this.showError(error.error?.message ?? 'Login failed. Please try again.');
           }
+          this.changeDetector.markForCheck();
         },
       });
   }

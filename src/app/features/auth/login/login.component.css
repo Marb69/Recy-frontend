@@ -1,3 +1,8 @@
+.auth-page input[type='password']::-ms-reveal,
+.auth-page input[type='password']::-webkit-password-reveal-button {
+  display: none;
+}
+
 .auth-page[data-reveal].is-reveal-ready {
   opacity: 0.35;
   transform: translateY(22px);

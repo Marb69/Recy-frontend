@@ -218,6 +218,10 @@ export class PriceManagment implements OnInit {
   }
 
   deletePriceRecord(price: MaterialPrice) {
+    if (!price.is_verified) {
+      return;
+    }
+
     this.confirmationService
       .confirm({
         title: 'Deactivate Price Record',
