@@ -41,7 +41,6 @@ export class Dashboard implements OnInit {
   // Dashboard counts
   totalJunkshops = 0;
   activeJunkshops = 0;
-  verifiedJunkshops = 0;
   totalPriceRecords: number | null = null;
 
   // Loading states
@@ -62,6 +61,10 @@ export class Dashboard implements OnInit {
 
   get activeMaterialsCount(): number {
     return this.materials.filter((material) => material.is_active).length;
+  }
+
+  get inactiveJunkshops(): number {
+    return Math.max(this.totalJunkshops - this.activeJunkshops, 0);
   }
 
   loadMaterials(): void {
@@ -96,7 +99,6 @@ export class Dashboard implements OnInit {
         if (response.summary) {
           this.totalJunkshops = response.summary.total;
           this.activeJunkshops = response.summary.active;
-          this.verifiedJunkshops = response.summary.verified;
         }
 
         this.junkshopsLoading = false;

@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
+import { MaterialCategory } from '../../../admin/material-management/model/material-category.model';
 import { PaginatedResponse } from '../../../../shared/models/api-response.model';
 import {
   GuideMaterial,
@@ -13,6 +14,11 @@ import {
 export class MaterialGuideService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/materials`;
+  private readonly categoryApiUrl = `${environment.apiUrl}/material-categories`;
+
+  getCategories(): Observable<MaterialCategory[]> {
+    return this.http.get<{ data: MaterialCategory[] }>(this.categoryApiUrl).pipe(map((response) => response.data ?? []));
+  }
 
   getMaterials(filters: MaterialGuideFilters = {}): Observable<PaginatedResponse<GuideMaterial>> {
     let params = new HttpParams();

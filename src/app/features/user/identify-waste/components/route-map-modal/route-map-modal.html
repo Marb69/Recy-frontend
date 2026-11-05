@@ -5,7 +5,7 @@
       <div #mapHost class="route-map" role="application" aria-label="OpenStreetMap with your location, matching junkshops, and selected route"></div>
       <aside class="route-details"><p class="route-label">Selected destination</p>
         @if (selectedShop; as shop) {
-          <h3 class="text-h3">{{ shop.name }}</h3><p class="route-address">{{ shop.address }}@if (shop.barangay) {, {{ shop.barangay }}}@if (shop.city) {, {{ shop.city }}}</p><p class="route-verified">Verified RecycLens junkshop</p>
+          <h3 class="text-h3">{{ shop.name }}</h3><p class="route-address">{{ shop.address }}@if (shop.barangay) {, {{ shop.barangay }}}@if (shop.city) {, {{ shop.city }}}</p>
           @if (routeLoading()) { <p class="route-status" role="status">Finding a road route…</p> }
           @if (routeDistance() !== null && routeDuration() !== null) { <p class="route-metrics">{{ (routeDistance()! / 1000) | number:'1.1-1' }} km by road · {{ durationLabel() }}</p> }
           @if (routeMessage()) { <p class="route-status" role="alert">{{ routeMessage() }}</p> }

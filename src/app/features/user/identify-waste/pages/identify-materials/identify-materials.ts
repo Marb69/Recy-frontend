@@ -4,12 +4,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription, finalize } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { CameraComponent } from '../../../../../shared/components/camera/camera.component';
-import { IdentificationErrorResponse, IdentificationResult } from '../../models/identification-result.model';
+import { IdentificationErrorResponse, IdentificationResult, IdentifiedMaterial } from '../../models/identification-result.model';
 import { IdentifyWasteService } from '../../services/identify-waste.service';
 import { FindJunkshopService } from '../../../find-junkshop/services/find-junkshop.service';
 import { IdentifyJunkshop, JunkshopSearchLocation, NearbyJunkshopPrice } from '../../models/nearby-junkshop.model';
 import { RouteMapModal } from '../../components/route-map-modal/route-map-modal';
-import { MaterialCatalogMatcher } from '../../services/material-catalog-matcher';
 
 @Component({
   selector: 'app-identify-materials',
@@ -24,10 +23,7 @@ export class IdentifyMaterials implements OnDestroy {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly nearbyApi = inject(FindJunkshopService);
   private identifyRequest?: Subscription;
-  private catalogRequest?: Subscription;
   private nearbyRequest?: Subscription;
-  private readonly materialMatcher = new MaterialCatalogMatcher();
-  private suggestedCatalogSlug: string | null = null;
   private searchLocation: JunkshopSearchLocation | null = null;
   uploadedFile: File | null = null;
   uploadPreviewUrl: string | null = null;
@@ -41,11 +37,11 @@ export class IdentifyMaterials implements OnDestroy {
   nearbyError: string | null = null;
   nearbySearched = false;
   nearbyLocationMessage: string | null = null;
-  catalogMatching = false;
-  catalogMatchError: string | null = null;
   manualLocation = '';
   selectedShopId: number | null = null;
   routeModalOpen = false;
+  /** Set when the matched material image fails to load. */
+  matchedImageBroken = false;
 
   onImageCaptured(file: File) {
     this.validateAndSet(file);
@@ -78,14 +74,15 @@ export class IdentifyMaterials implements OnDestroy {
   }
 
   validateAndSet(file: File) {
+    // Do not cancel an in-flight request: the server may still finish it, and
+    // allowing another scan here could create overlapping identify requests.
+    if (this.identifying) {
+      this.uploadError = 'Please wait for the current identification to finish before changing the image.';
+      return;
+    }
+
     this.uploadError = null;
     this.identificationMessage = null;
-    this.identifyRequest?.unsubscribe();
-    this.identifying = false;
-    this.catalogRequest?.unsubscribe();
-    this.catalogMatching = false;
-    this.catalogMatchError = null;
-    this.suggestedCatalogSlug = null;
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
     if (!allowed.includes(file.type)) {
       this.uploadError = 'Only JPG, PNG, WEBP allowed.';
@@ -97,13 +94,14 @@ export class IdentifyMaterials implements OnDestroy {
     }
     if (this.uploadPreviewUrl) URL.revokeObjectURL(this.uploadPreviewUrl);
     this.result = null;
+    this.matchedImageBroken = false;
     this.resetNearby();
     this.uploadedFile = file;
     this.uploadPreviewUrl = URL.createObjectURL(file);
   }
 
   identify() {
-    if (!this.uploadedFile || this.identifying) return;
+    if (!this.uploadedFile || this.identifying || this.identifyRequest?.closed === false) return;
     this.identifying = true;
     this.uploadError = null;
     this.identificationMessage = null;
@@ -115,15 +113,24 @@ export class IdentifyMaterials implements OnDestroy {
       .subscribe({
         next: (response) => {
           this.identificationMessage = response.message ?? null;
-          this.resolveCatalogMatch(response.data);
+          // The backend already resolved the catalog match (or returned
+          // candidates for confirmation), so the result is used as-is.
+          this.result = response.data;
+          this.matchedImageBroken = false;
           // Nearby shops are no longer auto-triggered: the browser permission
           // prompt now only fires from an explicit "Use my location" click.
         },
         error: (error: unknown) => {
-          const payload = error instanceof HttpErrorResponse
-            ? error.error as IdentificationErrorResponse | null
+          const httpError = error instanceof HttpErrorResponse ? error : null;
+          const payload = httpError?.error && typeof httpError.error === 'object'
+            ? httpError.error as IdentificationErrorResponse
             : null;
           this.uploadError = payload?.errors?.['image']?.[0]
+            || (httpError?.status === 0
+              ? 'Could not reach the identification service. Check your connection and try again.'
+              : httpError?.status === 502 || httpError?.status === 504
+                ? 'The image identification service is temporarily unavailable. Please try again.'
+                : '')
             || payload?.message
             || (error instanceof Error ? error.message : '')
             || 'Could not identify this image. Please try again.';
@@ -132,74 +139,63 @@ export class IdentifyMaterials implements OnDestroy {
   }
 
   clearUpload() {
+    if (this.identifying) {
+      this.uploadError = 'Please wait for the current identification to finish before removing the image.';
+      return;
+    }
     this.identifyRequest?.unsubscribe();
-    this.catalogRequest?.unsubscribe();
     this.identifying = false;
-    this.catalogMatching = false;
-    this.catalogMatchError = null;
-    this.suggestedCatalogSlug = null;
     this.uploadedFile = null;
     if (this.uploadPreviewUrl) URL.revokeObjectURL(this.uploadPreviewUrl);
     this.uploadPreviewUrl = null;
     this.uploadError = null;
     this.identificationMessage = null;
     this.result = null;
+    this.matchedImageBroken = false;
     this.resetNearby();
     if (this.fileInput) this.fileInput.nativeElement.value = '';
   }
 
-  retryCatalogMatch(): void {
-    if (this.result) this.resolveCatalogMatch(this.result, this.suggestedCatalogSlug);
+  /**
+   * Applies the guidance of a confirmed candidate when several active catalog
+   * materials matched the scan, so no ambiguous match is picked arbitrarily.
+   */
+  selectCandidate(candidate: IdentifiedMaterial): void {
+    if (!this.result) return;
+    this.result = {
+      ...this.result,
+      matched_material: candidate,
+      reuse_suggestions: candidate.reuse_suggestions ?? [],
+      disposal_guidance: candidate.disposal_guidance ?? [],
+      safety_warnings: candidate.safety_warnings ?? [],
+      catalog_candidates: [],
+    };
+    this.matchedImageBroken = false;
+    this.resetNearby();
+    this.changeDetector.markForCheck();
   }
 
-  private resolveCatalogMatch(
-    result: IdentificationResult,
-    suggestedSlug: string | null = result.matched_material?.slug ?? null,
-  ): void {
-    this.catalogRequest?.unsubscribe();
-    this.suggestedCatalogSlug = suggestedSlug;
-    this.result = { ...result, matched_material: null };
-    this.catalogMatching = true;
-    this.catalogMatchError = null;
-    this.nearbyRequest?.unsubscribe();
-    this.nearbyShops = [];
-    this.nearbyLoading = false;
-    this.nearbySearched = false;
-    this.nearbyError = null;
-    this.nearbyLocationMessage = null;
+  /** Returns to the candidate picker, dropping the confirmed match. */
+  clearMaterialMatch(): void {
+    if (!this.result) return;
+    this.result = { ...this.result, matched_material: null };
+    this.matchedImageBroken = false;
+    this.resetNearby();
+    this.changeDetector.markForCheck();
+  }
 
-    this.catalogRequest = this.nearbyApi.getAllMaterials().subscribe({
-      next: (catalog) => {
-        if (!this.result || this.result.id !== result.id) return;
-        const match = this.materialMatcher.match(
-          result.identification,
-          catalog,
-          suggestedSlug,
-        );
-        this.result = {
-          ...result,
-          matched_material: match
-            ? {
-                ...match,
-                is_active: match.is_active ?? true,
-                description: null,
-                recyclability: null,
-                created_at: null,
-                updated_at: null,
-              }
-            : null,
-        };
-        this.catalogMatching = false;
-        this.changeDetector.markForCheck();
-      },
-      error: () => {
-        if (!this.result || this.result.id !== result.id) return;
-        this.result = { ...result, matched_material: null };
-        this.catalogMatching = false;
-        this.catalogMatchError = 'The active material catalog could not be loaded. Your prediction is shown above, but junkshops cannot be searched until the catalog is available.';
-        this.changeDetector.markForCheck();
-      },
-    });
+  /** True when any guidance list holds at least one entry. */
+  hasGuidance(): boolean {
+    const result = this.result;
+    if (!result) return false;
+    return result.reuse_suggestions.length > 0
+      || result.disposal_guidance.length > 0
+      || result.safety_warnings.length > 0;
+  }
+
+  /** Falls back to the placeholder when the matched material image fails. */
+  onMatchedImageError(): void {
+    this.matchedImageBroken = true;
   }
 
 
@@ -332,8 +328,7 @@ export class IdentifyMaterials implements OnDestroy {
     this.nearbyRequest = this.nearbyApi.getNearbyJunkshops(location, materialId).subscribe({
       next: (response) => {
         const shops = (Array.isArray(response.data) ? response.data : []).filter((shop) =>
-          shop.is_verified === true
-          && shop.city?.trim().toLocaleLowerCase() === 'tagum city'
+          shop.city?.trim().toLocaleLowerCase() === 'tagum city'
           && shop.accepted_materials?.some((material) => material.id === materialId),
         );
         shops.sort((left, right) => this.distanceFor(left, location) - this.distanceFor(right, location));
@@ -393,7 +388,6 @@ export class IdentifyMaterials implements OnDestroy {
 
   ngOnDestroy(): void {
     this.identifyRequest?.unsubscribe();
-    this.catalogRequest?.unsubscribe();
     this.nearbyRequest?.unsubscribe();
     if (this.uploadPreviewUrl) URL.revokeObjectURL(this.uploadPreviewUrl);
   }

@@ -1,8 +1,8 @@
 <div class="space-y-5 sm:space-y-6 lg:space-y-8">
-  <!-- Page header card -->
+ 
 
 
-  <!-- Intro banner -->
+
   <section class="rl-rise relative isolate overflow-hidden rounded-2xl sm:rounded-3xl bg-[#003527] p-5 sm:p-7 lg:p-8 text-white" style="animation-delay: 0ms" aria-labelledby="intro-title">
     <div class="pointer-events-none absolute -right-12 -top-20 -z-10 h-52 w-52 rounded-full border-[28px] border-white/[0.04]"></div>
     <div class="pointer-events-none absolute -bottom-24 right-1/4 -z-10 h-48 w-48 rounded-full bg-[#6CF8BB]/10 blur-3xl"></div>
@@ -21,9 +21,9 @@
     </div>
   </section>
 
-  <!-- Main workspace -->
+
   <div class="grid min-w-0 grid-cols-1 items-start gap-5 sm:gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-    <!-- Upload panel -->
+  
     <section class="rl-rise min-w-0 overflow-hidden rounded-2xl border border-[#E1E8E4] bg-white shadow-[0_8px_30px_rgba(23,28,31,0.055)] sm:rounded-3xl" style="animation-delay: 70ms" aria-labelledby="upload-heading">
       <div class="flex min-w-0 items-start gap-3 border-b border-[#E7ECE9] bg-gradient-to-br from-white to-[#F8FCFA] p-5 sm:gap-4 sm:p-6 lg:p-7">
         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E8FFF4] text-[#006C49] ring-1 ring-[#D8F3E5] sm:h-12 sm:w-12">
@@ -117,24 +117,66 @@
           </div>
           @if (scan.identification.description) { <p class="mt-3 text-sm leading-relaxed text-[#404944]">{{ scan.identification.description }}</p> }
           @if (scan.identification.is_uncertain) { <p class="mt-3 rounded-lg bg-[#FFF7E7] px-3 py-2 text-xs text-[#805600]">The result is uncertain. Check the item carefully before handling or disposal.</p> }
-          @if (catalogMatching) { <p class="mt-3 rounded-lg border border-[#D8EEDD] bg-[#F0FBF5] px-3 py-2 text-xs text-[#006C49]" role="status">Checking “{{ scan.identification.name || 'this prediction' }}” against the active material catalog…</p> }
           @if (scan.matched_material; as material) {
             <div class="mt-3 rounded-xl border border-[#D8E3DD] bg-white px-3 py-2.5 text-xs leading-relaxed text-[#65716B]">
-              <p class="font-semibold text-[#244238]">Catalog match: {{ material.name }}</p>
-              @if (material.category) { <p class="mt-1">Category: {{ material.category }}</p> }
-              @if (material.description) { <p class="mt-1">{{ material.description }}</p> }
-              @if (material.recyclability) { <p class="mt-1"><span class="font-semibold text-[#404944]">Recyclability:</span> {{ material.recyclability }}</p> }
+              <div class="flex items-start gap-3">
+                <div class="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#F8FAFB] ring-1 ring-[#E1E8E4]">
+                  @if (material.image_url && !matchedImageBroken) {
+                    <img [src]="material.image_url" [alt]="material.name" (error)="onMatchedImageError()" class="h-full w-full object-cover" />
+                  } @else {
+                    <span class="flex h-full w-full items-center justify-center text-[#9BA8A8]" aria-hidden="true">
+                      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    </span>
+                  }
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold text-[#244238]">Catalog match: {{ material.name }}</p>
+                  @if (material.category) { <p class="mt-1">Category: {{ material.category }}</p> }
+                  @if (material.description) { <p class="mt-1">{{ material.description }}</p> }
+                  @if (material.recyclability) { <p class="mt-1"><span class="font-semibold text-[#404944]">Recyclability:</span> {{ material.recyclability }}</p> }
+                </div>
+                <button type="button" (click)="clearMaterialMatch()" class="shrink-0 rounded-lg border border-[#E5C9C9] bg-white px-2 py-1 font-semibold text-[#A93434] transition hover:bg-[#FFF7F7]">Change</button>
+              </div>
+            </div>
+          }
+          @if (!scan.matched_material && scan.catalog_candidates.length) {
+            <div class="mt-3 rounded-xl border border-[#D8E3DD] bg-white px-3 py-2.5 text-xs leading-relaxed text-[#65716B]">
+              <p class="font-semibold text-[#244238]">{{ scan.identification.is_uncertain ? 'Review a possible catalog match' : 'Which material did you scan?' }}</p>
+              @if (scan.identification.is_uncertain) {
+                <p class="mt-1">The model’s top category is {{ scan.identification.category || scan.identification.name }}, but confidence is low. Check the descriptions and select a match only if it describes your item.</p>
+              } @else {
+                <p class="mt-1">Several active catalog materials fit this prediction. Pick the one that matches your item to see its guidance — nothing is assumed for you.</p>
+              }
+              <ul class="mt-2 space-y-2">
+                @for (candidate of scan.catalog_candidates; track candidate.id) {
+                  <li class="flex items-center justify-between gap-2 rounded-lg border border-[#E7ECE9] bg-[#F8FAFB] px-2.5 py-2">
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate font-semibold text-[#244238]">{{ candidate.name }}</span>
+                      @if (candidate.category) { <span class="block truncate">{{ candidate.category }}</span> }
+                      @if (candidate.description) { <span class="mt-1 block">{{ candidate.description }}</span> }
+                      @if (candidate.recyclability) { <span class="mt-1 block"><strong>Recyclability:</strong> {{ candidate.recyclability }}</span> }
+                    </span>
+                    <button type="button" (click)="selectCandidate(candidate)" class="shrink-0 rounded-lg bg-[#006C49] px-2.5 py-1.5 font-semibold text-white transition hover:bg-[#00583C]">Select</button>
+                  </li>
+                }
+              </ul>
             </div>
           }
           @if (scan.reuse_suggestions.length) { <h3 class="mt-4 text-h4 text-[#003527]">Reuse suggestions</h3><ul class="mt-1 list-inside list-disc space-y-1 text-sm text-[#404944]">@for (item of scan.reuse_suggestions; track $index) { <li>{{ item }}</li> }</ul> }
-          @if (scan.disposal_guidance.waste_category || scan.disposal_guidance.preparation_steps?.length || scan.disposal_guidance.disposal_instructions?.length || scan.disposal_guidance.warnings?.length) {
+          @if (scan.disposal_guidance.length) {
             <h3 class="mt-4 text-h4 text-[#003527]">Disposal guidance</h3>
-            @if (scan.disposal_guidance.waste_category) { <p class="mt-1 text-sm text-[#404944]">Category: {{ scan.disposal_guidance.waste_category }}</p> }
-            <ul class="mt-1 list-inside list-disc space-y-1 text-sm text-[#404944]">
-              @for (item of scan.disposal_guidance.preparation_steps || []; track $index) { <li>{{ item }}</li> }
-              @for (item of scan.disposal_guidance.disposal_instructions || []; track $index) { <li>{{ item }}</li> }
-              @for (item of scan.disposal_guidance.warnings || []; track $index) { <li class="text-amber-800">{{ item }}</li> }
+            <ol class="mt-1 list-inside list-decimal space-y-1 text-sm text-[#404944]">
+              @for (item of scan.disposal_guidance; track $index) { <li>{{ item }}</li> }
+            </ol>
+          }
+          @if (scan.safety_warnings.length) {
+            <h3 class="mt-4 text-h4 text-[#003527]">Safety warnings</h3>
+            <ul class="mt-1 list-inside list-disc space-y-1 text-sm text-[#805600]">
+              @for (item of scan.safety_warnings; track $index) { <li>{{ item }}</li> }
             </ul>
+          }
+          @if (!scan.matched_material && !scan.catalog_candidates.length && !hasGuidance()) {
+            <p class="mt-3 rounded-lg bg-[#F0F4F8] px-3 py-2 text-xs text-[#46564E]">No catalog guidance is available for this prediction. The model returned a general class, not a specific catalog material, so no material information is shown.</p>
           }
         </div>
         } @else {
@@ -170,21 +212,22 @@
     </section>
   </div>
 
-  @if (result && !result.matched_material && !catalogMatching) {
+  @if (result && !result.matched_material && !result.catalog_candidates.length) {
     <div class="nearby-message" role="status">
-      @if (catalogMatchError) {
-        <p>{{ catalogMatchError }}</p>
-        <button type="button" class="nearby-retry" (click)="retryCatalogMatch()">Retry catalog match</button>
-      } @else {
-        <p>No catalog material matched this scan: the prediction was “{{ result.identification.name || 'Unidentified material' }}”@if (result.identification.category) { ({{ result.identification.category }})}. Compatible junkshops cannot be listed without a valid catalog match. Try a clearer photo or <a routerLink="/user/directory">browse the material directory</a>.</p>
-      }
+      <p>No catalog material matched this scan: the prediction was “{{ result.identification.name || 'Unidentified material' }}”@if (result.identification.category) { ({{ result.identification.category }})}. Compatible junkshops cannot be listed without a valid catalog match. Try a clearer photo or <a routerLink="/user/directory">browse the material directory</a>.</p>
+    </div>
+  }
+
+  @if (result && !result.matched_material && result.catalog_candidates.length) {
+    <div class="nearby-message" role="status">
+      <p>Choose the material that matches your item above to see its guidance and compatible junkshops. The scan stays unconfirmed until you pick one.</p>
     </div>
   }
 
 
   @if (result?.matched_material; as material) {
     <section class="nearby-section rl-rise" aria-labelledby="nearby-heading">
-      <div class="nearby-heading-row"><div><p class="nearby-eyebrow">Matched material: {{ material.name }}</p><h2 id="nearby-heading" class="text-h2">Nearby junkshops</h2><p class="nearby-copy">Verified Tagum City shops that accept this material, sorted by distance.</p></div>
+      <div class="nearby-heading-row"><div><p class="nearby-eyebrow">Matched material: {{ material.name }}</p><h2 id="nearby-heading" class="text-h2">Nearby junkshops</h2><p class="nearby-copy">Tagum City shops that accept this material, sorted by distance.</p></div>
         <div class="nearby-location-actions">
           <button type="button" class="nearby-location-button" (click)="useCurrentLocation()" [disabled]="nearbyLoading">{{ nearbyLoading ? 'Finding location…' : 'Use my location' }}</button>
           @if (!nearbySearched && !nearbyError) { <p class="nearby-location-hint">Find shops near you — we’ll ask for location access.</p> }
@@ -198,14 +241,14 @@
           <button type="submit" class="nearby-location-button">Search this location</button>
         </form>
       }
-      @if (nearbyLoading && nearbySearched) { <p class="nearby-message" role="status">Finding verified junkshops that accept {{ material.name }}…</p> }
+      @if (nearbyLoading && nearbySearched) { <p class="nearby-message" role="status">Finding junkshops that accept {{ material.name }}…</p> }
       @if (nearbyError) { <div class="nearby-state nearby-state-error" role="alert"><p>{{ nearbyError }}</p><button type="button" class="nearby-retry" (click)="retryNearby()">Try again</button></div> }
-      @if (!nearbyLoading && !nearbyError && nearbySearched && nearbyShops.length === 0) { <p class="nearby-state">No verified junkshops accepting {{ material.name }} were found within 10 km of this location.</p> }
+      @if (!nearbyLoading && !nearbyError && nearbySearched && nearbyShops.length === 0) { <p class="nearby-state">No junkshops accepting {{ material.name }} were found within 10 km of this location.</p> }
       @if (nearbyShops.length > 0) {
         <div class="nearby-cards">
           @for (shop of nearbyShops; track trackShop($index, shop)) {
             <article class="nearby-card">
-              <div class="nearby-shop-heading"><div><h3 class="text-h4">{{ shop.name }}</h3><p>{{ shop.address }}@if (shop.barangay) {, {{ shop.barangay }}}@if (shop.city) {, {{ shop.city }}}</p></div><span class="nearby-verified">Verified</span></div>
+              <div class="nearby-shop-heading"><div><h3 class="text-h4">{{ shop.name }}</h3><p>{{ shop.address }}@if (shop.barangay) {, {{ shop.barangay }}}@if (shop.city) {, {{ shop.city }}}</p></div></div>
               <div class="nearby-shop-meta"><span>@if (shop.distance_km !== null && shop.distance_km !== undefined) { {{ shop.distance_km | number:'1.1-2' }} km away } @else { Distance unavailable }</span>@if (shop.operating_hours) { <span>{{ shop.operating_hours }}</span> }</div>
               <div class="nearby-price"><strong>Verified buying price</strong>
                 @if (verifiedPrices(shop).length > 0) {

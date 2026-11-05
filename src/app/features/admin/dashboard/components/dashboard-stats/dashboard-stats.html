@@ -40,23 +40,23 @@
     <p class="mt-1 rl-helper text-[#788582]">Active facilities</p>
   </div>
 
-  <!-- Verified Junkshops -->
+  <!-- Inactive Junkshops -->
   <div class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-5">
     <div class="flex items-start justify-between gap-2 mb-2">
       <h3 class="rl-label text-[#485756]">
-        VERIFIED JUNKSHOPS
+        INACTIVE JUNKSHOPS
       </h3>
-      <span class="w-8 h-8 shrink-0 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
+      <span class="w-8 h-8 shrink-0 rounded-full bg-[#f0f2f4] text-[#687776] flex items-center justify-center">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          <polyline points="9 12 11 14 15 10"/>
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
         </svg>
       </span>
     </div>
     <p class="text-stat text-[#143d35]" aria-live="polite">
-      {{ verifiedLoading || junkshopsError ? '--' : verifiedJunkshops }}
+      {{ junkshopsLoading || junkshopsError ? '--' : inactiveJunkshops }}
     </p>
-    <p class="mt-1 rl-helper text-[#788582]">Verified partners</p>
+    <p class="mt-1 rl-helper text-[#788582]">Hidden from public search</p>
   </div>
 
   <!-- Buying Price Records -->

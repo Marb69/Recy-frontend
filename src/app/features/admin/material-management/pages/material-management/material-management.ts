@@ -1,22 +1,33 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subscription, catchError } from 'rxjs';
 import { MaterialService } from '../../services/material.service';
-import { Material, MaterialFormData } from '../../model/material.model';
+import { MaterialCategory } from '../../model/material-category.model';
+import { GuidanceField, GUIDANCE_FIELDS, Material, MaterialFormData } from '../../model/material.model';
 import { DataTableComponent, TableColumn, LoadingState } from '../../../../../shared/components/data-table/data-table.component';
 import { StatusBadgeComponent } from '../../../../../shared/components/status-badge/status-badge.component';
+import { LoadingSpinnerComponent } from '../../../../../shared/components/loading-spinner/loading-spinner.component';
 import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
 import { NotificationService } from '../../../../../shared/services/notification.service';
 
-const CATEGORIES = ['Plastic', 'Metal', 'Paper', 'Glass', 'E-Waste', 'Fabric'] as const;
 const ACCEPTED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_GUIDANCE_ENTRIES = 10;
+const MAX_GUIDANCE_ENTRY_LENGTH = 500;
+
+/** Human-readable names used in guidance validation messages. */
+const GUIDANCE_LABELS: Record<GuidanceField, string> = {
+  reuse_suggestions: 'Reuse suggestion',
+  disposal_guidance: 'Disposal step',
+  safety_warnings: 'Safety warning',
+};
 
 @Component({
   selector: 'app-material-management',
   standalone: true,
-  imports: [CommonModule, FormsModule, DataTableComponent, StatusBadgeComponent],
+  imports: [CommonModule, FormsModule, DataTableComponent, StatusBadgeComponent, LoadingSpinnerComponent],
   templateUrl: './material-management.html',
   styleUrl: './material-management.css',
 })
@@ -25,14 +36,16 @@ export class MaterialManagement implements OnInit, OnDestroy {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly notificationService = inject(NotificationService);
 
-  readonly categories = CATEGORIES;
+  readonly categories = signal<MaterialCategory[]>([]);
+  /** Mirrors the Laravel validation limit for the guidance lists. */
+  readonly maxGuidanceEntries = MAX_GUIDANCE_ENTRIES;
   
   tableColumns: TableColumn[] = [
     { key: 'name', header: 'Material', width: '30%' },
     { key: 'category', header: 'Category', width: '16%' },
     { key: 'is_active', header: 'Status', width: '14%' },
     { key: 'updated_at', header: 'Updated', width: '18%' },
-    { key: 'actions', header: 'Actions', width: '120px', align: 'center' },
+    { key: 'actions', header: 'Actions', width: '160px', align: 'center' },
   ];
 
   materials = signal<Material[]>([]);
@@ -57,9 +70,12 @@ export class MaterialManagement implements OnInit, OnDestroy {
   
   formData = signal<MaterialFormData>({
     name: '',
-    category: null,
+    category_id: null,
     description: null,
     recyclability: null,
+    reuse_suggestions: [],
+    disposal_guidance: [],
+    safety_warnings: [],
     is_active: true,
   });
   
@@ -79,12 +95,32 @@ export class MaterialManagement implements OnInit, OnDestroy {
     this.imagePreviewUrl() ?? (this.currentImageBroken() ? null : this.currentImageUrl())
   );
 
+  // View (details) modal state
+  showViewModal = signal(false);
+  /** Fresh copy of the material fetched from the API for the details modal. */
+  viewMaterial = signal<Material | null>(null);
+  viewLoading = signal(false);
+  viewError = signal<string | null>(null);
+  /** The clicked row, kept as the fetch source so Retry can re-request it. */
+  private readonly viewSource = signal<Material | null>(null);
+  readonly viewImageBroken = signal(false);
+  private viewRequest?: Subscription;
+
   ngOnInit(): void {
+    this.loadCategories();
     this.loadMaterials();
+  }
+
+  loadCategories(): void {
+    this.materialService.getCategories(true).subscribe({
+      next: (response) => this.categories.set(response.data ?? []),
+      error: () => this.notificationService.error('Could not load material categories.'),
+    });
   }
 
   ngOnDestroy(): void {
     this.revokeImagePreview();
+    this.cancelViewRequest();
   }
 
   loadMaterials(): void {
@@ -162,9 +198,12 @@ export class MaterialManagement implements OnInit, OnDestroy {
     this.editingMaterial.set(null);
     this.formData.set({
       name: '',
-      category: null,
+      category_id: null,
       description: null,
       recyclability: null,
+      reuse_suggestions: [],
+      disposal_guidance: [],
+      safety_warnings: [],
       is_active: true,
     });
     this.resetImageState();
@@ -177,9 +216,13 @@ export class MaterialManagement implements OnInit, OnDestroy {
     this.editingMaterial.set(material);
     this.formData.set({
       name: material.name,
-      category: material.category,
+      category_id: material.category_id,
       description: material.description,
       recyclability: material.recyclability,
+      // Copies keep edits inside the modal from mutating the table row.
+      reuse_suggestions: [...(material.reuse_suggestions ?? [])],
+      disposal_guidance: [...(material.disposal_guidance ?? [])],
+      safety_warnings: [...(material.safety_warnings ?? [])],
       is_active: material.is_active,
     });
     this.resetImageState();
@@ -192,6 +235,80 @@ export class MaterialManagement implements OnInit, OnDestroy {
     this.editingMaterial.set(null);
     this.resetImageState();
     this.formErrors.set({});
+  }
+
+  /** Opens the details modal and fetches the material fresh from the API. */
+  openViewModal(material: Material): void {
+    this.viewSource.set(material);
+    this.showViewModal.set(true);
+    this.fetchViewMaterial(material);
+  }
+
+  retryViewMaterial(): void {
+    const source = this.viewSource();
+    if (source) {
+      this.fetchViewMaterial(source);
+    }
+  }
+
+  closeViewModal(): void {
+    this.showViewModal.set(false);
+    this.cancelViewRequest();
+    this.viewSource.set(null);
+    this.viewMaterial.set(null);
+    this.viewError.set(null);
+    this.viewImageBroken.set(false);
+  }
+
+  /** Falls back to the placeholder when the material image cannot be loaded. */
+  onViewImageLoadError(): void {
+    this.viewImageBroken.set(true);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapePressed(): void {
+    if (this.showViewModal()) {
+      this.closeViewModal();
+    }
+  }
+
+  private fetchViewMaterial(material: Material): void {
+    this.cancelViewRequest();
+    this.viewLoading.set(true);
+    this.viewError.set(null);
+    this.viewMaterial.set(null);
+    this.viewImageBroken.set(false);
+
+    // The public slug endpoint covers active materials; the admin list
+    // lookup is the fallback for inactive ones it cannot return.
+    this.viewRequest = this.materialService
+      .getBySlug(material.slug)
+      .pipe(catchError(() => this.materialService.findById(material.id, material.name)))
+      .subscribe({
+        next: (data) => {
+          this.viewMaterial.set(data);
+          this.viewLoading.set(false);
+        },
+        error: (error) => {
+          console.error('Failed to load material details:', error);
+          this.viewError.set(this.resolveViewErrorMessage(error));
+          this.viewLoading.set(false);
+        },
+      });
+  }
+
+  private cancelViewRequest(): void {
+    this.viewRequest?.unsubscribe();
+    this.viewRequest = undefined;
+  }
+
+  private resolveViewErrorMessage(error: any): string {
+    // Errors thrown while locating/mapping the material carry a friendly
+    // message and have no HTTP payload; API and network errors do.
+    if (error?.error === undefined && typeof error?.message === 'string') {
+      return error.message;
+    }
+    return error?.error?.message || 'Failed to load material details. Please try again.';
   }
 
   onImageSelected(event: Event): void {
@@ -238,8 +355,9 @@ export class MaterialManagement implements OnInit, OnDestroy {
       errors['name'] = 'Material name must not exceed 255 characters';
     }
 
-    if (data.category && !CATEGORIES.includes(data.category as any)) {
-      errors['category'] = 'Invalid category selected';
+    if (data.category_id === null || !this.categories().some((category) => category.id === data.category_id)) {
+      const currentInactiveCategory = this.editingMaterial()?.category_id === data.category_id;
+      if (!currentInactiveCategory) errors['category_id'] = 'Choose an active category';
     }
 
     if (data.description && data.description.length > 5000) {
@@ -249,6 +367,8 @@ export class MaterialManagement implements OnInit, OnDestroy {
     if (data.recyclability && data.recyclability.length > 255) {
       errors['recyclability'] = 'Recyclability info must not exceed 255 characters';
     }
+
+    this.validateGuidance(data, errors);
 
     const image = this.selectedImage();
     if (image) {
@@ -262,13 +382,105 @@ export class MaterialManagement implements OnInit, OnDestroy {
     return Object.keys(errors).length === 0;
   }
 
+  /** Adds an empty row to one of the repeatable guidance lists. */
+  addGuidanceEntry(field: GuidanceField): void {
+    const entries = this.formData()[field];
+
+    if (entries.length >= MAX_GUIDANCE_ENTRIES) {
+      return;
+    }
+
+    this.formData.update((data) => ({ ...data, [field]: [...data[field], ''] }));
+    this.clearGuidanceError(field);
+  }
+
+  /** Writes a single guidance entry without replacing the whole list. */
+  updateGuidanceEntry(field: GuidanceField, index: number, event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+
+    this.formData.update((data) => ({
+      ...data,
+      [field]: data[field].map((entry, i) => (i === index ? value : entry)),
+    }));
+    this.clearGuidanceError(field);
+  }
+
+  /** Removes a single entry while keeping the order of the remaining ones. */
+  removeGuidanceEntry(field: GuidanceField, index: number): void {
+    const entries = [...this.formData()[field]];
+    entries.splice(index, 1);
+    this.formData.update((data) => ({ ...data, [field]: entries }));
+    this.clearGuidanceError(field);
+  }
+
+  /** Server-side errors for a guidance list, including the first entry. */
+  guidanceError(field: GuidanceField): string | null {
+    const errors = this.formErrors();
+    return errors[field] ?? errors[`${field}.0`] ?? null;
+  }
+
+  private validateGuidance(data: MaterialFormData, errors: Record<string, string>): void {
+    for (const field of GUIDANCE_FIELDS) {
+      const entries = data[field] ?? [];
+      const label = GUIDANCE_LABELS[field];
+
+      if (entries.length > MAX_GUIDANCE_ENTRIES) {
+        errors[field] = `${label} list must not exceed ${MAX_GUIDANCE_ENTRIES} entries.`;
+        continue;
+      }
+
+      for (const entry of entries) {
+        if (!entry || entry.trim().length === 0) {
+          errors[field] = `Each ${label.toLowerCase()} cannot be empty.`;
+          break;
+        }
+
+        if (entry.length > MAX_GUIDANCE_ENTRY_LENGTH) {
+          errors[field] = `${label} entries must not exceed ${MAX_GUIDANCE_ENTRY_LENGTH} characters.`;
+          break;
+        }
+      }
+    }
+  }
+
+  private clearGuidanceError(field: GuidanceField): void {
+    const errors = { ...this.formErrors() };
+    delete errors[field];
+    delete errors[`${field}.0`];
+    this.formErrors.set(errors);
+  }
+
   submitForm(): void {
     if (!this.validateForm()) {
       return;
     }
 
+    const data = this.normalizedFormData();
+    const original = this.editingMaterial();
+    const statusChanged = this.modalMode() === 'edit' && original !== null && data.is_active !== original.is_active;
+
+    if (statusChanged && original) {
+      const activating = data.is_active;
+      this.confirmationService.confirm({
+        title: activating ? 'Activate Material?' : 'Deactivate Material?',
+        message: activating
+          ? `Are you sure you want to activate "${original.name}"? It will become available in the public Material Guide.`
+          : `Are you sure you want to deactivate "${original.name}"? It will become inactive and will no longer be available in the public Material Guide.`,
+        confirmText: activating ? 'Activate' : 'Deactivate',
+        cancelText: 'Cancel',
+        type: activating ? 'info' : 'warning',
+      }).subscribe((confirmed) => {
+        if (confirmed) this.saveMaterial(data);
+      });
+      return;
+    }
+
+    this.saveMaterial(data);
+  }
+
+  private saveMaterial(data: MaterialFormData): void {
+    if (this.submitting()) return;
     this.submitting.set(true);
-    const data = this.formData();
 
     const request$ = this.modalMode() === 'add'
       ? this.materialService.create(data, this.selectedImage())
@@ -277,6 +489,10 @@ export class MaterialManagement implements OnInit, OnDestroy {
     request$.subscribe({
       next: () => {
         this.submitting.set(false);
+        const original = this.editingMaterial();
+        if (original && data.is_active !== original.is_active) {
+          this.notificationService.success(`Material "${original.name}" ${data.is_active ? 'activated' : 'deactivated'} successfully`);
+        }
         this.closeModal();
         this.loadMaterials();
       },
@@ -295,15 +511,12 @@ export class MaterialManagement implements OnInit, OnDestroy {
     });
   }
 
-  deleteMaterial(material: Material): void {
-    if (!material.is_active) {
-      return;
-    }
-
+  deactivateMaterial(material: Material): void {
+    if (!material.is_active) return;
     this.confirmationService
       .confirm({
-        title: 'Deactivate Material',
-        message: `Are you sure you want to deactivate "${material.name}"? This will set it to inactive.`,
+        title: 'Deactivate Material?',
+        message: `Are you sure you want to deactivate "${material.name}"? It will become inactive and will no longer be available in the public Material Guide.`,
         confirmText: 'Deactivate',
         cancelText: 'Cancel',
         type: 'warning',
@@ -312,16 +525,16 @@ export class MaterialManagement implements OnInit, OnDestroy {
         if (!confirmed) return;
 
         this.confirmationService.setLoading(true);
-        this.materialService.delete(material.id).subscribe({
+        this.materialService.update(material.id, { is_active: false }).subscribe({
           next: () => {
             this.confirmationService.setLoading(false);
+            this.materials.update((items) => items.map((item) => item.id === material.id ? { ...item, is_active: false } : item));
             this.notificationService.success(`Material "${material.name}" deactivated successfully`);
-            this.loadMaterials();
           },
           error: (error) => {
             this.confirmationService.setLoading(false);
-            console.error('Failed to delete material:', error);
-            this.notificationService.error(error?.error?.message || 'Failed to deactivate material. Please try again.');
+            console.error('Failed to deactivate material:', error);
+            this.notificationService.error(error?.error?.message || 'Failed to delete material. Please try again.');
           },
         });
       });
@@ -349,8 +562,8 @@ export class MaterialManagement implements OnInit, OnDestroy {
     if (data.name !== original.name) {
       payload.name = data.name;
     }
-    if (data.category !== original.category) {
-      payload.category = data.category;
+    if (data.category_id !== original.category_id) {
+      payload.category_id = data.category_id;
     }
     if (data.description !== original.description) {
       payload.description = data.description;
@@ -362,7 +575,39 @@ export class MaterialManagement implements OnInit, OnDestroy {
       payload.is_active = data.is_active;
     }
 
+    for (const field of GUIDANCE_FIELDS) {
+      // Guidance fields are only submitted when they actually changed, so
+      // editing unrelated material details keeps the stored lists intact.
+      if (!this.sameGuidanceList(data[field], original[field])) {
+        payload[field] = this.trimGuidanceEntries(data[field] ?? []);
+      }
+    }
+
     return payload;
+  }
+
+  /** Returns the form with every guidance entry trimmed. */
+  private normalizedFormData(): MaterialFormData {
+    const data = this.formData();
+
+    return {
+      ...data,
+      reuse_suggestions: this.trimGuidanceEntries(data.reuse_suggestions),
+      disposal_guidance: this.trimGuidanceEntries(data.disposal_guidance),
+      safety_warnings: this.trimGuidanceEntries(data.safety_warnings),
+    };
+  }
+
+  private trimGuidanceEntries(entries: string[]): string[] {
+    return (entries ?? []).map((entry) => entry.trim());
+  }
+
+  private sameGuidanceList(left: string[] | null | undefined, right: string[] | null | undefined): boolean {
+    const current = left ?? [];
+    const stored = right ?? [];
+
+    return current.length === stored.length
+      && current.every((entry, index) => entry === stored[index]);
   }
 
   private validateImageFile(file: File): string | null {

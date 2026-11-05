@@ -58,8 +58,8 @@ export class FindJunkshop implements OnInit, OnDestroy {
   readonly mapPrompt = computed(() => {
     if (this.locatingUser()) return 'Centering the map on your current location…';
     return this.selectedMaterialId()
-      ? 'Verified shops are being searched around your current location.'
-      : 'Your location is shown on the map. Select a material above to load verified shops near you.';
+      ? 'Shops are being searched around your current location.'
+      : 'Your location is shown on the map. Select a material above to load shops near you.';
   });
 
   ngOnInit(): void {

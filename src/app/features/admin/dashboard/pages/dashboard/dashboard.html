@@ -13,7 +13,7 @@
       </h1>
 
       <p class="text-sm text-[#687776]">
-        Monitor material catalog coverage, junkshop verification, and buying price records.
+        Monitor material catalog coverage, junkshop status, and buying price records.
       </p>
     </div>
 
@@ -46,11 +46,10 @@
   <app-dashboard-stats
     [activeMaterials]="activeMaterialsCount"
     [activeJunkshops]="activeJunkshops"
-    [verifiedJunkshops]="verifiedJunkshops"
+    [inactiveJunkshops]="inactiveJunkshops"
     [priceRecords]="totalPriceRecords"
     [materialsLoading]="materialsLoading"
     [junkshopsLoading]="junkshopsLoading"
-    [verifiedLoading]="junkshopsLoading"
     [pricesLoading]="pricesLoading"
     [materialsError]="materialsError"
     [junkshopsError]="junkshopsError"
@@ -89,13 +88,13 @@
       />
     </div>
 
-    <!-- Verified Junkshop Network -->
+    <!-- Junkshop Network -->
     <div
       class="min-w-0 rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-4 sm:p-6"
     >
       <div class="flex items-center justify-between mb-3 gap-3">
         <h2 class="text-h3 text-[#143d35]">
-          Verified Junkshop Network
+          Junkshop Network
         </h2>
 
         <svg
@@ -112,7 +111,7 @@
       </div>
 
       <p class="rl-helper text-[#788582] mb-5">
-        Active, verified facilities in Tagum City.
+        Active facilities in Tagum City.
       </p>
 
       <app-junkshop-network-summary

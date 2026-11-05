@@ -42,7 +42,7 @@
         </span>
       </div>
 
-      <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px] md:grid-cols-[minmax(0,1fr)_200px]">
+      <div class="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_180px] md:grid-cols-[minmax(0,1fr)_200px]">
         <label class="block">
           <span class="sr-only">Search materials</span>
           <span class="relative block">
@@ -82,11 +82,13 @@
           </button>
         </div>
         <div class="flex flex-wrap gap-2" role="group" aria-label="Material categories">
-          @for (item of categories; track item.value) {
-            <button type="button" [attr.aria-pressed]="category() === item.value" (click)="onCategorySelect(item.value)" [class.category-chip--active]="category() === item.value" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E9ED] bg-white px-3.5 py-2 text-sm font-semibold text-[#404944] transition hover:border-[#006C49] hover:bg-[#F6FAFE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:px-4">
-              @if (item.value === '') { <svg class="h-4 w-4 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> }
-              @else { <svg class="h-4 w-4 shrink-0 text-[#00714D] transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 2 8 4.5v11L12 22l-8-4.5v-11z"/><path d="m4.5 6.8 7.5 4.4 7.5-4.4M12 21v-9.8"/></svg> }
-              <span class="transition-colors">{{ item.label }}</span>
+          <button type="button" [attr.aria-pressed]="category() === ''" (click)="onCategorySelect('')" [class.category-chip--active]="category() === ''" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E9ED] bg-white px-3.5 py-2 text-sm font-semibold text-[#404944] transition hover:border-[#006C49] hover:bg-[#F6FAFE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:px-4">
+            <svg class="h-4 w-4 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>All materials</span>
+          </button>
+          @for (item of categories(); track item.id) {
+            <button type="button" [attr.aria-pressed]="category() === item.name" (click)="onCategorySelect(item.name)" [class.category-chip--active]="category() === item.name" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E9ED] bg-white px-3.5 py-2 text-sm font-semibold text-[#404944] transition hover:border-[#006C49] hover:bg-[#F6FAFE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:px-4">
+              <svg class="h-4 w-4 shrink-0 text-[#00714D] transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 2 8 4.5v11L12 22l-8-4.5v-11z"/><path d="m4.5 6.8 7.5 4.4 7.5-4.4M12 21v-9.8"/></svg>
+              <span class="transition-colors">{{ item.name }}</span>
             </button>
           }
         </div>

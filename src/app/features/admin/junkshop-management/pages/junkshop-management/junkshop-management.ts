@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, signal, computed, ViewChild } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -6,17 +6,30 @@ import { environment } from '../../../../../../environments/environment';
 import { JunkshopManagementService } from '../../services/junkshop-management.service';
 import { Junkshop, JunkshopFormData, JunkshopSummary } from '../../models/junkshop.model';
 import { DataTableComponent, LoadingState } from '../../../../../shared/components/data-table/data-table.component';
+import { StatusBadgeComponent } from '../../../../../shared/components/status-badge/status-badge.component';
 import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
 import { NotificationService } from '../../../../../shared/services/notification.service';
+import * as L from 'leaflet';
+
+const TAGUM_CITY_CENTER: L.LatLngExpression = [7.448, 125.804];
 
 @Component({
   selector: 'app-junkshop-management',
   standalone: true,
-  imports: [CommonModule, FormsModule, DataTableComponent],
+  imports: [CommonModule, FormsModule, DataTableComponent, StatusBadgeComponent],
   templateUrl: './junkshop-management.html',
   styleUrl: './junkshop-management.css',
 })
 export class JunkshopManagement implements OnInit {
+  @ViewChild('locationMap')
+  set locationMap(element: ElementRef<HTMLDivElement> | undefined) {
+    if (element) {
+      queueMicrotask(() => this.initializeLocationMap(element.nativeElement));
+    } else {
+      this.destroyLocationMap();
+    }
+  }
+
   private readonly junkshopService = inject(JunkshopManagementService);
   private readonly http = inject(HttpClient);
   private readonly confirmationService = inject(ConfirmationService);
@@ -33,12 +46,10 @@ export class JunkshopManagement implements OnInit {
 
   searchQuery = signal('');
   statusFilter = signal<boolean | undefined>(undefined); // true = active, false = inactive
-  verificationFilter = signal<boolean | undefined>(undefined); // true = verified, false = unverified
 
   summary = signal<JunkshopSummary>({
     total: 0,
     active: 0,
-    verified: 0,
   });
 
   availableMaterials = signal<any[]>([]);
@@ -54,13 +65,18 @@ export class JunkshopManagement implements OnInit {
     phone: '',
     operating_hours: '',
     notes: '',
-    is_verified: false,
     is_active: true,
     accepted_material_ids: [],
   });
 
   submitting = signal(false);
   formErrors = signal<Record<string, string>>({});
+  locationSearchQuery = signal('');
+  locationSearchLoading = signal(false);
+  locationSearchError = signal('');
+
+  private locationMapInstance?: L.Map;
+  private locationMarker?: L.Marker;
 
   tableColumns = [
     { header: 'Junkshop & Location', key: 'name', width: '28%' },
@@ -68,11 +84,10 @@ export class JunkshopManagement implements OnInit {
     { header: 'Accepted Materials', key: 'materials', width: '22%' },
     { header: 'Operating Hours', key: 'hours', width: '14%' },
     { header: 'Status', key: 'status', width: '12%' },
-    { header: 'Actions', key: 'actions', width: '120px', align: 'center' as const },
+    { header: 'Actions', key: 'actions', width: '100px', align: 'center' as const },
   ];
 
   inactiveShopsCount = computed(() => this.summary().total - this.summary().active);
-  pendingVerificationCount = computed(() => this.summary().total - this.summary().verified);
 
   ngOnInit() {
     this.loadData();
@@ -90,7 +105,6 @@ export class JunkshopManagement implements OnInit {
       per_page: this.pageSize(),
       search: this.searchQuery() || undefined,
       is_active: this.statusFilter(),
-      is_verified: this.verificationFilter(),
     }).subscribe({
       next: (res) => {
         this.junkshops.set(res.data);
@@ -136,19 +150,6 @@ export class JunkshopManagement implements OnInit {
     this.loadJunkshops();
   }
 
-  onVerificationFilterChange(event: Event) {
-    const value = (event.target as HTMLSelectElement).value;
-    if (value === 'verified') {
-      this.verificationFilter.set(true);
-    } else if (value === 'pending') {
-      this.verificationFilter.set(false);
-    } else {
-      this.verificationFilter.set(undefined);
-    }
-    this.currentPage.set(1);
-    this.loadJunkshops();
-  }
-
   onPageChange(page: number) {
     this.currentPage.set(page);
     this.loadJunkshops();
@@ -170,7 +171,6 @@ export class JunkshopManagement implements OnInit {
       phone: '',
       operating_hours: '',
       notes: '',
-      is_verified: false,
       is_active: true,
       accepted_material_ids: [],
     });
@@ -191,7 +191,6 @@ export class JunkshopManagement implements OnInit {
       phone: shop.phone || '',
       operating_hours: shop.operating_hours || '',
       notes: shop.notes || '',
-      is_verified: shop.is_verified,
       is_active: shop.is_active,
       accepted_material_ids: acceptedIds,
     });
@@ -202,6 +201,8 @@ export class JunkshopManagement implements OnInit {
   closeModal() {
     this.showModal.set(false);
     this.formErrors.set({});
+    this.locationSearchQuery.set('');
+    this.locationSearchError.set('');
   }
 
   toggleMaterialSelection(materialId: number) {
@@ -224,19 +225,124 @@ export class JunkshopManagement implements OnInit {
   }
 
   submitForm() {
-    this.submitting.set(true);
-    this.formErrors.set({});
-
+    if (this.submitting()) return;
+    const { latitude, longitude } = this.formData();
+    if (latitude === null || latitude === undefined || longitude === null || longitude === undefined
+      || !Number.isFinite(Number(latitude)) || !Number.isFinite(Number(longitude))) {
+      this.formErrors.set({ ...this.formErrors(), location: 'Select a location on the map before saving.' });
+      return;
+    }
     const isAdd = this.modalMode() === 'add';
     const id = this.currentJunkshopId();
+    const data = { ...this.formData(), accepted_material_ids: [...(this.formData().accepted_material_ids || [])] };
+    const existingShop = !isAdd ? this.junkshops().find((shop) => shop.id === id) : undefined;
+    const statusChanged = !!existingShop && existingShop.is_active !== data.is_active;
 
+    if (statusChanged && existingShop) {
+      this.confirmationService.confirm({
+        title: data.is_active ? 'Activate Junkshop' : 'Deactivate Junkshop',
+        message: data.is_active
+          ? `Are you sure you want to activate ${existingShop.name}? It will appear in the public Find Junkshop feature.`
+          : `Are you sure you want to deactivate ${existingShop.name}? It will be hidden from the public Find Junkshop feature.`,
+        confirmText: data.is_active ? 'Activate' : 'Deactivate',
+        cancelText: 'Cancel',
+        type: data.is_active ? 'info' : 'warning',
+      }).subscribe((confirmed) => {
+        if (confirmed) this.saveJunkshop(data, isAdd, id, statusChanged, existingShop.name);
+      });
+      return;
+    }
+    this.saveJunkshop(data, isAdd, id, false, existingShop?.name);
+  }
+
+  onLocationSearchInput(event: Event): void {
+    this.locationSearchQuery.set((event.target as HTMLInputElement).value);
+    this.locationSearchError.set('');
+  }
+
+  searchLocation(): void {
+    const query = this.locationSearchQuery().trim();
+    if (!query || this.locationSearchLoading()) return;
+
+    this.locationSearchLoading.set(true);
+    this.locationSearchError.set('');
+    this.http.get<Array<{ lat: string; lon: string }>>('https://nominatim.openstreetmap.org/search', {
+      params: { q: `${query}, Tagum City, Davao del Norte, Philippines`, format: 'jsonv2', limit: '1' },
+    }).subscribe({
+      next: (results) => {
+        this.locationSearchLoading.set(false);
+        const result = results[0];
+        if (!result) {
+          this.locationSearchError.set('No matching location found. Try another search.');
+          return;
+        }
+        this.setSelectedLocation(Number(result.lat), Number(result.lon), true);
+      },
+      error: () => {
+        this.locationSearchLoading.set(false);
+        this.locationSearchError.set('Location search is unavailable. You can still select a point on the map.');
+      },
+    });
+  }
+
+  private initializeLocationMap(host: HTMLDivElement): void {
+    if (!this.showModal() || this.locationMapInstance) return;
+
+    const { latitude, longitude } = this.formData();
+    const hasLocation = latitude !== null && latitude !== undefined && longitude !== null && longitude !== undefined
+      && Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude));
+    const center: L.LatLngExpression = hasLocation ? [Number(latitude), Number(longitude)] : TAGUM_CITY_CENTER;
+
+    this.locationMapInstance = L.map(host, { center, zoom: hasLocation ? 15 : 13 });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(this.locationMapInstance);
+    this.locationMapInstance.on('click', (event: L.LeafletMouseEvent) => {
+      this.setSelectedLocation(event.latlng.lat, event.latlng.lng);
+    });
+
+    if (hasLocation) this.setSelectedLocation(Number(latitude), Number(longitude));
+    setTimeout(() => this.locationMapInstance?.invalidateSize(), 0);
+  }
+
+  private setSelectedLocation(latitude: number, longitude: number, center = false): void {
+    this.formData.update((form) => ({ ...form, latitude, longitude }));
+    this.formErrors.update((errors) => {
+      const { location, ...remaining } = errors;
+      return remaining;
+    });
+    const position: L.LatLngExpression = [latitude, longitude];
+    if (this.locationMarker) {
+      this.locationMarker.setLatLng(position);
+    } else if (this.locationMapInstance) {
+      this.locationMarker = L.marker(position, { draggable: true }).addTo(this.locationMapInstance);
+      this.locationMarker.on('dragend', () => {
+        const selected = this.locationMarker?.getLatLng();
+        if (selected) this.setSelectedLocation(selected.lat, selected.lng);
+      });
+    }
+    if (center) this.locationMapInstance?.setView(position, 16);
+  }
+
+  private destroyLocationMap(): void {
+    this.locationMapInstance?.remove();
+    this.locationMapInstance = undefined;
+    this.locationMarker = undefined;
+  }
+
+  private saveJunkshop(data: JunkshopFormData, isAdd: boolean, id: number | null, statusChanged: boolean, shopName?: string) {
+    if (this.submitting()) return;
+    this.submitting.set(true);
+    this.formErrors.set({});
     const obs = isAdd
-      ? this.junkshopService.create(this.formData())
-      : this.junkshopService.update(id || 0, this.formData());
+      ? this.junkshopService.create(data)
+      : this.junkshopService.update(id || 0, data);
 
     obs.subscribe({
       next: () => {
         this.submitting.set(false);
+        if (statusChanged) this.notificationService.success(`Junkshop "${shopName}" ${data.is_active ? 'activated' : 'deactivated'} successfully`);
         this.closeModal();
         this.loadJunkshops();
       },
@@ -251,34 +357,31 @@ export class JunkshopManagement implements OnInit {
     });
   }
 
-  deleteJunkshop(shop: Junkshop) {
-    if (!shop.is_active) {
-      return;
-    }
-
-    this.confirmationService
-      .confirm({
-        title: 'Deactivate Junkshop',
-        message: `Are you sure you want to deactivate ${shop.name}?`,
-        confirmText: 'Deactivate',
-        cancelText: 'Cancel',
-        type: 'warning',
-      })
-      .subscribe((confirmed) => {
-        if (!confirmed) return;
-
-        this.confirmationService.setLoading(true);
-        this.junkshopService.delete(shop.id).subscribe({
-          next: () => {
-            this.confirmationService.setLoading(false);
-            this.notificationService.success(`Junkshop "${shop.name}" deactivated successfully`);
-            this.loadJunkshops();
-          },
-          error: (err) => {
-            this.confirmationService.setLoading(false);
-            this.notificationService.error(err.error?.message || 'Failed to deactivate junkshop.');
-          },
-        });
+  setJunkshopInactive(shop: Junkshop): void {
+    if (!shop.is_active) return;
+    this.confirmationService.confirm({
+      title: 'Deactivate Junkshop',
+      message: `Are you sure you want to deactivate ${shop.name}? It will be hidden from the public Find Junkshop feature.`,
+      confirmText: 'Deactivate',
+      cancelText: 'Cancel',
+      type: 'warning',
+    }).subscribe((confirmed) => {
+      if (!confirmed) return;
+      this.confirmationService.setLoading(true);
+      this.junkshopService.update(shop.id, { is_active: false }).subscribe({
+        next: (response) => {
+          this.confirmationService.setLoading(false);
+          const updatedShop = response.data ?? { ...shop, is_active: false };
+          this.junkshops.update((items) => items.map((item) => item.id === shop.id ? updatedShop : item));
+          this.summary.update((summary) => ({ ...summary, active: Math.max(0, summary.active - 1) }));
+          this.notificationService.success(`Junkshop "${shop.name}" deactivated successfully`);
+        },
+        error: (err) => {
+          this.confirmationService.setLoading(false);
+          this.notificationService.error(err.error?.message || 'Failed to deactivate junkshop.');
+        },
       });
+    });
   }
+
 }

@@ -160,19 +160,6 @@
   overflow-wrap: anywhere;
   word-break: normal;
 }
-.nearby-verified {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
-  border: 1px solid #c8eedc;
-  border-radius: 999px;
-  background: #c9f7e7;
-  color: #087457;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
 .nearby-shop-meta {
   display: flex;
   flex-wrap: wrap;

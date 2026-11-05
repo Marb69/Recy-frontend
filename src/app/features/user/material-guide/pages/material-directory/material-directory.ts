@@ -5,6 +5,7 @@ import { Subject, Subscription, debounceTime, distinctUntilChanged, finalize } f
 import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
 import { GuideMaterial } from '../../models/material-guide.model';
 import { MaterialGuideService } from '../../services/material-guide.service';
+import { MaterialCategory } from '../../../../admin/material-management/model/material-category.model';
 
 @Component({
   selector: 'app-material-directory',
@@ -24,6 +25,7 @@ export class MaterialDirectory {
   @ViewChild('dialogClose') private dialogClose?: ElementRef<HTMLButtonElement>;
 
   readonly materials = signal<GuideMaterial[]>([]);
+  readonly categories = signal<MaterialCategory[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly search = signal('');
@@ -41,16 +43,6 @@ export class MaterialDirectory {
     return materials;
   });
 
-  readonly categories = [
-    { value: '', label: 'All materials' },
-    { value: 'Plastic', label: 'Plastic' },
-    { value: 'Paper', label: 'Paper & cardboard' },
-    { value: 'Glass', label: 'Glass' },
-    { value: 'Metal', label: 'Metal' },
-    { value: 'E-Waste', label: 'Electronic waste' },
-    { value: 'Fabric', label: 'Fabric' },
-  ];
-
   readonly detailOpen = signal(false);
   readonly selectedMaterial = signal<GuideMaterial | null>(null);
   readonly detailLoading = signal(false);
@@ -58,6 +50,7 @@ export class MaterialDirectory {
 
   constructor() {
     this.loadMaterials();
+    this.service.getCategories().subscribe({ next: (categories) => this.categories.set(categories) });
     const searchSubscription = this.searchInput
       .pipe(debounceTime(300), distinctUntilChanged())
       .subscribe((value) => {
@@ -190,7 +183,7 @@ export class MaterialDirectory {
   private selectedSlug: string | null = null;
 
   categoryLabel(category: string | null): string {
-    return this.categories.find((item) => item.value === category)?.label ?? category ?? 'Uncategorized';
+    return this.categories().find((item) => item.name === category)?.name ?? category ?? 'Uncategorized';
   }
 
   onImageError(event: Event): void {

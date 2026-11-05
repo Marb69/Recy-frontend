@@ -26,7 +26,7 @@ export class ValueEstimatorService {
   }
 
   /**
-   * Public GET /junkshops/nearby — verified Tagum City shops that accept the
+   * Public GET /junkshops/nearby — active Tagum City shops that accept the
    * given material, including their verified, unexpired price records for it.
    * All pages are loaded so the selector shows every compatible shop.
    */

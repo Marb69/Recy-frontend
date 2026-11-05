@@ -49,7 +49,7 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
   @Input() loading = false;
   @Input() errorMessage = '';
   @Input() searched = false;
-  @Input() locationPrompt = 'Choose a material to load matching verified junkshops.';
+  @Input() locationPrompt = 'Choose a material to load matching junkshops.';
   @Input() userLocation: JunkshopSearchLocation | null = null;
   /** Shop id that is currently active in the list, so its marker is highlighted. */
   @Input() selectedShopId: number | null = null;
@@ -346,11 +346,10 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     const materialNames = (shop.accepted_materials ?? []).map((material) => escapeHtml(material.name));
-    const verifiedBadge = shop.is_verified ? `<span class="junkshop-popup-badge">Verified</span>` : '';
 
     return `
       <div class="junkshop-popup-body">
-        <p class="junkshop-popup-name">${escapeHtml(shop.name)}${verifiedBadge}</p>
+        <p class="junkshop-popup-name">${escapeHtml(shop.name)}</p>
         ${details.map((detail) => `<p class="junkshop-popup-detail">${detail}</p>`).join('')}
         ${
           materialNames.length > 0

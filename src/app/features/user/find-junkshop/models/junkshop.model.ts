@@ -41,7 +41,6 @@ export interface Junkshop {
   distance_km?: number | null;
   accepted_materials?: JunkshopMaterial[];
   prices?: MaterialPrice[];
-  is_verified: boolean;
 }
 
 export interface JunkshopSearchLocation {

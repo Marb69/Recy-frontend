@@ -5,7 +5,6 @@ import { PaginatedResponse as SharedPaginatedResponse } from "../../../../shared
 export interface JunkshopSummary {
   total: number;
   active: number;
-  verified: number;
 }
 
 export interface JunkshopDashboardResponse extends SharedPaginatedResponse<Junkshop> {

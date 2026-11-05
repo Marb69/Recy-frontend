@@ -5,6 +5,10 @@ export interface IdentifiedMaterial {
   category: string | null;
   description: string | null;
   recyclability: string | null;
+  image_url: string | null;
+  reuse_suggestions: string[];
+  disposal_guidance: string[];
+  safety_warnings: string[];
   is_active: boolean;
   created_at: string | null;
   updated_at: string | null;
@@ -18,20 +22,16 @@ export interface MaterialIdentification {
   is_uncertain: boolean;
 }
 
-export interface DisposalGuidance {
-  waste_category?: string;
-  preparation_steps?: string[];
-  disposal_instructions?: string[];
-  warnings?: string[];
-}
-
 export interface IdentificationResult {
   id: number;
   status: string;
   identification: MaterialIdentification;
   matched_material: IdentifiedMaterial | null;
   reuse_suggestions: string[];
-  disposal_guidance: DisposalGuidance;
+  disposal_guidance: string[];
+  safety_warnings: string[];
+  /** Active catalog materials requiring confirmation for ambiguous or uncertain scans. */
+  catalog_candidates: IdentifiedMaterial[];
   created_at: string | null;
 }
 

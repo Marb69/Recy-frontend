@@ -1,6 +1,7 @@
 @layer theme, base, bootstrap, components, landing-base, utilities;
 
 @import "tailwindcss";
+
 @import "bootstrap/dist/css/bootstrap.min.css" layer(bootstrap);
 @import "./app/features/landing/pages/landing-base.css";
 @import "./app/shared/animations/rl-rise.css";
@@ -311,6 +312,14 @@ thead {
   }
 
   .rt-action-btn--edit:hover {
+    background: #f0f4f8;
+  }
+
+  .rt-action-btn--view {
+    color: #485756;
+  }
+
+  .rt-action-btn--view:hover {
     background: #f0f4f8;
   }
 

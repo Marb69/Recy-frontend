@@ -1,0 +1,13 @@
+.junkshop-location-map {
+  width: 100%;
+  height: clamp(16rem, 42vw, 22rem);
+  min-height: 16rem;
+  overflow: hidden;
+  background: #eaf2ec;
+}
+
+@media (max-width: 640px) {
+  .junkshop-location-map {
+    height: 17rem;
+  }
+}
