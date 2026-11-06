@@ -49,7 +49,7 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
   @Input() loading = false;
   @Input() errorMessage = '';
   @Input() searched = false;
-  @Input() locationPrompt = 'Choose a material to load matching verified junkshops.';
+  @Input() locationPrompt = 'Choose a material to load matching junkshops.';
   @Input() userLocation: JunkshopSearchLocation | null = null;
   /** Shop id that is currently active in the list, so its marker is highlighted. */
   @Input() selectedShopId: number | null = null;
@@ -65,6 +65,7 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
   private markerLayer = L.layerGroup();
   private userMarker?: L.Marker;
   private shopMarkers = new Map<number, L.Marker>();
+  nearestShopId: number | null = null;
 
   ngAfterViewInit(): void {
     this.map = L.map(this.mapHost.nativeElement, {
@@ -124,6 +125,18 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
     marker.openPopup();
   }
 
+  openNearestRoute(): void {
+    if (!this.userLocation || this.nearestShopId === null || typeof window === 'undefined') return;
+    const shop = this.shops.find((item) => item.id === this.nearestShopId);
+    const latitude = this.parseCoordinate(shop?.latitude);
+    const longitude = this.parseCoordinate(shop?.longitude);
+    if (latitude === null || longitude === null || !this.isValidCoordinate(latitude, longitude)) return;
+    const origin = `${this.userLocation.latitude},${this.userLocation.longitude}`;
+    const destination = `${latitude},${longitude}`;
+    const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
   private parseCoordinate(value: number | string | null | undefined): number | null {
     if (value === null || value === undefined || value === '') {
       return null;
@@ -141,6 +154,7 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
 
     this.markerLayer.clearLayers();
     this.shopMarkers.clear();
+    this.nearestShopId = this.findNearestShopId();
 
     const bounds = L.latLngBounds([]);
     let validCount = 0;
@@ -160,7 +174,7 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
         alt: shop.name,
       });
 
-      // Always-visible label with the actual junkshop name.
+      // Keep every shop name visible and mark the automatically selected destination.
       marker.bindTooltip(shop.name, {
         permanent: true,
         direction: 'top',
@@ -190,6 +204,9 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     this.validMarkerCount.set(validCount);
+    if (this.nearestShopId !== null && !this.selectedShop()) {
+      this.selectedShop.set(this.shops.find((shop) => shop.id === this.nearestShopId) ?? null);
+    }
     this.applyMarkerHighlight();
 
     if (bounds.isValid()) {
@@ -216,6 +233,35 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
         this.map.setView([userLatitude, userLongitude], 14);
       }
     }
+
+    if (this.nearestShopId !== null) {
+      const nearestShop = this.shops.find((shop) => shop.id === this.nearestShopId) ?? null;
+      this.selectedShop.set(nearestShop);
+    } else if (validCount === 0) {
+      this.selectedShop.set(null);
+    }
+  }
+
+  private findNearestShopId(): number | null {
+    if (!this.userLocation || !this.isValidCoordinate(this.userLocation.latitude, this.userLocation.longitude)) return null;
+    let nearestId: number | null = null;
+    let shortestDistance = Number.POSITIVE_INFINITY;
+    for (const shop of this.shops) {
+      const latitude = this.parseCoordinate(shop.latitude);
+      const longitude = this.parseCoordinate(shop.longitude);
+      if (latitude === null || longitude === null || !this.isValidCoordinate(latitude, longitude)) continue;
+      const distance = this.distanceKm(this.userLocation.latitude, this.userLocation.longitude, latitude, longitude);
+      if (distance < shortestDistance) { shortestDistance = distance; nearestId = shop.id; }
+    }
+    return nearestId;
+  }
+
+  private distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const radians = (degrees: number) => degrees * Math.PI / 180;
+    const deltaLat = radians(lat2 - lat1);
+    const deltaLon = radians(lon2 - lon1);
+    const value = Math.sin(deltaLat / 2) ** 2 + Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(deltaLon / 2) ** 2;
+    return 6371 * 2 * Math.asin(Math.sqrt(value));
   }
 
   private renderUserLocation(): void {
@@ -300,11 +346,10 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     const materialNames = (shop.accepted_materials ?? []).map((material) => escapeHtml(material.name));
-    const verifiedBadge = shop.is_verified ? `<span class="junkshop-popup-badge">Verified</span>` : '';
 
     return `
       <div class="junkshop-popup-body">
-        <p class="junkshop-popup-name">${escapeHtml(shop.name)}${verifiedBadge}</p>
+        <p class="junkshop-popup-name">${escapeHtml(shop.name)}</p>
         ${details.map((detail) => `<p class="junkshop-popup-detail">${detail}</p>`).join('')}
         ${
           materialNames.length > 0

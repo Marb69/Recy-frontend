@@ -1,6 +1,7 @@
 
 import {
   afterNextRender,
+  ChangeDetectorRef,
   Component,
   DOCUMENT,
   ElementRef,
@@ -12,7 +13,6 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 
 import { AuthService } from '../../../core/auth/auth.service';
-import { NotificationService } from '../../../shared/services/notification.service';
 import { observeRevealElements } from '../../../shared/animations/reveal-on-view';
 
 @Component({
@@ -23,7 +23,7 @@ import { observeRevealElements } from '../../../shared/animations/reveal-on-view
 })
 export class RegisterComponent implements OnDestroy {
   private readonly authService = inject(AuthService);
-  private readonly notificationService = inject(NotificationService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -50,10 +50,15 @@ export class RegisterComponent implements OnDestroy {
   isLoading = false;
   isError = false;
   message = '';
+  backendErrors: Record<string, string[]> = {};
+  submitted = false;
 
   onSubmit(): void {
+    if (this.isLoading) return;
+    this.submitted = true;
     this.message = '';
     this.isError = false;
+    this.backendErrors = {};
 
     if (
       !this.name.trim() ||
@@ -85,12 +90,13 @@ export class RegisterComponent implements OnDestroy {
     }).pipe(
       finalize(() => {
         this.isLoading = false;
+        this.changeDetector.markForCheck();
       })
     ).subscribe({
       next: (response) => {
         this.isError = false;
         const successMessage = response.message ?? 'Account created successfully! You can now sign in.';
-        this.notificationService.success(successMessage);
+        this.message = successMessage;
 
         this.name = '';
         this.email = '';
@@ -105,21 +111,14 @@ export class RegisterComponent implements OnDestroy {
 
       error: (error) => {
         console.error('Registration failed:', error);
-
-        const errors = error.error?.errors as
-          | Record<string, string[]>
-          | undefined;
-
-        const firstValidationError = errors
-          ? Object.values(errors).flat()[0]
-          : undefined;
-
-        const errorMessage = firstValidationError ??
-          error.error?.message ??
-          'Unable to create your account. Please try again.';
-
-        this.notificationService.error(errorMessage);
-        this.showError(errorMessage);
+        this.isLoading = false;
+        this.backendErrors = (error.error?.errors ?? {}) as Record<string, string[]>;
+        if (!Object.keys(this.backendErrors).length) {
+          this.showError(error.status === 0
+            ? 'Unable to connect to the server.'
+            : error.error?.message ?? 'Unable to create your account. Please try again.');
+        }
+        this.changeDetector.markForCheck();
       },
     });
   }

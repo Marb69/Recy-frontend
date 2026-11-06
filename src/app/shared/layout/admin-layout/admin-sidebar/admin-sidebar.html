@@ -19,7 +19,7 @@
     </span>
     <span class="text-lg font-bold leading-[1.15]">
       RecyLens
-      <small class="mt-0.75 block rl-label text-[#687776]">ADMIN PORTAL</small>
+     
     </span>
   </a>
 
@@ -44,6 +44,9 @@
         <rect x="14" y="14" width="6" height="6" />
       </svg>
       <span>Overview</span>
+    </a>
+    <a class="group flex min-h-10.75 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-[#485756] no-underline transition-colors duration-150 hover:bg-[#e2ebe9] hover:text-[#064d3e] [&.active]:bg-[#075340] [&.active]:text-white [&.active]:font-semibold" (click)="close()" routerLink="/admin/material-categories" routerLinkActive="active">
+      <svg class="h-4 w-4 shrink-0 fill-none stroke-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg><span>Material Categories</span>
     </a>
     <a
       class="group flex min-h-10.75 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-[#485756] no-underline transition-colors duration-150 hover:bg-[#e2ebe9] hover:text-[#064d3e] [&.active]:bg-[#075340] [&.active]:text-white [&.active]:font-semibold max-[760px]:flex-row max-[760px]:items-center max-[760px]:gap-2.5 max-[760px]:rounded-lg max-[760px]:px-2.5 max-[760px]:py-2.5 max-[760px]:leading-[1.3] max-[760px]:text-left max-[760px]:text-[#485756] max-[760px]:[&.active]:bg-[#075340] max-[760px]:[&.active]:text-white max-[760px]:[&.active]:font-semibold"
@@ -97,27 +100,7 @@
       <span>Access Control</span>
     </a>
     
-    <a
-      class="group flex min-h-10.75 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-[#485756] no-underline transition-colors duration-150 hover:bg-[#e2ebe9] hover:text-[#064d3e] [&.active]:bg-[#075340] [&.active]:text-white [&.active]:font-semibold max-[760px]:flex-row max-[760px]:items-center max-[760px]:gap-2.5 max-[760px]:rounded-lg max-[760px]:px-2.5 max-[760px]:py-2.5 max-[760px]:leading-[1.3] max-[760px]:text-left max-[760px]:text-[#485756] max-[760px]:[&.active]:bg-[#075340] max-[760px]:[&.active]:text-white max-[760px]:[&.active]:font-semibold"
-      (click)="close()"
-      routerLink="/admin/settings"
-      routerLinkActive="active"
-    >
-      <svg class="h-4 w-4 shrink-0 fill-none text-[#6c7c7a] stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.8] group-[.active]:text-white max-[760px]:h-4 max-[760px]:w-4 max-[760px]:group-[.active]:text-white" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
-        <path d="m19.4 15 .1.1 1.3 1-1.5 2.6-1.6-.6a8 8 0 0 1-1.7 1l-.3 1.7h-3l-.3-1.7a8 8 0 0 1-1.7-1l-1.6.6-1.5-2.6 1.3-1a7 7 0 0 1 0-2l-1.3-1 1.5-2.6 1.6.6a8 8 0 0 1 1.7-1l.3-1.7h3l.3 1.7a8 8 0 0 1 1.7 1l1.6-.6 1.5 2.6-1.3 1a7 7 0 0 1-.1 1.9Z" transform="translate(-1.5 -1.5)" />
-      </svg>
-      <span>System Settings</span>
-    </a>
+
   </nav>
 
-  <div class="mt-auto rounded-lg border border-[#e1e9ed] bg-[#f4f7f9] px-2.75 py-3.25">
-    <div class="flex items-center justify-between gap-1">
-      <span class="rl-label text-[#53615f]">MODEL WEIGHTS</span>
-      <strong class="text-xs text-[#06755b]">v3.8 · BioVision</strong>
-    </div>
-    <p class="mt-1.5 rl-helper text-[#687776]">
-      Edge inference live across recycling zones.
-    </p>
-  </div>
 </aside>

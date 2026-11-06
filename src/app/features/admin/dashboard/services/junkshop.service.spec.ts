@@ -20,7 +20,7 @@ describe('JunkshopService', () => {
 
   afterEach(() => httpTestingController.verify());
 
-  it('sends valid active and verified filter values', () => {
+  it('sends valid active filter values', () => {
     service.getDashboardData().subscribe();
 
     const request = httpTestingController.expectOne(
@@ -28,9 +28,9 @@ describe('JunkshopService', () => {
     );
 
     expect(request.request.params.get('is_active')).toBe('1');
-    expect(request.request.params.get('is_verified')).toBe('1');
     expect(request.request.params.get('per_page')).toBe('5');
+    expect(request.request.params.has('is_verified')).toBe(false);
 
-    request.flush({ data: [], summary: { total: 0, active: 0, verified: 0 } });
+    request.flush({ data: [], summary: { total: 0, active: 0 } });
   });
 });

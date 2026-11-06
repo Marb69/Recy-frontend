@@ -11,12 +11,11 @@ import { CommonModule } from '@angular/common';
 export class DashboardStats {
   @Input() activeMaterials = 0;
   @Input() activeJunkshops = 0;
-  @Input() verifiedJunkshops = 0;
+  @Input() inactiveJunkshops = 0;
   @Input() priceRecords: number | null = null;
 
   @Input() materialsLoading = false;
   @Input() junkshopsLoading = false;
-  @Input() verifiedLoading = false;
   @Input() pricesLoading = false;
   @Input() materialsError = '';
   @Input() junkshopsError = '';

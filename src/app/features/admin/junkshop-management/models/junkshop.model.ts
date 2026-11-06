@@ -20,7 +20,6 @@ export interface Junkshop {
   phone: string | null;
   operating_hours: string | null;
   notes: string | null;
-  is_verified: boolean;
   is_active: boolean;
   accepted_materials?: AcceptedMaterial[];
   created_at: string;
@@ -30,12 +29,10 @@ export interface Junkshop {
 export interface JunkshopSummary {
   total: number;
   active: number;
-  verified: number;
 }
 
 export interface JunkshopFilters {
   search?: string;
-  is_verified?: boolean | null;
   is_active?: boolean | null;
   page?: number;
   per_page?: number;
@@ -50,7 +47,6 @@ export interface JunkshopFormData {
   phone?: string | null;
   operating_hours?: string | null;
   notes?: string | null;
-  is_verified?: boolean;
   is_active?: boolean;
   accepted_material_ids?: number[];
 }

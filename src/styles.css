@@ -1,6 +1,7 @@
 @layer theme, base, bootstrap, components, landing-base, utilities;
 
 @import "tailwindcss";
+
 @import "bootstrap/dist/css/bootstrap.min.css" layer(bootstrap);
 @import "./app/features/landing/pages/landing-base.css";
 @import "./app/shared/animations/rl-rise.css";
@@ -314,6 +315,14 @@ thead {
     background: #f0f4f8;
   }
 
+  .rt-action-btn--view {
+    color: #485756;
+  }
+
+  .rt-action-btn--view:hover {
+    background: #f0f4f8;
+  }
+
   .rt-action-btn--danger {
     color: #b03030;
   }
@@ -321,4 +330,22 @@ thead {
   .rt-action-btn--danger:hover {
     background: #ffe8e8;
   }
+
+  .rt-action-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .rt-action-btn:disabled:hover {
+    background: transparent;
+  }
+}
+.auth-page input[type='password']::-ms-reveal,
+.auth-page input[type='password']::-webkit-reveal,
+.auth-page input[type='password']::-webkit-password-reveal-button,
+.auth-page input[type='password']::-webkit-credentials-auto-fill-button {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }

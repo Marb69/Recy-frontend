@@ -74,17 +74,18 @@ describe('IdentifyMaterials', () => {
           category: 'Plastic',
           description: 'A recyclable beverage container.',
           recyclability: 'Commonly recyclable where accepted.',
+          image_url: null,
+          reuse_suggestions: ['Reuse as a storage container.'],
+          disposal_guidance: ['Rinse and dry the bottle.', 'Place it in an accepted recycling stream.'],
+          safety_warnings: ['Do not crush sharp caps.'],
           is_active: true,
           created_at: null,
           updated_at: null,
         },
         reuse_suggestions: ['Reuse as a storage container.'],
-        disposal_guidance: {
-          waste_category: 'Recyclable plastic',
-          preparation_steps: ['Rinse and dry the bottle.'],
-          disposal_instructions: ['Place it in an accepted recycling stream.'],
-          warnings: [],
-        },
+        disposal_guidance: ['Rinse and dry the bottle.', 'Place it in an accepted recycling stream.'],
+        safety_warnings: ['Do not crush sharp caps.'],
+        catalog_candidates: [],
         created_at: '2026-10-26T00:00:00Z',
       },
     });
@@ -99,9 +100,23 @@ describe('IdentifyMaterials', () => {
     expect(fixture.nativeElement.textContent).toContain('Commonly recyclable where accepted.');
   });
 
+  it('sends only one identify request when identify is invoked repeatedly while processing', () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:identify-test');
+    component.validateAndSet(new File(['image-bytes'], 'bottle.png', { type: 'image/png' }));
 
-  it('uses the matched catalog ID and keeps only verified shops accepting that material', () => {
-    component.result = { id: 30, status: 'completed', identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false }, matched_material: { id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic', description: null, recyclability: null, is_active: true, created_at: null, updated_at: null }, reuse_suggestions: [], disposal_guidance: {}, created_at: null };
+    component.identify();
+    component.identify();
+
+    const request = http.expectOne(`${environment.apiUrl}/scans/identify`);
+    expect(request.request.method).toBe('POST');
+    request.flush({ message: 'Identification is temporarily unavailable.' }, { status: 502, statusText: 'Bad Gateway' });
+    expect(component.identifying).toBe(false);
+    expect(component.uploadError).toContain('temporarily unavailable');
+  });
+
+
+  it('uses the matched catalog ID and keeps only shops accepting that material', () => {
+    component.result = { id: 30, status: 'completed', identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false }, matched_material: { id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic', description: null, recyclability: null, image_url: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], is_active: true, created_at: null, updated_at: null }, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], catalog_candidates: [], created_at: null };
     component.manualLocation = '7.448, 125.804';
     component.applyManualLocation();
     const request = http.expectOne((candidate) => candidate.url === environment.apiUrl + '/junkshops/nearby');
@@ -109,16 +124,16 @@ describe('IdentifyMaterials', () => {
     expect(request.request.params.get('latitude')).toBe('7.448');
     expect(request.request.params.get('longitude')).toBe('125.804');
     request.flush({ data: [
-      { id: 1, name: 'Farther verified shop', address: 'Street 1', city: 'Tagum City', province: 'Davao del Norte', latitude: 7.45, longitude: 125.81, is_verified: true, accepted_materials: [{ id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic' }], distance_km: 4.2, prices: [] },
-      { id: 2, name: 'Nearest verified shop', address: 'Street 2', city: 'Tagum City', province: 'Davao del Norte', latitude: 7.45, longitude: 125.81, is_verified: true, accepted_materials: [{ id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic' }], distance_km: 1.1, prices: [] },
-      { id: 3, name: 'Wrong material', address: 'Street 3', city: 'Tagum City', province: 'Davao del Norte', latitude: 7.45, longitude: 125.81, is_verified: true, accepted_materials: [{ id: 8, name: 'Glass', slug: 'glass', category: 'Glass' }], distance_km: 0.5, prices: [] },
-      { id: 4, name: 'Unverified shop', address: 'Street 4', city: 'Tagum City', province: 'Davao del Norte', latitude: 7.45, longitude: 125.81, is_verified: false, accepted_materials: [{ id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic' }], distance_km: 0.2, prices: [] },
+      { id: 1, name: 'Farther shop', address: 'Street 1', city: 'Tagum City', province: 'Davao del Norte', latitude: 7.45, longitude: 125.81, accepted_materials: [{ id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic' }], distance_km: 4.2, prices: [] },
+      { id: 2, name: 'Nearest shop', address: 'Street 2', city: 'Tagum City', province: 'Davao del Norte', latitude: 7.45, longitude: 125.81, accepted_materials: [{ id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic' }], distance_km: 1.1, prices: [] },
+      { id: 3, name: 'Wrong material', address: 'Street 3', city: 'Tagum City', province: 'Davao del Norte', latitude: 7.45, longitude: 125.81, accepted_materials: [{ id: 8, name: 'Glass', slug: 'glass', category: 'Glass' }], distance_km: 0.5, prices: [] },
+      { id: 4, name: 'Closest shop', address: 'Street 4', city: 'Tagum City', province: 'Davao del Norte', latitude: 7.45, longitude: 125.81, accepted_materials: [{ id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic' }], distance_km: 0.2, prices: [] },
     ], meta: { current_page: 1, last_page: 1 } });
-    expect(component.nearbyShops.map((shop) => shop.name)).toEqual(['Nearest verified shop', 'Farther verified shop']);
+    expect(component.nearbyShops.map((shop) => shop.name)).toEqual(['Closest shop', 'Nearest shop', 'Farther shop']);
   });
 
   it('does not query Tagum junkshops for a location outside the supported service area', () => {
-    component.result = { id: 31, status: 'completed', identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false }, matched_material: { id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic', description: null, recyclability: null, is_active: true, created_at: null, updated_at: null }, reuse_suggestions: [], disposal_guidance: {}, created_at: null };
+    component.result = { id: 31, status: 'completed', identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false }, matched_material: { id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic', description: null, recyclability: null, image_url: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], is_active: true, created_at: null, updated_at: null }, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], catalog_candidates: [], created_at: null };
     component.manualLocation = '8.1, 125.8';
     component.applyManualLocation();
     expect(component.nearbyShops).toEqual([]);
@@ -149,7 +164,7 @@ describe('IdentifyMaterials', () => {
   });
 
   it('explains an unmatched scan instead of silently hiding the nearby section', () => {
-    component.result = { id: 32, status: 'completed', identification: { name: 'Mystery item', category: 'Unknown', description: null, confidence: 0.4, is_uncertain: true }, matched_material: null, reuse_suggestions: [], disposal_guidance: {}, created_at: null };
+    component.result = { id: 32, status: 'completed', identification: { name: 'Mystery item', category: 'Unknown', description: null, confidence: 0.4, is_uncertain: true }, matched_material: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], catalog_candidates: [], created_at: null };
     // OnPush: direct assignment must mark the view dirty before change detection runs.
     fixture.componentRef.changeDetectorRef.markForCheck();
     fixture.detectChanges(false);
@@ -158,6 +173,43 @@ describe('IdentifyMaterials', () => {
     expect(text).toContain('No catalog material matched this scan');
     expect(text).toContain('browse the material directory');
     expect(component.result?.matched_material).toBeNull();
+  });
+
+  it('shows catalog descriptions for uncertain predictions and reveals nearby shops after confirmation', () => {
+    const candidate = {
+      id: 13,
+      name: 'Plastic Bottle',
+      slug: 'plastic-bottle',
+      category: 'Plastic',
+      description: 'Used plastic bottles commonly made from PET.',
+      recyclability: 'Depends on local acceptance.',
+      image_url: null,
+      reuse_suggestions: [],
+      disposal_guidance: [],
+      safety_warnings: [],
+      is_active: true,
+      created_at: null,
+      updated_at: null,
+    };
+    component.result = {
+      id: 35,
+      status: 'completed',
+      identification: { name: 'Plastic', category: 'Plastic', description: 'Low confidence prediction.', confidence: 0.3549, is_uncertain: true },
+      matched_material: null,
+      reuse_suggestions: [],
+      disposal_guidance: [],
+      safety_warnings: [],
+      catalog_candidates: [candidate],
+      created_at: null,
+    };
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+
+    expect(fixture.nativeElement.textContent).toContain('Used plastic bottles commonly made from PET.');
+    component.selectCandidate(candidate);
+    fixture.detectChanges(false);
+    expect(component.result?.matched_material?.id).toBe(candidate.id);
+    expect(fixture.nativeElement.textContent).toContain('Nearby junkshops');
   });
 
   it('does not fire the geolocation prompt or a nearby request right after identify succeeds', () => {
@@ -176,9 +228,11 @@ describe('IdentifyMaterials', () => {
         id: 33,
         status: 'completed',
         identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false },
-        matched_material: { id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic', description: null, recyclability: null, is_active: true, created_at: null, updated_at: null },
+        matched_material: { id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic', description: null, recyclability: null, image_url: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], is_active: true, created_at: null, updated_at: null },
         reuse_suggestions: [],
-        disposal_guidance: {},
+        disposal_guidance: [],
+        safety_warnings: [],
+        catalog_candidates: [],
         created_at: null,
       },
     });
@@ -189,7 +243,7 @@ describe('IdentifyMaterials', () => {
   });
 
   it('parses a pasted Google Maps share link as the search location', () => {
-    component.result = { id: 34, status: 'completed', identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false }, matched_material: { id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic', description: null, recyclability: null, is_active: true, created_at: null, updated_at: null }, reuse_suggestions: [], disposal_guidance: {}, created_at: null };
+    component.result = { id: 34, status: 'completed', identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false }, matched_material: { id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic', description: null, recyclability: null, image_url: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], is_active: true, created_at: null, updated_at: null }, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], catalog_candidates: [], created_at: null };
     component.manualLocation = 'https://www.google.com/maps/place/Tagum/@7.4480,125.8040,15z/data=!3m1!4b1';
     component.applyManualLocation();
 
@@ -211,7 +265,7 @@ describe('IdentifyMaterials', () => {
   it('hides the "What you’ll see here" explainer once a result exists', () => {
     expect(fixture.nativeElement.textContent).toContain('What you’ll see here');
 
-    component.result = { id: 35, status: 'completed', identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false }, matched_material: null, reuse_suggestions: [], disposal_guidance: {}, created_at: null };
+    component.result = { id: 35, status: 'completed', identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false }, matched_material: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], catalog_candidates: [], created_at: null };
     // OnPush: direct assignment must mark the view dirty before change detection runs.
     fixture.componentRef.changeDetectorRef.markForCheck();
     fixture.detectChanges(false);

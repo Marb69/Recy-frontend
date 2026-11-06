@@ -24,6 +24,9 @@
   justify-content: space-between;
   gap: 1rem;
 }
+.nearby-heading-row > div:first-child {
+  min-width: 0;
+}
 .nearby-eyebrow {
   margin: 0 0 0.25rem;
   color: #00714d;
@@ -120,53 +123,52 @@
 }
 .nearby-cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
-  margin-top: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1rem;
+  margin-top: 1.25rem;
 }
 .nearby-card {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  padding: 1rem;
+  padding: 1.125rem;
   border: 1px solid #e1e8e4;
-  border-radius: 1rem;
+  border-radius: 1.125rem;
   background: #fff;
 }
 .nearby-shop-heading {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.8rem;
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+.nearby-shop-heading > div {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 .nearby-shop-heading h3 {
   margin: 0;
   color: #003527;
+  overflow-wrap: anywhere;
 }
 .nearby-shop-heading p {
   margin: 0.25rem 0 0;
   color: #58645e;
   font-size: 0.8125rem;
   line-height: 1.45;
-}
-.nearby-verified {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
-  border: 1px solid #c8eedc;
-  border-radius: 999px;
-  background: #c9f7e7;
-  color: #087457;
-  font-size: 0.75rem;
-  font-weight: 600;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 .nearby-shop-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.7rem 1rem;
-  margin-top: 0.7rem;
+  margin-top: 0.85rem;
+  color: #65716b;
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 .nearby-shop-meta p {
   margin: 0;
@@ -175,10 +177,11 @@
   line-height: 1.4;
 }
 .nearby-price {
-  margin: 0.7rem 0 0;
+  margin: 0.9rem 0 0;
   color: #244238;
   font-size: 0.8125rem;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 .nearby-price strong {
   display: block;
@@ -197,10 +200,37 @@
 .nearby-card-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.6rem;
+  align-items: stretch;
+  gap: 0.625rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
 }
 .nearby-link,
+.nearby-route-button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 2.75rem;
+  flex: 1 1 8rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #006c49;
+  border-radius: 0.75rem;
+  color: #006c49;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.nearby-link,
+.nearby-route-button {
+  background: #fff;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
 .nearby-message a {
   color: #006c49;
   font-size: 0.8125rem;
@@ -208,25 +238,16 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.nearby-link:hover,
+.nearby-route-button:hover {
+  border-color: #00563b;
+  background: #f0f8f4;
+}
 .nearby-location-button:focus-visible,
 .nearby-retry:focus-visible,
 .nearby-route-button:focus-visible {
   outline: 2px solid #006c49;
   outline-offset: 2px;
-}
-.nearby-route-button {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1rem;
-  border: 1px solid #006c49;
-  border-radius: 0.75rem;
-  background: white;
-  color: #006c49;
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 .nearby-link:focus-visible,
 .nearby-message a:focus-visible,
@@ -240,4 +261,62 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 0.4rem;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+@media (min-width: 40rem) and (max-width: 63.999rem) {
+  .nearby-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .nearby-section {
+    padding: 1.5rem;
+  }
+  .nearby-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.125rem;
+  }
+  .nearby-card {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 39.999rem) {
+  .nearby-section {
+    padding: 1rem;
+  }
+  .nearby-heading-row {
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+  .nearby-location-actions {
+    width: 100%;
+    align-items: stretch;
+  }
+  .nearby-location-button {
+    width: 100%;
+  }
+  .nearby-manual-location {
+    align-items: stretch;
+  }
+  .nearby-manual-location label,
+  .nearby-manual-location button {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .nearby-shop-heading {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .nearby-card-links {
+    flex-direction: column;
+  }
+  .nearby-link,
+  .nearby-route-button {
+    width: 100%;
+    flex-basis: auto;
+  }
 }

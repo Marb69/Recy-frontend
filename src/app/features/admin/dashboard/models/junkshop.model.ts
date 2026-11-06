@@ -21,7 +21,6 @@ export interface Junkshop {
   phone: string | null;
   operating_hours: string | null;
   notes: string | null;
-  is_verified: boolean;
   is_active: boolean;
   accepted_materials?: AcceptedMaterial[];
   created_at: string | null;

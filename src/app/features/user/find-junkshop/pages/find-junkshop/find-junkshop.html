@@ -29,7 +29,7 @@
     <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 id="search-title" class="text-h2 text-[#003527]">Search and narrow your options</h2>
-        <p class="mt-1 text-xs sm:text-sm leading-5 text-[#404944]">Choose a material to find nearby verified shops that accept it.</p>
+        <p class="mt-1 text-xs sm:text-sm leading-5 text-[#404944]">Choose a material to find nearby shops that accept it.</p>
       </div>
       <span class="inline-flex w-fit items-center gap-2 rounded-full bg-[#F0F4F8] px-3 py-1.5 text-xs font-semibold text-[#404944]">
         <svg class="h-3.5 w-3.5 text-[#00714D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -142,13 +142,13 @@
           <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0F8F4] text-[#006C49]" aria-hidden="true">
             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
           </span>
-          <h3 class="mt-3 text-h4 text-[#003527]">No verified junkshops found nearby</h3>
-          <p class="mt-1 text-xs sm:text-sm leading-5 text-[#65716B]">No verified shops within 10 km of your location accept this material yet. Try another material, or move to an area closer to a junkshop.</p>
+          <h3 class="mt-3 text-h4 text-[#003527]">No junkshops found nearby</h3>
+          <p class="mt-1 text-xs sm:text-sm leading-5 text-[#65716B]">No shops within 10 km of your location accept this material yet. Try another material, or move to an area closer to a junkshop.</p>
         </article>
       } @else if (shops().length === 0) {
         <article class="rounded-3xl border border-dashed border-[#D4E1DA] bg-white/70 p-4 sm:p-6 text-center" role="status">
           <h3 class="text-h4 text-[#003527]">Choose a material to see real junkshops</h3>
-          <p class="mt-1 text-xs sm:text-sm leading-5 text-[#65716B]">Pick the material you want to recycle above. RecycLens will search verified shops near your current location and list them here with prices and contact details.</p>
+          <p class="mt-1 text-xs sm:text-sm leading-5 text-[#65716B]">Pick the material you want to recycle above. RecycLens will search shops near your current location and list them here with prices and contact details.</p>
         </article>
       } @else if (visibleShops().length === 0) {
         <article class="rounded-3xl border border-[#E4E9ED] bg-white p-4 sm:p-6 text-center shadow-[0_4px_20px_rgba(23,28,31,0.025)]" role="status">
@@ -169,12 +169,6 @@
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-2">
                     <h3 class="text-h4 text-[#003527]">{{ shop.name }}</h3>
-                    @if (shop.is_verified) {
-                      <span class="inline-flex items-center gap-1 rounded-full bg-[#F0F8F4] px-2.5 py-0.5 text-xs font-semibold text-[#006C49]">
-                        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-                        Verified
-                      </span>
-                    }
                     @if (distanceLabel(shop)) {
                       <span class="inline-flex items-center gap-1 rounded-full bg-[#F0F4F8] px-2.5 py-0.5 text-xs font-semibold text-[#404944]">{{ distanceLabel(shop) }}</span>
                     }
@@ -237,7 +231,7 @@
         <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F0F8F4] px-2.5 py-1 text-xs font-bold text-[#006C49]"><span class="h-1.5 w-1.5 rounded-full bg-[#006C49]"></span>Tagum City</span>
       </div>
       <app-junkshop-map
-        [shops]="visibleShops()"
+        [shops]="shops()"
         [loading]="nearbyLoading()"
         [errorMessage]="nearbyError()"
         [searched]="nearbySearched()"
@@ -258,5 +252,5 @@
   </section>
 
   <!-- Data source disclosure -->
-  <p class="text-center text-xs leading-5 text-[#65716B]">Junkshop cards and map markers are loaded live from the RecycLens nearby search, using your current location and the material you selected. Distances, verification status, prices, and hours come from the RecycLens records and update as new data is added.</p>
+  <p class="text-center text-xs leading-5 text-[#65716B]">Junkshop cards and map markers are loaded live from the RecycLens nearby search, using your current location and the material you selected. Distances, prices, and hours come from the RecycLens records and update as new data is added.</p>
 </div>

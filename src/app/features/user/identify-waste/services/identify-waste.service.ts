@@ -26,7 +26,9 @@ export class IdentifyWasteService {
           || !validConfidence
           || typeof identification.is_uncertain !== 'boolean'
           || !Array.isArray(response.data.reuse_suggestions)
-          || !response.data.disposal_guidance
+          || !Array.isArray(response.data.disposal_guidance)
+          || !Array.isArray(response.data.safety_warnings)
+          || !Array.isArray(response.data.catalog_candidates)
         ) {
           throw new Error('The identification response was incomplete. Please try again.');
         }

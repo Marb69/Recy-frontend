@@ -38,16 +38,16 @@
       <p class="rl-helper text-[#788582]">{{ inactiveShopsCount() }} inactive</p>
     </div>
 
-    <!-- Verified partners -->
+    <!-- Inactive shops -->
     <div class="rounded-2xl bg-white border border-[#e8efef] shadow-[0_2px_10px_rgb(25_51_62/3%)] p-5">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="rl-label text-[#485756]">VERIFIED PARTNERS</h3>
-        <span class="w-8 h-8 rounded-full bg-[#e6f3ec] text-[#087457] flex items-center justify-center">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        <h3 class="rl-label text-[#485756]">INACTIVE SHOPS</h3>
+        <span class="w-8 h-8 rounded-full bg-[#f0f2f4] text-[#687776] flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
         </span>
       </div>
-      <div class="text-stat text-[#143d35] mb-2">{{ summary().verified }}</div>
-      <p class="rl-helper text-[#788582]">{{ pendingVerificationCount() }} awaiting verification</p>
+      <div class="text-stat text-[#143d35] mb-2">{{ inactiveShopsCount() }}</div>
+      <p class="rl-helper text-[#788582]">Hidden from public search</p>
     </div>
   </div>
 
@@ -68,14 +68,6 @@
         <option value="">Status: All status</option>
         <option value="active">Active</option>
         <option value="inactive">Inactive</option>
-      </select>
-      <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#687776] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-    </div>
-    <div class="relative sm:w-[180px]">
-      <select (change)="onVerificationFilterChange($event)" class="cursor-pointer w-full appearance-none pl-3 pr-9 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-sm text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457]">
-        <option value="">Verification: All</option>
-        <option value="verified">Verified</option>
-        <option value="pending">Pending</option>
       </select>
       <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#687776] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
     </div>
@@ -104,7 +96,6 @@
           <div class="min-w-0">
             <div class="font-semibold text-[#143d35] flex items-center gap-1.5 mb-0.5">
               <span class="truncate">{{ shop.name }}</span>
-              <span *ngIf="shop.is_verified" class="inline-flex items-center px-1.5 py-0.5 rounded text-[13px] font-semibold bg-[#e6f3ec] text-[#087457] shrink-0">Verified</span>
             </div>
             <div class="rt-secondary truncate">{{ shop.address }} <span *ngIf="shop.barangay">({{ shop.barangay }})</span></div>
           </div>
@@ -136,10 +127,7 @@
 
         <!-- Status -->
         <td class="rt-td">
-          <span [class]="shop.is_active ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[13px] font-semibold bg-[#e6f3ec] text-[#087457]' : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[13px] font-semibold bg-[#fef2f2] text-[#b03030]'">
-            <span class="w-1.5 h-1.5 rounded-full" [class.bg-[#087457]]="shop.is_active" [class.bg-[#b03030]]="!shop.is_active"></span>
-            {{ shop.is_active ? 'Active' : 'Inactive' }}
-          </span>
+          <app-status-badge [isActive]="shop.is_active"></app-status-badge>
         </td>
 
         <!-- Actions -->
@@ -148,7 +136,14 @@
             <button (click)="openEditModal(shop)" title="Edit junkshop" class="rt-action-btn rt-action-btn--edit" aria-label="Edit junkshop">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
-            <button (click)="deleteJunkshop(shop)" title="Deactivate junkshop" class="rt-action-btn rt-action-btn--danger" aria-label="Deactivate junkshop">
+            <button
+              type="button"
+              (click)="setJunkshopInactive(shop)"
+              [disabled]="!shop.is_active"
+              [title]="shop.is_active ? 'Deactivate junkshop' : 'Junkshop is already inactive'"
+              [attr.aria-label]="shop.is_active ? 'Deactivate junkshop' : 'Junkshop is already inactive'"
+              [class.rt-action-btn--disabled]="!shop.is_active"
+              class="rt-action-btn rt-action-btn--danger disabled:cursor-not-allowed disabled:opacity-45">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             </button>
           </div>
@@ -163,13 +158,10 @@
           <div class="min-w-0">
             <div class="font-semibold text-[#143d35] flex items-center gap-1.5">
               <span class="break-words">{{ shop.name }}</span>
-              <span *ngIf="shop.is_verified" class="inline-flex items-center px-1.5 py-0.5 rounded text-[13px] font-semibold bg-[#e6f3ec] text-[#087457] shrink-0">Verified</span>
             </div>
             <div class="rt-secondary">{{ shop.address }} <span *ngIf="shop.barangay">({{ shop.barangay }})</span></div>
           </div>
-          <span [class]="shop.is_active ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[13px] font-semibold bg-[#e6f3ec] text-[#087457] shrink-0' : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[13px] font-semibold bg-[#fef2f2] text-[#b03030] shrink-0'">
-            {{ shop.is_active ? 'Active' : 'Inactive' }}
-          </span>
+          <app-status-badge class="shrink-0" [isActive]="shop.is_active"></app-status-badge>
         </div>
         <div class="text-[15px] text-[#485756] mb-1"><strong>Phone:</strong> {{ shop.phone || 'N/A' }}</div>
         <div class="text-[15px] text-[#485756] mb-1"><strong>Hours:</strong> {{ shop.operating_hours || 'N/A' }}</div>
@@ -188,7 +180,6 @@
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#f0f2f4]">
           <button (click)="openEditModal(shop)" class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#dde6ed] text-[#485756] text-sm font-semibold hover:bg-[#f0f2f4]">Edit</button>
-          <button (click)="deleteJunkshop(shop)" class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#f5d0d0] text-[#b03030] text-sm font-semibold hover:bg-[#ffe8e8]">Deactivate</button>
         </div>
       </div>
     </ng-template>
@@ -280,42 +271,54 @@
           <p *ngIf="formErrors()['operating_hours']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['operating_hours'] }}</p>
         </div>
 
-        <!-- Coordinates -->
-        <div>
-          <label class="block text-sm font-semibold text-[#143d35] mb-1">Latitude</label>
-          <input 
-            type="number" 
-            step="any"
-            [(ngModel)]="formData().latitude" 
-            name="latitude"
-            class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] text-sm focus:outline-none focus:border-[#087457]"
-            placeholder="7.4478"
-          />
+        <!-- Location -->
+        <section class="sm:col-span-2" aria-labelledby="junkshop-location-heading">
+          <div class="mb-2">
+            <h3 id="junkshop-location-heading" class="block text-sm font-semibold text-[#143d35]">Location *</h3>
+            <p class="rl-helper text-[#687776] mt-1">Search for an address or click the map to place a pin. Drag the pin to fine-tune its position.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 mb-3">
+            <input
+              type="search"
+              [value]="locationSearchQuery()"
+              (input)="onLocationSearchInput($event)"
+              (keydown.enter)="$event.preventDefault(); searchLocation()"
+              class="min-w-0 flex-1 px-3 py-2 rounded-lg border border-[#dde6ed] text-sm focus:outline-none focus:border-[#087457]"
+              placeholder="Search an address or place in Tagum City"
+              aria-label="Search map location"
+            />
+            <button type="button" (click)="searchLocation()" [disabled]="locationSearchLoading()" class="cursor-pointer px-4 py-2 rounded-lg border border-[#dde6ed] text-sm font-semibold text-[#075340] hover:bg-[#f8fafb] disabled:opacity-50">
+              {{ locationSearchLoading() ? 'Searching...' : 'Search' }}
+            </button>
+          </div>
+          <p *ngIf="locationSearchError()" class="rl-helper text-[#b03030] mb-2" role="status">{{ locationSearchError() }}</p>
+          <div #locationMap class="junkshop-location-map rounded-xl border border-[#dde6ed]" role="application" aria-label="Map for selecting junkshop location"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+            <div>
+              <label for="junkshop-latitude" class="block text-xs font-semibold text-[#687776] mb-1">Latitude</label>
+              <input id="junkshop-latitude" type="number" step="any" [ngModel]="formData().latitude ?? ''" name="latitude" readonly aria-readonly="true" class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] bg-[#f8fafb] text-sm text-[#485756]" placeholder="Select a point on the map" />
+            </div>
+            <div>
+              <label for="junkshop-longitude" class="block text-xs font-semibold text-[#687776] mb-1">Longitude</label>
+              <input id="junkshop-longitude" type="number" step="any" [ngModel]="formData().longitude ?? ''" name="longitude" readonly aria-readonly="true" class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] bg-[#f8fafb] text-sm text-[#485756]" placeholder="Select a point on the map" />
+            </div>
+          </div>
+          <p *ngIf="formErrors()['location']" class="rl-helper text-[#b03030] mt-2" role="alert">{{ formErrors()['location'] }}</p>
           <p *ngIf="formErrors()['latitude']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['latitude'] }}</p>
-        </div>
-
-        <div>
-          <label class="block text-sm font-semibold text-[#143d35] mb-1">Longitude</label>
-          <input 
-            type="number" 
-            step="any"
-            [(ngModel)]="formData().longitude" 
-            name="longitude"
-            class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] text-sm focus:outline-none focus:border-[#087457]"
-            placeholder="125.8090"
-          />
           <p *ngIf="formErrors()['longitude']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['longitude'] }}</p>
-        </div>
+        </section>
 
-        <!-- Toggles: Verified & Active -->
-        <div class="sm:col-span-2 flex items-center gap-6 pt-2">
+        <!-- Toggle: Active status -->
+        <div *ngIf="modalMode() === 'edit'" class="sm:col-span-2 flex items-center justify-between gap-6 rounded-xl border border-[#e8efef] bg-[#f8fafb] p-4">
+          <div>
+            <p class="text-sm font-semibold text-[#143d35]">Junkshop status</p>
+            <p class="rl-helper text-[#687776]">{{ formData().is_active ? 'Visible in the public Find Junkshop feature.' : 'Hidden from the public Find Junkshop feature.' }}</p>
+          </div>
           <label class="cursor-pointer inline-flex items-center gap-2 text-sm font-semibold text-[#143d35]">
-            <input type="checkbox" [(ngModel)]="formData().is_verified" name="is_verified" class="w-4 h-4 rounded text-[#087457] focus:ring-[#087457]"/>
-            Verified Partner
-          </label>
-          <label class="cursor-pointer inline-flex items-center gap-2 text-sm font-semibold text-[#143d35]">
-            <input type="checkbox" [(ngModel)]="formData().is_active" name="is_active" class="w-4 h-4 rounded text-[#087457] focus:ring-[#087457]"/>
-            Active Status
+            <input type="checkbox" [(ngModel)]="formData().is_active" name="is_active" [disabled]="submitting()" class="w-4 h-4 rounded text-[#087457] focus:ring-[#087457] disabled:cursor-not-allowed"/>
+            {{ formData().is_active ? 'Active' : 'Inactive' }}
           </label>
         </div>
 

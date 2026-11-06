@@ -12,14 +12,11 @@ export class JunkshopManagementService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/admin/junkshops`;
 
-  getJunkshops(filters: JunkshopFilters = {}): Observable<PaginatedResponse<Junkshop> & { summary?: { total: number; active: number; verified: number } }> {
+  getJunkshops(filters: JunkshopFilters = {}): Observable<PaginatedResponse<Junkshop> & { summary?: { total: number; active: number } }> {
     let params = new HttpParams();
 
     if (filters.search) {
       params = params.set('search', filters.search);
-    }
-    if (filters.is_verified !== undefined && filters.is_verified !== null) {
-      params = params.set('is_verified', String(filters.is_verified));
     }
     if (filters.is_active !== undefined && filters.is_active !== null) {
       params = params.set('is_active', String(filters.is_active));
@@ -31,7 +28,7 @@ export class JunkshopManagementService {
     const perPage = Math.min(filters.per_page || 10, 50);
     params = params.set('per_page', String(perPage));
 
-    return this.http.get<PaginatedResponse<Junkshop> & { summary?: { total: number; active: number; verified: number } }>(this.apiUrl, { params });
+    return this.http.get<PaginatedResponse<Junkshop> & { summary?: { total: number; active: number } }>(this.apiUrl, { params });
   }
 
   create(data: JunkshopFormData): Observable<{ message: string; data: Junkshop }> {

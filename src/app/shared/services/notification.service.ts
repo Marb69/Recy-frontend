@@ -1,5 +1,4 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable, signal } from '@angular/core';
 
 export interface Notification {
   id: string;
@@ -12,41 +11,56 @@ export interface Notification {
   providedIn: 'root',
 })
 export class NotificationService {
-  private readonly notificationsSubject = new BehaviorSubject<Notification[]>([]);
-  readonly notifications$ = this.notificationsSubject.asObservable();
+  private readonly notificationsSignal = signal<Notification[]>([]);
+  readonly notifications = this.notificationsSignal.asReadonly();
 
   private idCounter = 0;
 
-  show(message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info', duration = 4000): void {
+  show(message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info', duration?: number): void {
     const id = `notification-${++this.idCounter}`;
-    const notification: Notification = { id, message, type, duration };
+    
+    const defaultDurations = {
+      success: 3000,
+      error: 5000,
+      warning: 4000,
+      info: 3000,
+    };
+    const finalDuration = duration ?? defaultDurations[type];
 
-    const current = this.notificationsSubject.value;
-    this.notificationsSubject.next([...current, notification]);
+    const notification: Notification = { id, message, type, duration: finalDuration };
 
-    if (duration > 0) {
-      setTimeout(() => this.remove(id), duration);
+    this.notificationsSignal.update((current) => {
+      // Prevent duplicate active notifications with same message and type
+      if (current.some((n) => n.message === message && n.type === type)) {
+        return current;
+      }
+      return [...current, notification];
+    });
+
+    if (finalDuration > 0) {
+      setTimeout(() => {
+        this.remove(id);
+      }, finalDuration);
     }
   }
 
-  success(message: string, duration = 4000): void {
+  success(message: string, duration?: number): void {
     this.show(message, 'success', duration);
   }
 
-  error(message: string, duration = 5000): void {
+  error(message: string, duration?: number): void {
     this.show(message, 'error', duration);
   }
 
-  info(message: string, duration = 4000): void {
+  info(message: string, duration?: number): void {
     this.show(message, 'info', duration);
   }
 
-  warning(message: string, duration = 4000): void {
+  warning(message: string, duration?: number): void {
     this.show(message, 'warning', duration);
   }
 
   remove(id: string): void {
-    const current = this.notificationsSubject.value;
-    this.notificationsSubject.next(current.filter((n) => n.id !== id));
+    this.notificationsSignal.update((current) => current.filter((n) => n.id !== id));
   }
 }

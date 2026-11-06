@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { MaterialService } from '../../services/material.service';
@@ -11,7 +12,7 @@ describe('Dashboard', () => {
   let fixture: ComponentFixture<Dashboard>;
   const materialService = { getAll: vi.fn(() => of([])) };
   const junkshopService = {
-    getDashboardData: vi.fn(() => of({ data: [], summary: { total: 0, active: 0, verified: 0 } })),
+    getDashboardData: vi.fn(() => of({ data: [], summary: { total: 0, active: 0 } })),
   };
   const priceService = { getRecent: vi.fn(() => of({ data: [], meta: { total: 0 } })) };
 
@@ -19,6 +20,7 @@ describe('Dashboard', () => {
     await TestBed.configureTestingModule({
       imports: [Dashboard],
       providers: [
+        provideRouter([]),
         { provide: MaterialService, useValue: materialService },
         { provide: JunkshopService, useValue: junkshopService },
         { provide: MaterialPriceService, useValue: priceService },

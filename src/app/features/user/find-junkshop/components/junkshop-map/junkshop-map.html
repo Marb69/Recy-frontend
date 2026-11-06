@@ -1,5 +1,5 @@
 <div class="map-surface">
-  <div #mapHost class="junkshop-map" role="application" aria-label="Interactive OpenStreetMap showing nearby verified junkshops. Use the plus and minus buttons to zoom, drag to pan, and select a marker for shop details." tabindex="0"></div>
+  <div #mapHost class="junkshop-map" role="application" aria-label="Interactive OpenStreetMap showing nearby junkshops. Use the plus and minus buttons to zoom, drag to pan, and select a marker for shop details." tabindex="0"></div>
 
   @if (tilesUnavailable()) {
     <div class="map-tile-notice" role="status">Map tiles are temporarily unavailable. Try again in a moment.</div>
@@ -10,7 +10,7 @@
       <div class="map-selection-icon" aria-hidden="true">
         <svg class="map-loading-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".2"/><path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
       </div>
-      <div class="map-selection-copy"><p class="map-selection-title">Finding nearby junkshops</p><p>Loading verified locations for the selected material…</p></div>
+      <div class="map-selection-copy"><p class="map-selection-title">Finding nearby junkshops</p><p>Loading locations for the selected material…</p></div>
     } @else if (errorMessage) {
       <div class="map-selection-icon map-state-error" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>
@@ -20,21 +20,28 @@
       <div class="map-selection-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       </div>
-      <div class="map-selection-copy"><p class="map-selection-title">No mappable junkshops found</p><p>No verified shops accepting this material were found nearby with valid coordinates.</p></div>
+      <div class="map-selection-copy"><p class="map-selection-title">No mappable junkshops found</p><p>No matching shops with valid coordinates were returned.</p></div>
     } @else if (selectedShop(); as shop) {
       <div class="map-selection-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
       </div>
       <div class="map-selection-copy">
-        <p class="map-selection-title">{{ shop.name }} <span>{{ shop.is_verified ? 'Verified' : 'Unverified' }}</span></p>
+        <p class="map-selection-title">{{ shop.name }}@if (shop.id === nearestShopId) { <span>Nearest destination</span> }</p>
         <p>{{ shop.address }}@if (shop.barangay) {, {{ shop.barangay }}}@if (shop.city) {, {{ shop.city }}}</p>
+        @if (shop.id === nearestShopId) {
+          @if (userLocation) {
+            <button type="button" class="mt-2 inline-flex min-h-9 items-center rounded-lg bg-[#006C49] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#00563B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]" (click)="openNearestRoute()">View Route in Google Maps</button>
+          } @else {
+            <p class="mt-1">Allow location access to open directions to the nearest shop.</p>
+          }
+        }
       </div>
     } @else if (validMarkerCount() > 0) {
       <div class="map-selection-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
       </div>
       <div class="map-selection-copy">
-        <p class="map-selection-title">{{ validMarkerCount() }} verified {{ validMarkerCount() === 1 ? 'junkshop' : 'junkshops' }} nearby</p>
+        <p class="map-selection-title">{{ validMarkerCount() }} {{ validMarkerCount() === 1 ? 'junkshop' : 'junkshops' }} nearby</p>
         <p>Select a marker to view the shop’s available details.</p>
       </div>
     } @else {
@@ -47,6 +54,6 @@
 </div>
 
 <div class="map-legend">
-  <span><i class="map-legend-marker" aria-hidden="true"></i>Verified junkshops from RecycLens</span>
+  <span><i class="map-legend-marker" aria-hidden="true"></i>Junkshops from RecycLens</span>
   <span>Tagum City, Davao del Norte</span>
 </div>

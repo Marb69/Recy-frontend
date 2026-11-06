@@ -13,8 +13,7 @@ export class JunkshopService {
   getDashboardData() {
     const params = new HttpParams()
       .set('per_page', 5)
-      .set('is_active', '1')
-      .set('is_verified', '1');
+      .set('is_active', '1');
 
     return this.http.get<JunkshopDashboardResponse>(
       this.apiUrl,

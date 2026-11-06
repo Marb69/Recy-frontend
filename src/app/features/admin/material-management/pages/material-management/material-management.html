@@ -29,16 +29,16 @@
       All Materials
     </button>
     <button 
-      *ngFor="let category of categories"
-      (click)="onCategoryFilter(category)"
-      [class.bg-[#075340]]="selectedCategory() === category"
-      [class.text-white]="selectedCategory() === category"
-      [class.bg-white]="selectedCategory() !== category"
-      [class.text-[#173f36]]="selectedCategory() !== category"
-      [class.border]="selectedCategory() !== category"
-      [class.border-[#e8efef]]="selectedCategory() !== category"
+      *ngFor="let category of categories()"
+      (click)="onCategoryFilter(category.name)"
+      [class.bg-[#075340]]="selectedCategory() === category.name"
+      [class.text-white]="selectedCategory() === category.name"
+      [class.bg-white]="selectedCategory() !== category.name"
+      [class.text-[#173f36]]="selectedCategory() !== category.name"
+      [class.border]="selectedCategory() !== category.name"
+      [class.border-[#e8efef]]="selectedCategory() !== category.name"
       class="cursor-pointer rounded-lg text-sm font-semibold px-4 py-2 transition-colors">
-      {{ category }}
+      {{ category.name }}
     </button>
   </div>
 
@@ -113,15 +113,25 @@
         <td class="rt-td text-center">
           <div class="flex items-center justify-center gap-2">
             <button 
+              (click)="openViewModal(material)"
+              title="View material"
+              class="rt-action-btn rt-action-btn--view" 
+              aria-label="View material details">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button 
               (click)="openEditModal(material)"
               title="Edit material"
               class="rt-action-btn rt-action-btn--edit" aria-label="Edit material">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
             <button 
-              (click)="deleteMaterial(material)"
-              title="Deactivate material"
-              class="rt-action-btn rt-action-btn--danger" aria-label="Deactivate material">
+              (click)="deactivateMaterial(material)"
+              [disabled]="!material.is_active"
+              [title]="material.is_active ? 'Deactivate material' : 'Material is already inactive'"
+              [attr.aria-label]="material.is_active ? 'Deactivate material' : 'Material is already inactive'"
+              [class.rt-action-btn--disabled]="!material.is_active"
+              class="rt-action-btn rt-action-btn--danger disabled:cursor-not-allowed disabled:opacity-45">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             </button>
           </div>
@@ -145,13 +155,19 @@
         </div>
         <div class="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-[#f0f2f4]">
           <button
+            (click)="openViewModal(material)"
+            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#dde6ed] text-[#485756] text-sm font-semibold hover:bg-[#f0f4f8]"
+            aria-label="View material details">View</button>
+          <button
             (click)="openEditModal(material)"
             class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#dde6ed] text-[#087457] text-sm font-semibold hover:bg-[#f0f4f8]"
             aria-label="Edit material">Edit</button>
           <button
-            (click)="deleteMaterial(material)"
-            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#f5d0d0] text-[#b03030] text-sm font-semibold hover:bg-[#ffe8e8]"
-            aria-label="Deactivate material">Deactivate</button>
+            (click)="deactivateMaterial(material)"
+            [disabled]="!material.is_active"
+            [title]="material.is_active ? 'Deactivate material' : 'Material is already inactive'"
+            [attr.aria-label]="material.is_active ? 'Deactivate material' : 'Material is already inactive'"
+            class="cursor-pointer px-3 py-1.5 rounded-lg border border-[#f5d0d0] text-[#b03030] text-sm font-semibold hover:bg-[#ffe8e8] disabled:cursor-not-allowed disabled:opacity-45">Deactivate</button>
         </div>
       </div>
     </ng-template>
@@ -213,12 +229,13 @@
         <div>
           <label class="block text-sm font-semibold text-[#172a2a] mb-2">Category</label>
           <select 
-            [(ngModel)]="formData().category"
+            [(ngModel)]="formData().category_id"
             class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] text-sm text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition">
-            <option [value]="null">Select a category</option>
-            <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            <option [ngValue]="null">Select a category</option>
+            <option *ngFor="let cat of categories()" [ngValue]="cat.id">{{ cat.name }}</option>
+            <option *ngIf="editingMaterial()?.category_id && !categories().some(c => c.id === editingMaterial()?.category_id)" [ngValue]="editingMaterial()?.category_id">{{ editingMaterial()?.category }} (inactive)</option>
           </select>
-          <p *ngIf="formErrors()['category']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['category'] }}</p>
+          <p *ngIf="formErrors()['category_id']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['category_id'] }}</p>
         </div>
 
         <!-- Description -->
@@ -271,18 +288,136 @@
           <p *ngIf="formErrors()['image']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['image'] }}</p>
         </div>
 
-        <!-- Active status -->
-        <div class="flex items-center gap-2">
-          <input 
-            type="checkbox"
-            [(ngModel)]="formData().is_active"
-            id="is_active"
-            class="w-4 h-4 rounded border border-[#dde6ed] cursor-pointer"
-          />
-          <label for="is_active" class="text-sm text-[#172a2a] cursor-pointer">
-            Active material
-          </label>
+        <!-- Guidance: Reuse Suggestions -->
+        <div>
+          <label class="block text-sm font-semibold text-[#172a2a] mb-2">Reuse Suggestions</label>
+          <div class="space-y-2">
+            @for (entry of formData().reuse_suggestions; track $index) {
+              <div class="flex items-center gap-2">
+                <input
+                  type="text"
+                  [value]="entry"
+                  (input)="updateGuidanceEntry('reuse_suggestions', $index, $event)"
+                  placeholder="e.g. Repurpose as drawer organizers"
+                  [attr.aria-label]="'Reuse suggestion ' + ($index + 1)"
+                  class="flex-1 px-3 py-2.5 rounded-lg border border-[#dde6ed] text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition"
+                />
+                <button
+                  type="button"
+                  (click)="removeGuidanceEntry('reuse_suggestions', $index)"
+                  [disabled]="formData().reuse_suggestions.length <= 1"
+                  [attr.aria-label]="'Remove reuse suggestion ' + ($index + 1)"
+                  class="cursor-pointer p-2 rounded-lg border border-[#dde6ed] text-[#b03030] hover:bg-[#fdf1f1] transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </div>
+            }
+          </div>
+          @if (formData().reuse_suggestions.length < maxGuidanceEntries) {
+            <button
+              type="button"
+              (click)="addGuidanceEntry('reuse_suggestions')"
+              class="cursor-pointer mt-2 px-3 py-1.5 rounded-lg border border-[#dde6ed] text-sm font-semibold text-[#087457] hover:bg-[#f0f4f8] transition-colors">
+              + Add Suggestion
+            </button>
+          }
+          @if (guidanceError('reuse_suggestions')) {
+            <p class="rl-helper text-[#b03030] mt-1">{{ guidanceError('reuse_suggestions') }}</p>
+          }
         </div>
+
+        <!-- Guidance: Disposal Guidance -->
+        <div>
+          <label class="block text-sm font-semibold text-[#172a2a] mb-2">Disposal Guidance</label>
+          <div class="space-y-2">
+            @for (entry of formData().disposal_guidance; track $index) {
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 shrink-0 rounded-full bg-[#e7f4ef] text-[#087457] text-xs font-semibold flex items-center justify-center">
+                  {{ $index + 1 }}
+                </span>
+                <input
+                  type="text"
+                  [value]="entry"
+                  (input)="updateGuidanceEntry('disposal_guidance', $index, $event)"
+                  placeholder="e.g. Rinse and flatten before recycling"
+                  [attr.aria-label]="'Disposal step ' + ($index + 1)"
+                  class="flex-1 px-3 py-2.5 rounded-lg border border-[#dde6ed] text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition"
+                />
+                <button
+                  type="button"
+                  (click)="removeGuidanceEntry('disposal_guidance', $index)"
+                  [disabled]="formData().disposal_guidance.length <= 1"
+                  [attr.aria-label]="'Remove disposal step ' + ($index + 1)"
+                  class="cursor-pointer p-2 rounded-lg border border-[#dde6ed] text-[#b03030] hover:bg-[#fdf1f1] transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </div>
+            }
+          </div>
+          @if (formData().disposal_guidance.length < maxGuidanceEntries) {
+            <button
+              type="button"
+              (click)="addGuidanceEntry('disposal_guidance')"
+              class="cursor-pointer mt-2 px-3 py-1.5 rounded-lg border border-[#dde6ed] text-sm font-semibold text-[#087457] hover:bg-[#f0f4f8] transition-colors">
+              + Add Step
+            </button>
+          }
+          @if (guidanceError('disposal_guidance')) {
+            <p class="rl-helper text-[#b03030] mt-1">{{ guidanceError('disposal_guidance') }}</p>
+          }
+        </div>
+
+        <!-- Guidance: Safety Warnings -->
+        <div>
+          <label class="block text-sm font-semibold text-[#172a2a] mb-2">Safety Warnings</label>
+          <div class="space-y-2">
+            @for (entry of formData().safety_warnings; track $index) {
+              <div class="flex items-center gap-2">
+                <input
+                  type="text"
+                  [value]="entry"
+                  (input)="updateGuidanceEntry('safety_warnings', $index, $event)"
+                  placeholder="e.g. Wear gloves when handling broken glass"
+                  [attr.aria-label]="'Safety warning ' + ($index + 1)"
+                  class="flex-1 px-3 py-2.5 rounded-lg border border-[#dde6ed] text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition"
+                />
+                <button
+                  type="button"
+                  (click)="removeGuidanceEntry('safety_warnings', $index)"
+                  [disabled]="formData().safety_warnings.length <= 1"
+                  [attr.aria-label]="'Remove safety warning ' + ($index + 1)"
+                  class="cursor-pointer p-2 rounded-lg border border-[#dde6ed] text-[#b03030] hover:bg-[#fdf1f1] transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </div>
+            }
+          </div>
+          @if (formData().safety_warnings.length < maxGuidanceEntries) {
+            <button
+              type="button"
+              (click)="addGuidanceEntry('safety_warnings')"
+              class="cursor-pointer mt-2 px-3 py-1.5 rounded-lg border border-[#dde6ed] text-sm font-semibold text-[#087457] hover:bg-[#f0f4f8] transition-colors">
+              + Add Warning
+            </button>
+          }
+          @if (guidanceError('safety_warnings')) {
+            <p class="rl-helper text-[#b03030] mt-1">{{ guidanceError('safety_warnings') }}</p>
+          }
+        </div>
+
+        <!-- Active status -->
+        @if (modalMode() === 'edit') {
+          <div class="mt-4 flex items-center justify-between gap-6 rounded-xl border border-[#e8efef] bg-[#f8fafb] p-4">
+            <div>
+              <p class="text-sm font-semibold text-[#143d35]">Material status</p>
+              <p class="text-xs text-[#687776]">{{ formData().is_active ? 'Visible in the public materials catalog.' : 'Hidden from the public materials catalog.' }}</p>
+            </div>
+            <label class="inline-flex shrink-0 cursor-pointer items-center gap-2 text-sm font-semibold text-[#143d35]">
+              <input type="checkbox" [(ngModel)]="formData().is_active" [disabled]="submitting()" class="h-4 w-4 rounded text-[#087457] focus:ring-[#087457] disabled:cursor-not-allowed" />
+              {{ formData().is_active ? 'Active' : 'Inactive' }}
+            </label>
+          </div>
+        }
       </div>
     </div>
 
@@ -300,6 +435,170 @@
         [class.cursor-not-allowed]="submitting()"
         class="cursor-pointer px-4 py-2 rounded-lg bg-[#075340] text-white text-sm font-semibold hover:bg-[#064d3e] transition-colors disabled:hover:bg-[#075340]">
         {{ submitting() ? 'Saving...' : (modalMode() === 'add' ? 'Create Material' : 'Update Material') }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- View Material Modal -->
+<div 
+  *ngIf="showViewModal()"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+  (click)="closeViewModal()">
+  
+  <!-- Modal Dialog -->
+  <div 
+    class="w-full max-w-[900px] rounded-2xl bg-white shadow-2xl max-h-[90vh] overflow-y-auto rl-rise"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="view-material-title"
+    (click)="$event.stopPropagation()">
+    
+    <!-- Modal Header -->
+    <div class="sticky top-0 z-10 bg-white border-b border-[#e8efef] px-6 py-5 flex items-start justify-between gap-4">
+      <div class="min-w-0">
+        <div class="rl-eyebrow text-[#087457] mb-1">MATERIAL DETAILS</div>
+        <h2 id="view-material-title" class="text-h3 text-[#143d35]">View Material</h2>
+      </div>
+      <button 
+        (click)="closeViewModal()"
+        aria-label="Close material details"
+        class="cursor-pointer shrink-0 text-[#9ba8a8] hover:text-[#172a2a] transition-colors">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="px-6 py-5">
+      <!-- Loading state -->
+      <app-loading-spinner *ngIf="viewLoading()" message="Loading material details..."></app-loading-spinner>
+
+      <!-- Error state -->
+      <div *ngIf="!viewLoading() && viewError()" class="text-center py-10">
+        <div class="flex justify-center mb-4">
+          <div class="flex items-center justify-center rounded-full w-12 h-12 bg-[#ffe8e8] text-[#b03030]">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+        </div>
+        <p class="text-sm font-semibold text-[#b03030] mb-4">{{ viewError() }}</p>
+        <div class="flex items-center justify-center gap-3">
+          <button 
+            (click)="closeViewModal()"
+            class="cursor-pointer px-4 py-2 rounded-lg border border-[#dde6ed] text-sm font-semibold text-[#172a2a] hover:bg-[#f4f7f9] transition-colors">
+            Close
+          </button>
+          <button 
+            (click)="retryViewMaterial()"
+            class="cursor-pointer px-4 py-2 rounded-lg bg-[#075340] text-white text-sm font-semibold hover:bg-[#064d3e] transition-colors">
+            Retry
+          </button>
+        </div>
+      </div>
+
+      <!-- Material details -->
+      <ng-container *ngIf="!viewLoading() && !viewError() && viewMaterial() as material">
+        <!-- Summary -->
+        <div class="flex items-start justify-between gap-4 mb-5">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-14 h-14 shrink-0 rounded-lg border border-[#e8efef] bg-[#f8fafb] overflow-hidden flex items-center justify-center">
+              <img 
+                *ngIf="material.image_url && !viewImageBroken()"
+                [src]="material.image_url"
+                [alt]="material.name"
+                (error)="onViewImageLoadError()"
+                class="w-full h-full object-cover"
+              />
+              <svg *ngIf="!material.image_url || viewImageBroken()" class="w-6 h-6 text-[#9ba8a8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[17px] font-bold text-[#143d35] leading-snug break-words">{{ material.name }}</p>
+            </div>
+          </div>
+          <app-status-badge class="shrink-0" [isActive]="material.is_active"></app-status-badge>
+        </div>
+
+        <!-- Details -->
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4 rounded-xl border border-[#e8efef] bg-[#f8fafb] p-4">
+          <div class="min-w-0">
+            <dt class="rl-label text-[#687776]">Category</dt>
+            <dd class="mt-1 text-sm font-semibold text-[#172a2a] break-words">{{ material.category || 'N/A' }}</dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="rl-label text-[#687776]">Recyclability</dt>
+            <dd class="mt-1 text-sm font-semibold text-[#172a2a] break-words">{{ material.recyclability || 'N/A' }}</dd>
+          </div>
+          <div class="min-w-0 sm:col-span-2">
+            <dt class="rl-label text-[#687776]">Slug</dt>
+            <dd class="mt-1 text-sm text-[#172a2a] break-all">{{ material.slug }}</dd>
+          </div>
+          <div class="min-w-0 sm:col-span-2">
+            <dt class="rl-label text-[#687776]">Description</dt>
+            <dd class="mt-1 text-sm text-[#172a2a] leading-relaxed whitespace-pre-line">{{ material.description || 'No description provided.' }}</dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="rl-label text-[#687776]">Date Created</dt>
+            <dd class="mt-1 text-sm text-[#172a2a]">{{ formatDate(material.created_at) }}</dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="rl-label text-[#687776]">Last Updated</dt>
+            <dd class="mt-1 text-sm text-[#172a2a]">{{ formatDate(material.updated_at) }}</dd>
+          </div>
+        </dl>
+
+        <!-- Guidance -->
+        <dl class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4 rounded-xl border border-[#e8efef] bg-[#f8fafb] p-4">
+          <div class="min-w-0">
+            <dt class="rl-label text-[#687776]">Reuse Suggestions</dt>
+            <dd class="mt-1 text-sm text-[#172a2a]">
+              @if (material.reuse_suggestions.length) {
+                <ul class="list-disc pl-4 space-y-1">
+                  @for (entry of material.reuse_suggestions; track $index) {
+                    <li class="break-words leading-relaxed">{{ entry }}</li>
+                  }
+                </ul>
+              } @else {
+                <span class="text-[#9ba8a8]">None provided.</span>
+              }
+            </dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="rl-label text-[#687776]">Disposal Guidance</dt>
+            <dd class="mt-1 text-sm text-[#172a2a]">
+              @if (material.disposal_guidance.length) {
+                <ol class="list-decimal pl-4 space-y-1">
+                  @for (entry of material.disposal_guidance; track $index) {
+                    <li class="break-words leading-relaxed">{{ entry }}</li>
+                  }
+                </ol>
+              } @else {
+                <span class="text-[#9ba8a8]">None provided.</span>
+              }
+            </dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="rl-label text-[#687776]">Safety Warnings</dt>
+            <dd class="mt-1 text-sm text-[#172a2a]">
+              @if (material.safety_warnings.length) {
+                <ul class="list-disc pl-4 space-y-1">
+                  @for (entry of material.safety_warnings; track $index) {
+                    <li class="break-words leading-relaxed">{{ entry }}</li>
+                  }
+                </ul>
+              } @else {
+                <span class="text-[#9ba8a8]">None provided.</span>
+              }
+            </dd>
+          </div>
+        </dl>
+      </ng-container>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="sticky bottom-0 bg-[#f8fafb] border-t border-[#e8efef] px-6 py-4 flex items-center justify-end gap-3">
+      <button 
+        (click)="closeViewModal()"
+        class="cursor-pointer px-4 py-2 rounded-lg bg-[#075340] text-white text-sm font-semibold hover:bg-[#064d3e] transition-colors">
+        Close
       </button>
     </div>
   </div>

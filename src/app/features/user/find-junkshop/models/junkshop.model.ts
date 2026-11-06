@@ -3,6 +3,7 @@ export interface JunkshopMaterial {
   name: string;
   slug: string;
   category: string | null;
+  is_active?: boolean;
 }
 
 /**
@@ -40,10 +41,17 @@ export interface Junkshop {
   distance_km?: number | null;
   accepted_materials?: JunkshopMaterial[];
   prices?: MaterialPrice[];
-  is_verified: boolean;
 }
 
 export interface JunkshopSearchLocation {
   latitude: number;
   longitude: number;
+}
+
+/** Top-level payload returned by GET /api/v1/junkshops/nearby. */
+export interface NearbyJunkshopsResponse {
+  success: boolean;
+  nearest_junkshop: Junkshop | null;
+  total: number;
+  data: Junkshop[];
 }

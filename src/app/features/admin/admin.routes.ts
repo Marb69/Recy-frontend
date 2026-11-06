@@ -29,6 +29,10 @@ export const ADMINROUTES: Routes = [
           ),
       },
       {
+        path: 'material-categories',
+        loadComponent: () => import('./material-management/pages/category-management/category-management').then((m) => m.CategoryManagement),
+      },
+      {
         path: 'buying-prices',
         loadComponent: () =>
           import('./price-material-management/pages/price-managment/price-managment').then(

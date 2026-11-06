@@ -82,9 +82,9 @@
               <button type="button" (click)="retryShops()" class="inline-flex min-h-8 items-center justify-center rounded-lg border border-[#E8C9B4] bg-white px-3 py-1 text-sm font-semibold text-[#A7471B] transition hover:bg-[#FFF4ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A7471B]">Retry</button>
             </span>
           } @else if (selectedMaterialId() && !shopsLoading() && shopsSearched() && shops().length === 0) {
-            <span class="mt-1.5 block text-xs leading-5 text-[#65716B]">No verified junkshops near you accept this material yet. Try another material or use Find a junkshop to widen the search.</span>
+            <span class="mt-1.5 block text-xs leading-5 text-[#65716B]">No junkshops near you accept this material yet. Try another material or use Find a junkshop to widen the search.</span>
           } @else if (shops().length > 0) {
-            <span class="mt-1 block text-xs leading-5 text-[#65716B]">Only verified shops that accept this material are listed.</span>
+            <span class="mt-1 block text-xs leading-5 text-[#65716B]">Only shops that accept this material are listed.</span>
           }
           @if (locatingUser()) {
             <span class="mt-1.5 flex items-center gap-1.5 text-xs leading-5 text-[#65716B]" role="status" aria-live="polite">

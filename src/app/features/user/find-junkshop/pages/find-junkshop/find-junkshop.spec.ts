@@ -19,8 +19,8 @@ type GeolocationSuccess = (position: GeolocationPosition) => void;
 type GeolocationFailure = (error: GeolocationPositionError) => void;
 type GeolocationStub = (success: GeolocationSuccess, failure?: GeolocationFailure) => void;
 
-function stubGeolocation(getCurrentPosition: GeolocationStub): void {
-  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition } });
+function stubGeolocation(watchPosition: GeolocationStub): void {
+  vi.stubGlobal('navigator', { geolocation: { watchPosition, clearWatch: vi.fn() } });
 }
 
 function makeShop(overrides: Partial<Junkshop> = {}): Junkshop {
@@ -38,7 +38,6 @@ function makeShop(overrides: Partial<Junkshop> = {}): Junkshop {
     distance_km: 1.2,
     accepted_materials: [{ id: 1, name: 'Cardboard', slug: 'cardboard', category: 'Paper' }],
     prices: [{ id: 3, material_id: 1, min_price: 18, max_price: 22, unit: 'kg', currency: 'PHP', is_verified: true, observed_at: null, valid_until: null }],
-    is_verified: true,
     ...overrides,
   };
 }
@@ -106,12 +105,12 @@ describe('FindJunkshop', () => {
   });
 
   it('requests the user location automatically when the page opens, without a button', async () => {
-    const getCurrentPosition = vi.fn<GeolocationStub>();
-    stubGeolocation(getCurrentPosition);
+    const watchPosition = vi.fn<GeolocationStub>();
+    stubGeolocation(watchPosition);
 
     await createComponent();
 
-    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+    expect(watchPosition).toHaveBeenCalledTimes(1);
     expect(component.locatingUser()).toBe(true);
   });
 
@@ -123,7 +122,7 @@ describe('FindJunkshop', () => {
     expect(component.locatingUser()).toBe(false);
     expect(component.locationError()).toBe(false);
     expect(component.userLocation()).toEqual({ latitude: 7.45, longitude: 125.81 });
-    expect(component.locationMessage()).toBe('Map centered on your current location.');
+    expect(component.locationMessage()).toBe('Your location is being used to keep the nearest shop and route up to date.');
   });
 
   it('keeps the fallback location and shows an error message when permission is denied', async () => {
@@ -156,7 +155,7 @@ describe('FindJunkshop', () => {
     expect(element.textContent).toContain('Mon-Sat 8:00 AM - 5:00 PM');
     expect(element.textContent).toContain('09171234567');
     expect(element.textContent).toContain('₱18–₱22 / kg');
-    expect(element.textContent).toContain('Verified');
+    expect(element.textContent).not.toContain('Verified');
     expect(element.textContent).toContain('Cardboard');
     expect(element.textContent).not.toContain('Sample Junkshop');
     expect(element.textContent).not.toContain('placeholder');
@@ -164,7 +163,7 @@ describe('FindJunkshop', () => {
 
   it('handles missing optional fields gracefully', async () => {
     await selectMaterialAndLoad([
-      makeShop({ id: 9, name: 'Sparse Shop', distance_km: null, phone: null, operating_hours: null, accepted_materials: undefined, prices: undefined, is_verified: false }),
+      makeShop({ id: 9, name: 'Sparse Shop', distance_km: null, phone: null, operating_hours: null, accepted_materials: undefined, prices: undefined }),
     ]);
 
     const card = (fixture.nativeElement as HTMLElement).querySelector('#junkshop-card-9');
@@ -187,12 +186,12 @@ describe('FindJunkshop', () => {
     expect(element.textContent).toContain('Finding nearby junkshops');
   });
 
-  it('shows an empty state when no verified shops are returned', async () => {
+  it('shows an empty state when no shops are returned', async () => {
     await selectMaterialAndLoad([]);
 
     const element = fixture.nativeElement as HTMLElement;
     expect(component.shops()).toHaveLength(0);
-    expect(element.textContent).toContain('No verified junkshops found nearby');
+    expect(element.textContent).toContain('No junkshops found nearby');
   });
 
   it('shows an error state with a working Retry button', async () => {
@@ -235,9 +234,11 @@ describe('FindJunkshop', () => {
     expect(component.visibleShops()).toHaveLength(1);
     expect(component.visibleShops()[0].name).toBe('Plastic Hub');
 
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.textContent).not.toContain('Eco Junkshop');
-    expect(element.textContent).toContain('Plastic Hub');
+    // Scope to the card list: the map intentionally keeps markers for every loaded shop.
+    const cards = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[id^="junkshop-card-"]'));
+    expect(cards).toHaveLength(1);
+    expect(cards[0].textContent).toContain('Plastic Hub');
+    expect(cards[0].textContent).not.toContain('Eco Junkshop');
   });
 
   it('sorts shops by name when the sort control changes', async () => {

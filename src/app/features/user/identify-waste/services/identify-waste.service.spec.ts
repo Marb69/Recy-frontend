@@ -46,7 +46,9 @@ describe('IdentifyWasteService', () => {
         },
         matched_material: null,
         reuse_suggestions: [],
-        disposal_guidance: {},
+        disposal_guidance: [],
+        safety_warnings: [],
+        catalog_candidates: [],
         created_at: '2026-10-26T00:00:00Z',
       },
     });

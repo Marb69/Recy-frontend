@@ -36,7 +36,6 @@ export interface EstimatorJunkshop {
   city: string;
   distance_km?: number | null;
   prices?: EstimatorShopPrice[];
-  is_verified: boolean;
 }
 
 /** Exact POST /value-estimates body expected by the backend ValueEstimateRequest. */

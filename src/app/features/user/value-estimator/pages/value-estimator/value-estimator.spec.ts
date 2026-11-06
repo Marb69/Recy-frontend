@@ -43,7 +43,6 @@ function makeShop(overrides: Partial<EstimatorJunkshop> = {}): EstimatorJunkshop
         valid_until: null,
       },
     ],
-    is_verified: true,
     ...overrides,
   };
 }
@@ -164,7 +163,7 @@ describe('ValueEstimator', () => {
     expect(component.materials()).toHaveLength(1);
   });
 
-  it('loads verified junkshops that accept the selected material', async () => {
+  it('loads junkshops that accept the selected material', async () => {
     await createComponent();
     flushMaterials();
 
@@ -179,7 +178,7 @@ describe('ValueEstimator', () => {
     expect(options).toContain('Eco Junkshop · 1.2 km away');
   });
 
-  it('shows an empty state when no verified shops accept the material', async () => {
+  it('shows an empty state when no shops accept the material', async () => {
     await createComponent();
     flushMaterials();
 
@@ -189,7 +188,7 @@ describe('ValueEstimator', () => {
     fixture.detectChanges();
 
     expect(component.shops()).toHaveLength(0);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No verified junkshops near you accept this material yet');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No junkshops near you accept this material yet');
   });
 
   it('validates the form and sends no request until the inputs are complete', async () => {
@@ -276,11 +275,11 @@ describe('ValueEstimator', () => {
   it('shows a calculation error with a Retry button that re-submits', async () => {
     await selectMaterialAndShop();
     submitValidForm();
-    flushEstimate({ message: 'Verified junkshop not found in the supported area.' }, 404);
+    flushEstimate({ message: 'Junkshop not found in the supported area.' }, 404);
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(component.estimateError()).toBe('Verified junkshop not found in the supported area.');
+    expect(component.estimateError()).toBe('Junkshop not found in the supported area.');
 
     const retryButton = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'))
       .find((button) => button.textContent?.includes('Retry'));
