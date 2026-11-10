@@ -3,6 +3,45 @@
   width: 100%;
 }
 
+.material-detail-dialog {
+  box-sizing: border-box;
+  width: min(40rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  overflow-x: clip;
+  overscroll-behavior: contain;
+}
+
+.material-detail-dialog,
+.material-detail-dialog * {
+  box-sizing: border-box;
+}
+
+.material-detail-dialog section,
+.material-detail-dialog p,
+.material-detail-dialog h2,
+.material-detail-dialog h3,
+.material-detail-dialog h4,
+.material-detail-dialog li {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.material-detail-dialog img {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 480px) {
+  .material-detail-dialog {
+    width: calc(100vw - 1.5rem);
+    max-width: calc(100vw - 1.5rem);
+    max-height: calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius: 1.25rem;
+  }
+}
+
 /* Active state for the category filter chips. Declared unlayered so it always
    beats Tailwind's layered utilities (bg-white / text-[…] / hover:bg-…) —
    the previous [class.bg-[#006C49]] binding lost that cascade and rendered
@@ -17,5 +56,74 @@
 
 .category-chip--active svg {
   color: #006c49 !important;
+}
+
+.category-filter-chips {
+  max-height: 12rem;
+  overflow: hidden;
+  transition: max-height 240ms ease;
+}
+
+.category-filter-chips--expanded {
+  max-height: 100rem;
+}
+
+.category-chip-enter {
+  animation: category-chip-reveal 180ms ease-out both;
+}
+
+.category-chip-leave {
+  animation: category-chip-hide 140ms ease-in both;
+}
+
+@keyframes category-chip-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes category-chip-hide {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-4px); }
+}
+
+@media (min-width: 768px) {
+  .category-filter-chips,
+  .category-filter-chips--expanded {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-filter-chips {
+    transition: none;
+  }
+  .category-chip-enter,
+  .category-chip-leave {
+    animation: none;
+  }
+}
+
+.modal-guide-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 220ms ease, opacity 180ms ease;
+}
+
+.modal-guide-expand--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.modal-guide-expand__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-guide-expand {
+    transition: none;
+  }
 }
 

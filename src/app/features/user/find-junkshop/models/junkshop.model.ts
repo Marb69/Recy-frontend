@@ -39,6 +39,7 @@ export interface Junkshop {
   phone: string | null;
   operating_hours: string | null;
   distance_km?: number | null;
+  is_verified?: boolean;
   accepted_materials?: JunkshopMaterial[];
   prices?: MaterialPrice[];
 }

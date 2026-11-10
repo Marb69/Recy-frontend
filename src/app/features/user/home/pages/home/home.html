@@ -1,238 +1,110 @@
-<div class="space-y-5 sm:space-y-6 lg:space-y-4">
-  <!-- ============================================================= -->
-  <!-- Row 1: Welcome + main identification card (bento split)        -->
-  <!-- ============================================================= -->
-  <section class="grid gap-4 sm:gap-6 lg:grid-cols-12" aria-labelledby="home-welcome-heading">
-    <!-- Welcome card -->
-    <div
-      class="rl-rise relative flex flex-col justify-between gap-5 sm:gap-6 overflow-hidden rounded-3xl border border-line bg-white p-5 sm:p-7 lg:col-span-5 lg:p-8"
-      style="animation-delay: 0ms"
-    >
-      <span class="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-mint/25" aria-hidden="true"></span>
-      <span class="pointer-events-none absolute -bottom-20 -right-12 h-40 w-40 rounded-full bg-leaf/10" aria-hidden="true"></span>
+<div class="space-y-5 sm:space-y-6">
+  <header class="rl-rise flex flex-col gap-1" style="animation-delay: 0ms">
+    <p class="rl-eyebrow text-leaf">RecycLens</p>
+    <h1 class="text-title text-forest">Your recycling dashboard</h1>
+    <p class="text-sm text-muted-ink">Find guidance, identify materials, and explore local recycling options.</p>
+  </header>
 
-      <div class="relative min-w-0">
-        <p class="mb-3 sm:mb-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-mist px-3 py-1 rl-eyebrow text-muted-ink">
-          <svg class="h-3.5 w-3.5 text-leaf shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21Z" />
-            <circle cx="12" cy="10.5" r="2.4" />
-          </svg>
-          <span class="truncate">Tagum City, Davao del Norte</span>
-        </p>
-        <h1
-          id="home-welcome-heading"
-          class="mb-2.5 text-title text-forest"
-        >
-          What are we recycling today?
-        </h1>
-        <p class="text-sm leading-relaxed text-muted-ink">
-          Identify your waste, learn how to handle it, and find where it can go next.
-        </p>
+  <section class="rl-rise" style="animation-delay: 70ms" aria-labelledby="quick-actions-title">
+    <div class="mb-3 flex items-end justify-between gap-3">
+      <div>
+        <h2 id="quick-actions-title" class="text-h2 text-forest">Quick actions</h2>
+        <p class="mt-0.5 text-xs text-muted-ink">Start with what you need.</p>
       </div>
-
-      <ul class="relative flex flex-wrap gap-2 pt-2" aria-label="What you can do with RecycLens">
-        <li class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted-ink">
-          <span class="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true"></span>
-          Scan a photo
-        </li>
-        <li class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted-ink">
-          <span class="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true"></span>
-          Learn how to sort
-        </li>
-        <li class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted-ink">
-          <span class="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true"></span>
-          Find where it goes
-        </li>
-      </ul>
     </div>
-
-    <!-- Main identification card -->
-    <div
-      class="rl-rise relative flex flex-col justify-between overflow-hidden rounded-3xl bg-forest p-5 text-white sm:flex-row sm:items-center sm:gap-8 sm:p-7 lg:col-span-7 lg:p-8"
-      style="animation-delay: 70ms"
-    >
-      <span
-        class="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-leaf/50 blur-3xl"
-        aria-hidden="true"
-      ></span>
-
-      <div class="relative min-w-0 flex-1">
-        <p class="mb-2 sm:mb-3 rl-eyebrow text-mint">Material identification</p>
-        <h2 class="mb-2 text-h2">Identify a material</h2>
-        <p class="mb-5 max-w-md text-sm leading-relaxed text-white/80">
-          Take a photo or upload an image to identify a supported waste material.
-        </p>
-        <a
-          routerLink="/user/identify"
-          class="group inline-flex min-h-11 w-full sm:w-auto cursor-pointer items-center justify-center gap-2 rounded-full bg-mint px-6 py-3 text-sm font-semibold text-forest transition-colors hover:bg-[#8ffdcf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint motion-reduce:transition-none"
-        >
-          Start identifying
-          <svg
-            class="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </a>
-      </div>
-
-      <!-- Scan viewfinder visual (decorative) -->
-      <svg
-        class="relative hidden w-[190px] shrink-0 sm:block lg:w-[220px]"
-        viewBox="0 0 220 170"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <rect x="14" y="14" width="192" height="142" rx="16" fill="#00714D" fill-opacity="0.35" stroke="#6CF8BB" stroke-opacity="0.3" />
-        <path
-          d="M34 56V40a10 10 0 0 1 10-10h16M160 30h16a10 10 0 0 1 10 10v16M186 114v16a10 10 0 0 1-10 10h-16M60 140H44a10 10 0 0 1-10-10v-16"
-          fill="none"
-          stroke="#6CF8BB"
-          stroke-width="3"
-          stroke-linecap="round"
-        />
-        <g fill="none" stroke="#6CF8BB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 84c-4-4-6-7.6-6-11.4a6 6 0 0 1 12 0c0 3.8-2 7.4-6 11.4Z" transform="translate(98 -6)" />
-          <path d="M110 88V73" />
-          <path d="M110 79l-4.5-4.5M110 79l4.5-4.5" />
-        </g>
-        <rect x="46" y="116" width="128" height="3" rx="1.5" fill="#6CF8BB" opacity="0.9" />
-        <rect x="46" y="126" width="72" height="3" rx="1.5" fill="#6CF8BB" opacity="0.4" />
-      </svg>
-    </div>
-  </section>
-
-  <!-- ============================================================= -->
-  <!-- Row 2: Feature shortcuts                                       -->
-  <!-- ============================================================= -->
-  <section aria-label="Recycling tools" class="grid gap-4 sm:gap-6 sm:grid-cols-2 xl:grid-cols-4">
-    <!-- Material Directory -->
-    <a
-      routerLink="/user/directory"
-      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-5 sm:p-6 lg:p-7 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-      style="animation-delay: 140ms"
-    >
-      <span class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
-        <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-          <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
-        </svg>
-      </span>
-      <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d="M7 17 17 7M8 7h9v9" />
-      </svg>
-      <h3 class="mb-1.5 text-h4 text-ink">Material Directory</h3>
-      <p class="text-sm leading-relaxed text-muted-ink">Browse material names, categories, descriptions, and handling guidance.</p>
-    </a>
-
-    <!-- Find Junk Shops -->
-    <a
-      routerLink="/user/junkshops"
-      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-5 sm:p-6 lg:p-7 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-      style="animation-delay: 190ms"
-    >
-      <span class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
-        <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-          <path d="M4 9.5 5.7 5.3A1.5 1.5 0 0 1 7.1 4.5h9.8a1.5 1.5 0 0 1 1.4.8l1.7 4.2M4 9.5V19a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V9.5M4 9.5h16M9.5 20.5V14h5v6.5" />
-        </svg>
-      </span>
-      <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d="M7 17 17 7M8 7h9v9" />
-      </svg>
-      <h3 class="mb-1.5 text-h4 text-ink">Find Junk Shops</h3>
-      <p class="text-sm leading-relaxed text-muted-ink">Find local facilities that accept a selected material.</p>
-    </a>
-
-    <!-- Value Estimator -->
-    <a
-      routerLink="/user/estimator"
-      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-5 sm:p-6 lg:p-7 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-      style="animation-delay: 240ms"
-    >
-      <span class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
-        <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-          <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0" />
-        </svg>
-      </span>
-      <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d="M7 17 17 7M8 7h9v9" />
-      </svg>
-      <h3 class="mb-1.5 text-h4 text-ink">Value Estimator</h3>
-      <p class="text-sm leading-relaxed text-muted-ink">Estimate recyclable value when a compatible, verified buying price is available.</p>
-    </a>
-
-    <!-- Disposal & Reuse Guidance -->
-    <a
-      routerLink="/user/directory"
-      class="rl-rise group relative flex flex-col rounded-3xl border border-line bg-white p-5 sm:p-6 lg:p-7 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-[0_14px_34px_rgb(0_108_73/10%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-      style="animation-delay: 290ms"
-    >
-      <span class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mint/25 text-leaf transition-colors group-hover:bg-mint/50 motion-reduce:transition-none" aria-hidden="true">
-        <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-          <path d="M12 21.5C16.5 18.8 19.5 15.1 19.5 11V5.9L12 2.5 4.5 5.9V11C4.5 15.1 7.5 18.8 12 21.5Z" />
-          <path d="M8.8 11.9 11.1 14.2 15.4 9.7" />
-        </svg>
-      </span>
-      <svg class="absolute right-5 top-5 h-4 w-4 text-muted-ink/60 opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d="M7 17 17 7M8 7h9v9" />
-      </svg>
-      <h3 class="mb-1.5 text-h4 text-ink">Disposal &amp; Reuse Guidance</h3>
-      <p class="text-sm leading-relaxed text-muted-ink">Learn preparation, disposal, reuse, and relevant safety information.</p>
-    </a>
-  </section>
-
-  <!-- ============================================================= -->
-  <!-- Row 3: Local focus                                             -->
-  <!-- ============================================================= -->
-  <section
-    class="rl-rise relative overflow-hidden rounded-3xl border border-line bg-white p-5 sm:p-7 lg:p-9"
-    style="animation-delay: 340ms"
-    aria-labelledby="local-focus-heading"
-  >
-    <span class="absolute inset-y-0 left-0 w-1.5 bg-mint" aria-hidden="true"></span>
-    <div class="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
-      <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
-        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-mint/30 text-leaf" aria-hidden="true">
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-            <path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21Z" />
-            <circle cx="12" cy="10.5" r="2.4" />
-          </svg>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <a routerLink="/user/identify" class="rl-rise group flex min-h-20 items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm transition hover:border-leaf/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf" style="animation-delay: 100ms">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mint/30 text-leaf" aria-hidden="true">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7a2 2 0 0 1 2-2h2l1.2-1.5h3.6L14 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12" r="3.5"/></svg>
         </span>
-        <div class="min-w-0">
-          <h2 id="local-focus-heading" class="mb-1.5 text-h2 text-forest">
-            Local recycling, made easier
-          </h2>
-          <p class="max-w-2xl text-sm leading-relaxed text-muted-ink">
-            RecycLens helps you find matching junk shops and recycling locations in Tagum City, Davao del Norte,
-            so your sorted recyclables always have the right next stop.
-          </p>
-        </div>
-      </div>
-      <a
-        routerLink="/user/junkshops"
-        class="group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 self-stretch sm:self-start rounded-full border border-line bg-white px-5 py-3 text-sm font-semibold text-leaf transition-colors hover:border-leaf hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf motion-reduce:transition-none lg:self-auto"
-      >
-        Find junk shops
-        <svg
-          class="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
+        <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-forest">Identify waste</span><span class="mt-0.5 block text-xs text-muted-ink">Use a photo to identify an item</span></span>
+        <span class="text-leaf transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
       </a>
+      <a routerLink="/user/directory" class="rl-rise group flex min-h-20 items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm transition hover:border-leaf/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf" style="animation-delay: 150ms">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mint/30 text-leaf" aria-hidden="true">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 0 5 22z"/><path d="M5 4.5V22m4-14h7m-7 4h7"/></svg>
+        </span>
+        <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-forest">Material guide</span><span class="mt-0.5 block text-xs text-muted-ink">Browse sorting and handling advice</span></span>
+        <span class="text-leaf transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+      </a>
+      <a routerLink="/user/junkshops" class="rl-rise group flex min-h-20 items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm transition hover:border-leaf/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf" style="animation-delay: 200ms">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mint/30 text-leaf" aria-hidden="true">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.8-7-11a7 7 0 1 1 14 0c0 5.2-7 11-7 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>
+        </span>
+        <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-forest">Find junkshops</span><span class="mt-0.5 block text-xs text-muted-ink">Explore local recycling facilities</span></span>
+        <span class="text-leaf transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="featured-materials-title" class="rl-rise rounded-2xl border border-line bg-white p-4 sm:p-5" style="animation-delay: 200ms">
+    <div class="mb-3 flex items-end justify-between gap-3">
+      <div><h2 id="featured-materials-title" class="text-h2 text-forest">Featured materials</h2><p class="mt-0.5 text-xs text-muted-ink">From the current material guide.</p></div>
+      <a routerLink="/user/directory" class="shrink-0 text-xs font-semibold text-leaf hover:underline">View all</a>
+    </div>
+    @if (materialsLoading()) {
+      <p class="py-4 text-sm text-muted-ink" role="status">Loading materials…</p>
+    } @else if (materialsError()) {
+      <p class="py-3 text-sm text-muted-ink" role="status">{{ materialsError() }} <a routerLink="/user/directory" class="font-semibold text-leaf underline">Open Material Guide</a></p>
+    } @else if (featuredMaterials().length) {
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        @for (material of featuredMaterials(); track material.id) {
+          <a routerLink="/user/directory" class="rl-rise min-w-0 rounded-xl border border-line bg-mist/40 p-3 transition hover:border-leaf/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf" [style.animation-delay.ms]="230 + $index * 40">
+            <span class="mb-2 inline-flex rounded-full bg-mint/30 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-leaf">{{ material.category || 'Recyclable' }}</span>
+            <span class="block truncate text-sm font-bold text-forest">{{ material.name }}</span>
+            <span class="mt-1 block line-clamp-2 text-xs leading-5 text-muted-ink">{{ material.description || material.recyclability || 'View handling and recycling guidance.' }}</span>
+          </a>
+        }
+      </div>
+    } @else {
+      <p class="py-3 text-sm text-muted-ink">No active materials are available yet.</p>
+    }
+  </section>
+
+  <section aria-labelledby="nearby-shops-title" class="rl-rise rounded-2xl border border-line bg-white p-4 sm:p-5" style="animation-delay: 270ms">
+    <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
+      <div><h2 id="nearby-shops-title" class="text-h2 text-forest">Nearby verified junkshops</h2><p class="mt-0.5 text-xs text-muted-ink">Verified shops that accept featured materials.</p></div>
+      @if (!nearbyLoading() && !nearbyShops().length) {
+        <button type="button" (click)="loadNearbyShops()" [disabled]="!featuredMaterials().length" class="inline-flex min-h-10 items-center justify-center rounded-full bg-leaf px-4 py-2 text-xs font-semibold text-white transition hover:bg-forest disabled:cursor-not-allowed disabled:opacity-50">{{ nearbySearched() ? 'Try again' : 'Use my location' }}</button>
+      }
+    </div>
+    @if (nearbyLoading()) {
+      <p class="py-3 text-sm text-muted-ink" role="status">Finding verified shops near you…</p>
+    } @else if (nearbyMessage()) {
+      <p class="py-3 text-sm text-muted-ink" role="status">{{ nearbyMessage() }}</p>
+    } @else if (nearbyShops().length) {
+      <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        @for (shop of nearbyShops(); track shop.id) {
+          <a routerLink="/user/junkshops" class="rl-rise block min-w-0 rounded-xl border border-line p-3 transition hover:border-leaf/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf" [style.animation-delay.ms]="310 + $index * 40">
+            <span class="flex items-start justify-between gap-2"><span class="min-w-0 truncate text-sm font-bold text-forest">{{ shop.name }}</span><span class="shrink-0 rounded-full bg-mint/30 px-2 py-0.5 text-[10px] font-bold text-leaf">Verified</span></span>
+            <span class="mt-1 block truncate text-xs text-muted-ink">{{ shop.barangay || shop.address }}</span>
+            <span class="mt-2 flex flex-wrap gap-1">@for (material of shop.accepted_materials; track material.id) { <span class="rounded-full bg-mist px-2 py-0.5 text-[10px] font-medium text-muted-ink">{{ material.name }}</span> }</span>
+            @if (shop.distance_km !== null && shop.distance_km !== undefined) { <span class="mt-2 block text-[11px] text-muted-ink">{{ shop.distance_km | number:'1.1-1' }} km away</span> }
+          </a>
+        }
+      </div>
+    } @else {
+      <p class="py-2 text-sm text-muted-ink">Allow location access to find nearby shops. We’ll only show verified facilities with matching materials.</p>
+    }
+    <div class="mt-3 text-right"><a routerLink="/user/junkshops" class="text-xs font-semibold text-leaf hover:underline">Browse all junkshops</a></div>
+  </section>
+
+  <section class="rl-rise" style="animation-delay: 340ms" aria-labelledby="recycling-guide-title">
+    <div class="mb-3"><h2 id="recycling-guide-title" class="text-h2 text-forest">Recycling guide</h2><p class="mt-0.5 text-xs text-muted-ink">A few steps to keep recyclable materials useful.</p></div>
+    <div class="grid gap-3 sm:grid-cols-3">
+      <a routerLink="/user/directory" class="rl-rise rounded-2xl border border-[#D5E9DF] bg-[#F6FBF8] p-4 transition hover:border-leaf/40" style="animation-delay: 380ms"><span class="text-xs font-bold text-leaf">01 · Prepare</span><h3 class="mt-1 text-sm font-bold text-forest">Keep it clean</h3><p class="mt-1 text-xs leading-5 text-muted-ink">Empty and rinse containers when appropriate, then let them dry.</p></a>
+      <a routerLink="/user/directory" class="rl-rise rounded-2xl border border-[#D5E9DF] bg-[#F6FBF8] p-4 transition hover:border-leaf/40" style="animation-delay: 420ms"><span class="text-xs font-bold text-leaf">02 · Separate</span><h3 class="mt-1 text-sm font-bold text-forest">Sort by material</h3><p class="mt-1 text-xs leading-5 text-muted-ink">Separate paper, metal, glass, and plastics when local collection allows.</p></a>
+      <a routerLink="/user/junkshops" class="rl-rise rounded-2xl border border-[#D5E9DF] bg-[#F6FBF8] p-4 transition hover:border-leaf/40" style="animation-delay: 460ms"><span class="text-xs font-bold text-leaf">03 · Check</span><h3 class="mt-1 text-sm font-bold text-forest">Confirm acceptance</h3><p class="mt-1 text-xs leading-5 text-muted-ink">Check what a facility accepts before bringing materials in.</p></a>
+    </div>
+  </section>
+
+  <section aria-labelledby="waste-tips-title" class="rl-rise rounded-2xl border border-line bg-white p-4 sm:p-5" style="animation-delay: 390ms">
+    <div class="mb-3"><h2 id="waste-tips-title" class="text-h2 text-forest">Waste management tips</h2><p class="mt-0.5 text-xs text-muted-ink">Small habits that make sorting easier.</p></div>
+    <div class="grid gap-2 sm:grid-cols-2">
+      <div class="rl-rise flex gap-3 rounded-xl bg-mist/50 p-3" style="animation-delay: 430ms"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint/40 text-xs font-bold text-leaf">1</span><p class="text-xs leading-5 text-muted-ink"><strong class="text-forest">Keep recyclables dry.</strong> Store paper and cardboard away from rain and food waste.</p></div>
+      <div class="rl-rise flex gap-3 rounded-xl bg-mist/50 p-3" style="animation-delay: 460ms"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint/40 text-xs font-bold text-leaf">2</span><p class="text-xs leading-5 text-muted-ink"><strong class="text-forest">Reuse before recycling.</strong> Refill or repurpose clean items when it is safe and practical.</p></div>
+      <div class="rl-rise flex gap-3 rounded-xl bg-mist/50 p-3" style="animation-delay: 490ms"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint/40 text-xs font-bold text-leaf">3</span><p class="text-xs leading-5 text-muted-ink"><strong class="text-forest">Flatten bulky packaging.</strong> Save space in your storage and during transport.</p></div>
+      <div class="rl-rise flex gap-3 rounded-xl bg-mist/50 p-3" style="animation-delay: 520ms"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint/40 text-xs font-bold text-leaf">4</span><p class="text-xs leading-5 text-muted-ink"><strong class="text-forest">Handle hazardous waste separately.</strong> Keep batteries, chemicals, and sharp items out of regular recycling.</p></div>
     </div>
   </section>
 </div>

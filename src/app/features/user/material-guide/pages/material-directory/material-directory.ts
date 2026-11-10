@@ -30,6 +30,7 @@ export class MaterialDirectory {
   readonly error = signal<string | null>(null);
   readonly search = signal('');
   readonly category = signal('');
+  readonly mobileCategoriesExpanded = signal(false);
   readonly sortBy = signal<'name' | 'category'>('name');
   readonly currentPage = signal(1);
   readonly pageSize = signal(10);
@@ -47,6 +48,8 @@ export class MaterialDirectory {
   readonly selectedMaterial = signal<GuideMaterial | null>(null);
   readonly detailLoading = signal(false);
   readonly detailError = signal<string | null>(null);
+  readonly guideFocus = signal(false);
+  readonly recyclingGuideOpen = signal(false);
 
   constructor() {
     this.loadMaterials();
@@ -74,6 +77,11 @@ export class MaterialDirectory {
     this.category.set(category);
     this.currentPage.set(1);
     this.loadMaterials();
+  }
+
+  isSelectedCategoryOutsideInitialSet(): boolean {
+    const selectedCategory = this.category();
+    return !!selectedCategory && this.categories().findIndex((item) => item.name === selectedCategory) >= 3;
   }
 
   onSortChange(event: Event): void {
@@ -128,7 +136,9 @@ export class MaterialDirectory {
     });
   }
 
-  viewMaterial(material: GuideMaterial, trigger?: HTMLElement): void {
+  viewMaterial(material: GuideMaterial, trigger?: HTMLElement, focusGuide = false): void {
+    this.guideFocus.set(focusGuide);
+    this.recyclingGuideOpen.set(false);
     this.selectedSlug = material.slug;
     if (trigger) {
       this.returnFocusTo = trigger;
@@ -153,6 +163,7 @@ export class MaterialDirectory {
       if (!this.detailOpen() || !dialog) return;
       if (!dialog.open) dialog.showModal();
       this.dialogClose?.nativeElement.focus();
+      if (focusGuide) document.getElementById('material-recycling-guide')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
   }
 
@@ -171,6 +182,8 @@ export class MaterialDirectory {
 
   onDialogClosed(): void {
     this.detailOpen.set(false);
+    this.guideFocus.set(false);
+    this.recyclingGuideOpen.set(false);
     this.detailRequest?.unsubscribe();
     setTimeout(() => this.returnFocusTo?.focus());
   }

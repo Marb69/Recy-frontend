@@ -1,4 +1,4 @@
-<div class="px-4 sm:px-6 pt-6 pb-10 max-[760px]:px-3 max-[480px]:px-2.5">
+<div class="pb-10">
   <!-- Header -->
   <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
     <div>
@@ -6,9 +6,9 @@
       <h1 class="text-title text-[#143d35] mb-2">Junkshop Management</h1>
       <p class="text-sm text-[#687776]">Directory of registered junkshops and recycling partners in Tagum City.</p>
     </div>
-    <button (click)="openAddModal()" class="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-[#075340] text-white text-sm font-semibold px-4 py-2.5 shadow-[0_2px_6px_rgb(7_83_64/20%)] hover:bg-[#064d3e] transition-colors shrink-0">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-      Register Junkshop
+    <button (click)="openAddModal()" class="rl-admin-add-button">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Add Junkshop
     </button>
   </div>
 
@@ -187,9 +187,9 @@
 </div>
 
 <!-- Modal for Register / Edit Junkshop -->
-<div *ngIf="showModal()" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-  <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
-    <div class="flex items-center justify-between pb-4 mb-4 border-b border-[#eef2f2]">
+<div *ngIf="showModal()" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 overflow-hidden">
+  <div class="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
+    <div class="flex flex-shrink-0 items-center justify-between border-b border-[#eef2f2] px-6 py-4">
       <h2 class="text-h3 text-[#143d35]">
         {{ modalMode() === 'add' ? 'Register New Junkshop' : 'Edit Junkshop' }}
       </h2>
@@ -198,7 +198,8 @@
       </button>
     </div>
 
-    <form (submit)="$event.preventDefault(); submitForm()">
+    <form class="flex min-h-0 flex-1 flex-col overflow-hidden" (submit)="$event.preventDefault(); submitForm()">
+      <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-6 py-4">
       <div *ngIf="formErrors()['_general']" class="mb-4 p-3 rounded-lg bg-[#fef2f2] border border-[#f5d0d0] text-sm text-[#b03030]">
         {{ formErrors()['_general'] }}
       </div>
@@ -218,56 +219,51 @@
           <p *ngIf="formErrors()['name']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['name'] }}</p>
         </div>
 
-        <!-- Address -->
-        <div class="sm:col-span-2">
-          <label class="block text-sm font-semibold text-[#143d35] mb-1">Address * (Tagum City)</label>
-          <input 
-            type="text" 
-            [(ngModel)]="formData().address" 
-            name="address" 
-            required
-            class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] text-sm focus:outline-none focus:border-[#087457]"
-            placeholder="e.g. National Highway, Apokon"
-          />
-          <p *ngIf="formErrors()['address']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['address'] }}</p>
-        </div>
+        <!-- Address + Phone (one row: 60% / 40% on desktop, stacked on mobile) -->
+        <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-[3fr_2fr] gap-4">
+          <!-- Address -->
+          <div class="min-w-0">
+            <label class="block text-sm font-semibold text-[#143d35] mb-1">Complete Address *</label>
+            <input 
+              type="text" 
+              [(ngModel)]="formData().address" 
+              name="address" 
+              required
+              class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] text-sm focus:outline-none focus:border-[#087457]"
+              placeholder="e.g. National Highway, Apokon, Tagum City"
+            />
+            <p *ngIf="formErrors()['address']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['address'] }}</p>
+          </div>
 
-        <!-- Barangay -->
-        <div>
-          <label class="block text-sm font-semibold text-[#143d35] mb-1">Barangay</label>
-          <input 
-            type="text" 
-            [(ngModel)]="formData().barangay" 
-            name="barangay"
-            class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] text-sm focus:outline-none focus:border-[#087457]"
-            placeholder="e.g. Apokon"
-          />
-          <p *ngIf="formErrors()['barangay']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['barangay'] }}</p>
-        </div>
-
-        <!-- Phone -->
-        <div>
-          <label class="block text-sm font-semibold text-[#143d35] mb-1">Phone Number</label>
-          <input 
-            type="text" 
-            [(ngModel)]="formData().phone" 
-            name="phone"
-            class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] text-sm focus:outline-none focus:border-[#087457]"
-            placeholder="e.g. 09123456789"
-          />
-          <p *ngIf="formErrors()['phone']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['phone'] }}</p>
+          <!-- Phone -->
+          <div class="min-w-0">
+            <label class="block text-sm font-semibold text-[#143d35] mb-1">Phone Number</label>
+            <input 
+              type="text" 
+              [ngModel]="formData().phone" 
+              (ngModelChange)="onPhoneChange($event)"
+              name="phone"
+              inputmode="tel"
+              maxlength="13"
+              class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] text-sm focus:outline-none focus:border-[#087457]"
+              placeholder="e.g. 09123456789"
+              aria-describedby="junkshop-phone-error"
+            />
+            <p *ngIf="formErrors()['phone']" id="junkshop-phone-error" class="rl-helper text-[#b03030] mt-1" role="alert">{{ formErrors()['phone'] }}</p>
+          </div>
         </div>
 
         <!-- Operating Hours -->
         <div class="sm:col-span-2">
-          <label class="block text-sm font-semibold text-[#143d35] mb-1">Operating Hours</label>
-          <input 
-            type="text" 
-            [(ngModel)]="formData().operating_hours" 
-            name="operating_hours"
-            class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] text-sm focus:outline-none focus:border-[#087457]"
-            placeholder="e.g. Mon-Sat: 8:00 AM - 5:00 PM"
-          />
+          <p class="block text-sm font-semibold text-[#143d35] mb-1">Operating Hours <span class="text-[#b03030]">*</span></p>
+          <div class="rounded-xl border border-[#dde6ed] bg-[#f8fafb] p-3 sm:p-4">
+            <p class="mb-3 text-xs font-semibold text-[#485756]">Monday through Saturday · Sunday closed</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label class="text-xs font-semibold text-[#485756]">Opening Time<input type="time" [value]="sharedOpeningTime()" (change)="updateSharedTime('opening', $any($event.target).value)" class="mt-1 min-h-11 w-full rounded-lg border border-[#dde6ed] bg-white px-3 py-2 text-sm" /></label>
+              <label class="text-xs font-semibold text-[#485756]">Closing Time<input type="time" [value]="sharedClosingTime()" (change)="updateSharedTime('closing', $any($event.target).value)" class="mt-1 min-h-11 w-full rounded-lg border border-[#dde6ed] bg-white px-3 py-2 text-sm" /></label>
+            </div>
+            <div class="mt-4 rounded-lg border border-[#d7e9df] bg-white p-3" aria-live="polite"><p class="text-xs font-semibold text-[#075340]">Schedule Preview</p><p class="mt-1 whitespace-pre-line text-sm leading-6 text-[#485756]">{{ operatingSchedulePreview() }}</p></div>
+          </div>
           <p *ngIf="formErrors()['operating_hours']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['operating_hours'] }}</p>
         </div>
 
@@ -275,7 +271,7 @@
         <section class="sm:col-span-2" aria-labelledby="junkshop-location-heading">
           <div class="mb-2">
             <h3 id="junkshop-location-heading" class="block text-sm font-semibold text-[#143d35]">Location *</h3>
-            <p class="rl-helper text-[#687776] mt-1">Search for an address or click the map to place a pin. Drag the pin to fine-tune its position.</p>
+            <p class="rl-helper text-[#687776] mt-1">Search for an address or click the map to place a pin. Drag the pin to fine-tune its position. Latitude and longitude are captured automatically from the pin.</p>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2 mb-3">
@@ -295,17 +291,10 @@
           <p *ngIf="locationSearchError()" class="rl-helper text-[#b03030] mb-2" role="status">{{ locationSearchError() }}</p>
           <div #locationMap class="junkshop-location-map rounded-xl border border-[#dde6ed]" role="application" aria-label="Map for selecting junkshop location"></div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-            <div>
-              <label for="junkshop-latitude" class="block text-xs font-semibold text-[#687776] mb-1">Latitude</label>
-              <input id="junkshop-latitude" type="number" step="any" [ngModel]="formData().latitude ?? ''" name="latitude" readonly aria-readonly="true" class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] bg-[#f8fafb] text-sm text-[#485756]" placeholder="Select a point on the map" />
-            </div>
-            <div>
-              <label for="junkshop-longitude" class="block text-xs font-semibold text-[#687776] mb-1">Longitude</label>
-              <input id="junkshop-longitude" type="number" step="any" [ngModel]="formData().longitude ?? ''" name="longitude" readonly aria-readonly="true" class="w-full px-3 py-2 rounded-lg border border-[#dde6ed] bg-[#f8fafb] text-sm text-[#485756]" placeholder="Select a point on the map" />
-            </div>
-          </div>
-          <p *ngIf="formErrors()['location']" class="rl-helper text-[#b03030] mt-2" role="alert">{{ formErrors()['location'] }}</p>
+          <!-- Coordinates are captured from the map picker and kept as internal form state only -->
+          <input type="hidden" name="latitude" [ngModel]="formData().latitude ?? null" />
+          <input type="hidden" name="longitude" [ngModel]="formData().longitude ?? null" />
+          <p *ngIf="formErrors()['location']" class="rl-helper text-[#b03030] mt-3" role="alert">{{ formErrors()['location'] }}</p>
           <p *ngIf="formErrors()['latitude']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['latitude'] }}</p>
           <p *ngIf="formErrors()['longitude']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['longitude'] }}</p>
         </section>
@@ -340,7 +329,8 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-3 pt-4 border-t border-[#eef2f2]">
+      </div>
+      <div class="flex flex-shrink-0 items-center justify-end gap-3 border-t border-[#eef2f2] bg-white px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <button type="button" (click)="closeModal()" class="cursor-pointer px-4 py-2 rounded-lg border border-[#dde6ed] text-sm font-semibold text-[#687776] hover:bg-[#f0f2f4]">Cancel</button>
         <button type="submit" [disabled]="submitting()" class="cursor-pointer px-5 py-2 rounded-lg bg-[#075340] text-white text-sm font-semibold hover:bg-[#064d3e] disabled:opacity-50">
           {{ submitting() ? 'Saving...' : (modalMode() === 'add' ? 'Register Junkshop' : 'Save Changes') }}

@@ -17,6 +17,18 @@ export const USERROUTES: Routes = [
           import('./home/pages/home/home').then((m) => m.Home),
       },
       {
+        path: 'profile',
+        loadComponent: () =>
+          import('./profile/pages/user-profile/user-profile').then((m) => m.UserProfile),
+      },
+      {
+        path: 'identify/nearby',
+        loadComponent: () =>
+          import('./identify-waste/pages/nearby-junkshops/nearby-junkshops').then(
+            (m) => m.IdentifyNearbyJunkshops,
+          ),
+      },
+      {
         path: 'identify',
         loadComponent: () =>
           import('./identify-waste/pages/identify-materials/identify-materials').then(

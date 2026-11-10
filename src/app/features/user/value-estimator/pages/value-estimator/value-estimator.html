@@ -1,28 +1,4 @@
-<div class="space-y-5 sm:space-y-6 lg:space-y-8">
-  <!-- Page header card -->
-
-  <!-- Intro banner -->
-  <section class="rl-rise relative overflow-hidden rounded-3xl bg-[#003527] p-5 sm:p-7 lg:p-8 text-white" style="animation-delay: 0ms" aria-labelledby="estimator-intro-title">
-    <div class="pointer-events-none absolute -right-8 -top-12 h-48 w-48 rounded-full border-[26px] border-white/5" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -bottom-20 right-32 h-40 w-40 rounded-full bg-[#6CF8BB]/10 blur-2xl" aria-hidden="true"></div>
-    <div class="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div class="max-w-2xl min-w-0">
-        <p class="mb-2 rl-eyebrow text-[#6CF8BB]">Make informed recycling decisions</p>
-        <h1 id="estimator-intro-title" class="text-title">See what your recyclables could be worth.</h1>
-        <p class="mt-2 text-sm sm:text-base leading-relaxed text-white/75">Choose a material, select a junkshop with a valid buying price, and enter the weight in kilograms to estimate a possible value.</p>
-      </div>
-      <div class="flex max-w-sm items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-3.5 shrink-0">
-        <span class="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-[#6CF8BB]/15 text-[#6CF8BB]" aria-hidden="true">
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><path d="m5 4 2-2 2 2M15 20l2 2 2-2"/></svg>
-        </span>
-        <div class="min-w-0">
-          <p class="text-sm font-semibold">Price transparency first</p>
-          <p class="mt-0.5 text-xs leading-5 text-white/65">Estimates appear only when compatible verified price data is available.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
+<div class="space-y-4 sm:space-y-5 lg:space-y-6">
   <!-- Main estimator workspace -->
   <div class="grid items-start gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-8" aria-label="Value estimator workspace">
     <!-- Input panel -->
@@ -161,7 +137,7 @@
 
     <!-- Results panel -->
     <div class="space-y-4 sm:space-y-5" aria-live="polite">
-      <section class="rl-rise overflow-hidden rounded-3xl border border-[#D4E1DA] bg-white shadow-[0_8px_30px_rgba(0,108,73,0.06)]" style="animation-delay: 190ms" aria-labelledby="estimate-result-title">
+      <section #estimateResultCard id="estimate-result-card" class="rl-rise scroll-mt-4 overflow-hidden rounded-3xl border border-[#D4E1DA] bg-white shadow-[0_8px_30px_rgba(0,108,73,0.06)] sm:scroll-mt-6" style="animation-delay: 190ms" aria-labelledby="estimate-result-title">
         <div class="border-b border-[#E4E9ED] p-4 sm:p-5">
           <div class="flex items-center justify-between gap-3">
             <div>

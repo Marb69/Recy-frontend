@@ -3,11 +3,34 @@
   width: 100%;
 }
 
+.identify-result-card {
+  scroll-margin-top: 5rem;
+}
+
 /* Dragging state for the upload zone — scoped unlayered CSS so it reliably beats
    Tailwind's static border & gradient background. */
 .upload-zone--dragging {
   border-color: #006c49 !important;
   background: #e8fff4 !important;
+}
+
+.additional-matches-toggle::-webkit-details-marker {
+  display: none;
+}
+.additional-matches-less {
+  display: none;
+}
+.additional-matches[open] .additional-matches-more {
+  display: none;
+}
+.additional-matches[open] .additional-matches-less {
+  display: inline;
+}
+
+@media (max-width: 767.98px) {
+  .identify-upload-card.has-selection {
+    display: none;
+  }
 }
 
 .nearby-section {
@@ -286,11 +309,11 @@
 
 @media (max-width: 39.999rem) {
   .nearby-section {
-    padding: 1rem;
+    padding: 0.875rem;
   }
   .nearby-heading-row {
     flex-direction: column;
-    gap: 0.875rem;
+    gap: 0.625rem;
   }
   .nearby-location-actions {
     width: 100%;
@@ -313,10 +336,31 @@
   }
   .nearby-card-links {
     flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.875rem;
   }
   .nearby-link,
   .nearby-route-button {
     width: 100%;
     flex-basis: auto;
+  }
+  .nearby-cards {
+    gap: 0.75rem;
+    margin-top: 0.875rem;
+  }
+  .nearby-card {
+    padding: 0.875rem;
+  }
+  .nearby-shop-meta {
+    gap: 0.5rem 0.75rem;
+    margin-top: 0.625rem;
+  }
+  .nearby-price {
+    margin-top: 0.625rem;
+  }
+  .nearby-message,
+  .nearby-state {
+    margin-top: 0.75rem;
+    padding: 0.7rem 0.8rem;
   }
 }

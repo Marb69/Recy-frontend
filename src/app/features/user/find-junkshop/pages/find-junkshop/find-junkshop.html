@@ -1,29 +1,4 @@
-<div class="space-y-5 sm:space-y-6 lg:space-y-8">
-  <!-- Page header card -->
-
-
-  <!-- Intro banner -->
-  <section class="rl-rise relative overflow-hidden rounded-3xl bg-[#003527] p-5 sm:p-7 lg:p-8 text-white" style="animation-delay: 0ms" aria-labelledby="junkshop-intro-title">
-    <div class="pointer-events-none absolute -right-8 -top-12 h-48 w-48 rounded-full border-[26px] border-white/5" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -bottom-20 right-32 h-40 w-40 rounded-full bg-[#6CF8BB]/10 blur-2xl" aria-hidden="true"></div>
-    <div class="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div class="max-w-2xl min-w-0">
-        <p class="mb-2 rl-eyebrow text-[#6CF8BB]">Give recyclables another destination</p>
-        <h1 id="junkshop-intro-title" class="text-title">Find a place for your recyclables.</h1>
-        <p class="mt-2 text-sm sm:text-base leading-relaxed text-white/75">Check accepted materials, compare locations, and review shop details before visiting.</p>
-      </div>
-      <div class="flex max-w-sm items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 shrink-0">
-        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#6CF8BB]/15 text-[#6CF8BB]" aria-hidden="true">
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10M9 19.5v-6h6v6"/><path d="M8 8.2h.01M16 8.2h.01"/></svg>
-        </span>
-        <div class="min-w-0">
-          <p class="text-sm font-semibold">Focused on Tagum City</p>
-          <p class="mt-0.5 text-xs leading-5 text-white/65">Facility information depends on available records.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
+<div class="space-y-4 sm:space-y-5 lg:space-y-6">
   <!-- Search workspace -->
   <section class="rl-rise rounded-3xl border border-[#E4E9ED] bg-white p-5 sm:p-6 lg:p-7 shadow-[0_4px_20px_rgba(23,28,31,0.025)]" style="animation-delay: 70ms" aria-labelledby="search-title">
     <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -62,15 +37,7 @@
     </div>
 
     <div class="mt-5 flex flex-col gap-3 border-t border-[#E4E9ED] pt-4 sm:pt-5 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-start gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6F6EE] text-[#006C49]" aria-hidden="true">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-        </span>
-        <div class="min-w-0">
-          <p class="text-sm font-bold text-[#171C1F]">Automatic starting location</p>
-          <p class="mt-0.5 text-xs leading-5 text-[#65716B]">This page uses your current location to center the map as soon as it opens. No button needed.</p>
-        </div>
-      </div>
+    
       <div class="flex shrink-0 items-center gap-2 rounded-xl border border-[#D4E1DA] bg-white px-3 py-2.5 text-xs sm:text-sm font-semibold" [class.text-[#006C49]]="!locatingUser() && !locationError()" [class.text-[#A7471B]]="locationError()" [class.text-[#65716B]]="locatingUser()" role="status" aria-live="polite">
         @if (locatingUser()) {
           <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3"/><path class="opacity-80" fill="currentColor" d="M12 3a9 9 0 0 1 9 9h-3a6 6 0 0 0-6-6V3Z"/></svg>
@@ -86,6 +53,15 @@
     </div>
     @if (locationMessage()) {
       <p class="mt-3 text-xs leading-5" [class.text-[#A7471B]]="locationError()" [class.text-[#65716B]]="!locationError()" role="status" aria-live="polite">{{ locationMessage() }}</p>
+    }
+    @if (locationError()) {
+      <form class="mt-3 grid gap-2 rounded-xl border border-[#E4E9ED] bg-[#F8FAFB] p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end" (submit)="$event.preventDefault(); applyManualLocation()">
+        <label class="block min-w-0">
+          <span class="mb-1 block text-xs font-semibold text-[#404944]">Enter a location manually</span>
+          <input type="text" [value]="manualLocation" (input)="onManualLocationInput($event)" placeholder="Coordinates or a Google Maps link" autocomplete="off" class="w-full min-h-11 rounded-lg border border-[#E4E9ED] bg-white px-3 py-2 text-sm text-[#171C1F] outline-none placeholder:text-[#65716B] focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10" aria-label="Manual location coordinates or Maps link" />
+        </label>
+        <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#006C49] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#00563B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">Use this location</button>
+      </form>
     }
   </section>
 
@@ -159,6 +135,39 @@
           </button>
         </article>
       } @else {
+        @if (nearestVisibleShop(); as shop) {
+          <article class="mb-3 rounded-3xl border border-[#006C49] bg-white p-4 shadow-[0_4px_20px_rgba(23,28,31,0.05)] sm:hidden">
+            <div class="flex items-start gap-3">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#E6F6EE] text-[#006C49]" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8h18l-1.5 12h-15z"/><path d="M5 8l2-5h10l2 5M8 12v4m4-4v4m4-4v4"/></svg></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2"><h3 class="break-words text-base font-bold text-[#003527]">{{ shop.name }}</h3><span class="rounded-full bg-[#E6F6EE] px-2.5 py-1 text-[11px] font-bold text-[#006C49]">Nearest Junkshop</span>@if (distanceLabel(shop)) { <span class="rounded-full bg-[#F0F4F8] px-2.5 py-1 text-xs font-semibold text-[#404944]">{{ distanceLabel(shop) }}</span> }</div>
+                <p class="mt-1 break-words text-xs leading-5 text-[#65716B]">{{ locationLabel(shop) }}</p>
+              </div>
+            </div>
+            <p class="mt-3 rl-label text-[#65716B]">Accepted materials</p>
+            @if (shop.accepted_materials?.length) { <div class="mt-1.5 flex flex-wrap gap-2">@for (material of shop.accepted_materials; track material.id) { <span class="max-w-full break-words rounded-lg border border-[#D4E1DA] bg-white px-2.5 py-1 text-xs font-semibold text-[#35634F]">{{ material.name }}</span> }</div> } @else { <p class="mt-1 text-xs text-[#65716B]">Not provided</p> }
+            @if (expandedShopIds().has(shop.id)) {
+              <div class="mt-3 grid gap-2 border-t border-[#E4E9ED] pt-3 text-sm">
+                <p><span class="font-semibold">Approx. distance:</span> {{ distanceLabel(shop) || 'Not available' }}</p><p><span class="font-semibold">Operating hours:</span> {{ shop.operating_hours || 'Not provided' }}</p><p><span class="font-semibold">Contact:</span> {{ shop.phone || 'Not provided' }}</p><p><span class="font-semibold">Buying price:</span> {{ priceLabel(shop) || 'Not provided' }}</p>
+              </div>
+            }
+            <button type="button" class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D4E1DA] text-sm font-semibold text-[#006C49]" [attr.aria-expanded]="expandedShopIds().has(shop.id)" (click)="toggleShopDetails(shop)">{{ expandedShopIds().has(shop.id) ? 'Hide Details' : 'View Details' }}<svg class="h-4 w-4" [class.rotate-180]="expandedShopIds().has(shop.id)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+            <button type="button" class="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#006C49] px-4 text-sm font-semibold text-white" (click)="viewOnMap(shop)">View on Map</button>
+          </article>
+        }
+        @if (otherVisibleShops().length > 0) {
+          <section class="mb-3 sm:hidden rounded-2xl border border-[#E4E9ED] bg-white">
+            <button type="button" class="flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left text-sm font-semibold text-[#003527]" [attr.aria-expanded]="otherShopsOpen()" (click)="otherShopsOpen.update((open) => !open)"><span>Other Nearby Junkshops <span class="ml-1 rounded-full bg-[#F0F4F8] px-2 py-0.5 text-xs text-[#52665E]">{{ otherVisibleShops().length }}</span></span><svg class="h-4 w-4 shrink-0 text-[#006C49] transition-transform" [class.rotate-180]="otherShopsOpen()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+            @if (otherShopsOpen()) {
+              <div class="divide-y divide-[#E4E9ED] border-t border-[#E4E9ED]">
+                @for (otherShop of otherVisibleShops(); track otherShop.id) {
+                  <button type="button" class="block min-h-16 w-full px-4 py-3 text-left hover:bg-[#F6FAFE]" [class.bg-[#F0F8F4]]="isShopSelected(otherShop)" (click)="viewOnMap(otherShop)"><span class="flex items-center justify-between gap-2"><span class="break-words text-sm font-semibold text-[#003527]">{{ otherShop.name }}</span><span class="shrink-0 text-xs font-semibold text-[#52665E]">{{ distanceLabel(otherShop) || 'Distance unavailable' }}</span></span><span class="mt-1 block break-words text-xs leading-5 text-[#65716B]">{{ acceptedMaterialsLabel(otherShop) }}</span></button>
+                }
+              </div>
+            }
+          </section>
+        }
+        <div class="hidden space-y-4 sm:block sm:space-y-5">
         @for (shop of visibleShops(); track shop.id) {
           <article id="junkshop-card-{{ shop.id }}" [class]="cardClassList(shop)">
             <div class="p-4 sm:p-6 lg:p-7">
@@ -177,7 +186,7 @@
                 </div>
               </div>
 
-              <div class="mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+              <div class="mt-4 sm:mt-5 hidden grid-cols-1 gap-2.5 sm:grid sm:grid-cols-2 sm:gap-3">
                 <div class="rounded-2xl bg-[#F6FAFE] p-3">
                   <p class="text-xs font-medium text-[#65716B]">Approx. distance</p>
                   <p class="mt-0.5 text-sm font-semibold text-[#171C1F]">{{ distanceLabel(shop) || 'Not available' }}</p>
@@ -196,7 +205,7 @@
                 </div>
               </div>
 
-              <div class="mt-4">
+              <div class="mt-4 hidden sm:block">
                 <p class="mb-2 rl-label text-[#65716B]">Accepted materials</p>
                 @if (shop.accepted_materials && shop.accepted_materials.length > 0) {
                   <div class="flex flex-wrap gap-2">
@@ -209,7 +218,27 @@
                 }
               </div>
 
-              <div class="mt-4 sm:mt-5 flex flex-col gap-2 border-t border-[#E4E9ED] pt-4 sm:flex-row">
+              <div class="mt-3 sm:hidden">
+                <p class="mb-1.5 rl-label text-[#65716B]">Accepted materials</p>
+                @if (shop.accepted_materials && shop.accepted_materials.length > 0) {
+                  <p class="text-xs leading-5 text-[#35634F]">{{ shop.accepted_materials[0].name }}@if (shop.accepted_materials.length > 1) { <span class="font-semibold">+{{ shop.accepted_materials.length - 1 }} more</span> }</p>
+                } @else { <p class="text-xs leading-5 text-[#65716B]">Not provided</p> }
+              </div>
+
+              <div class="shop-details-expand sm:hidden" [class.shop-details-expand--open]="expandedShopIds().has(shop.id)" [attr.aria-hidden]="!expandedShopIds().has(shop.id)">
+                <div class="shop-details-expand__inner">
+                  <div class="mt-3 grid grid-cols-1 gap-2">
+                    <div class="rounded-2xl bg-[#F6FAFE] p-3"><p class="text-xs font-medium text-[#65716B]">Approx. distance</p><p class="mt-0.5 break-words text-sm font-semibold text-[#171C1F]">{{ distanceLabel(shop) || 'Not available' }}</p></div>
+                    <div class="rounded-2xl bg-[#F6FAFE] p-3"><p class="text-xs font-medium text-[#65716B]">Operating hours</p><p class="mt-0.5 break-words text-sm font-semibold text-[#171C1F]">{{ shop.operating_hours || 'Not provided' }}</p></div>
+                    <div class="rounded-2xl bg-[#F6FAFE] p-3"><p class="text-xs font-medium text-[#65716B]">Contact number</p><p class="mt-0.5 break-words text-sm font-semibold text-[#171C1F]">{{ shop.phone || 'Not provided' }}</p></div>
+                    <div class="rounded-2xl bg-[#F6FAFE] p-3"><p class="text-xs font-medium text-[#65716B]">Buying price</p><p class="mt-0.5 break-words text-sm font-semibold text-[#171C1F]">{{ priceLabel(shop) || 'Not provided' }}</p></div>
+                  </div>
+                  <div class="mt-3"><p class="mb-2 rl-label text-[#65716B]">All accepted materials</p>@if (shop.accepted_materials?.length) { <div class="flex flex-wrap gap-2">@for (material of shop.accepted_materials; track material.id) { <span class="max-w-full break-words rounded-lg border border-[#D4E1DA] bg-white px-2.5 py-1 text-xs font-semibold text-[#35634F]">{{ material.name }}</span> }</div> } @else { <p class="text-xs leading-5 text-[#65716B]">Not provided</p> }</div>
+                </div>
+              </div>
+              <button type="button" class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D4E1DA] px-3 text-sm font-semibold text-[#006C49] transition hover:bg-[#F0F8F4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:hidden" [attr.aria-expanded]="expandedShopIds().has(shop.id)" (click)="toggleShopDetails(shop)">{{ expandedShopIds().has(shop.id) ? 'Hide Details' : 'View Details' }}<svg class="h-4 w-4 transition-transform duration-200" [class.rotate-180]="expandedShopIds().has(shop.id)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+
+              <div class="mt-4 flex flex-col gap-2 border-t border-[#E4E9ED] pt-4 sm:mt-5 sm:flex-row">
                 <button type="button" (click)="viewOnMap(shop)" [attr.aria-pressed]="isShopSelected(shop)" class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#006C49] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#00563B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">
                   View on map
                   <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
@@ -218,11 +247,12 @@
             </div>
           </article>
         }
+        </div>
       }
     </section>
 
     <!-- Interactive OpenStreetMap panel -->
-    <section class="rl-rise overflow-hidden rounded-3xl border border-[#E4E9ED] bg-white shadow-[0_4px_20px_rgba(23,28,31,0.035)] lg:sticky lg:top-5" style="animation-delay: 240ms" aria-labelledby="map-title">
+    <section id="find-junkshop-map-section" class="rl-rise overflow-hidden rounded-3xl border border-[#E4E9ED] bg-white shadow-[0_4px_20px_rgba(23,28,31,0.035)] lg:sticky lg:top-5" style="animation-delay: 240ms" aria-labelledby="map-title">
       <div class="flex items-center justify-between gap-3 border-b border-[#E4E9ED] p-4 sm:p-5">
         <div class="min-w-0">
           <h3 id="map-title" class="text-h3 text-[#003527]">Junkshop map</h3>

@@ -105,6 +105,7 @@ export class MaterialManagement implements OnInit, OnDestroy {
   private readonly viewSource = signal<Material | null>(null);
   readonly viewImageBroken = signal(false);
   private viewRequest?: Subscription;
+  private duplicateNameRequest?: Subscription;
 
   ngOnInit(): void {
     this.loadCategories();
@@ -231,6 +232,11 @@ export class MaterialManagement implements OnInit, OnDestroy {
   }
 
   closeModal(): void {
+    if (this.duplicateNameRequest) {
+      this.duplicateNameRequest.unsubscribe();
+      this.duplicateNameRequest = undefined;
+      this.submitting.set(false);
+    }
     this.showModal.set(false);
     this.editingMaterial.set(null);
     this.resetImageState();
@@ -351,7 +357,7 @@ export class MaterialManagement implements OnInit, OnDestroy {
 
     if (!data.name || data.name.trim().length === 0) {
       errors['name'] = 'Material name is required';
-    } else if (data.name.length > 255) {
+    } else if (data.name.trim().length > 255) {
       errors['name'] = 'Material name must not exceed 255 characters';
     }
 
@@ -380,6 +386,12 @@ export class MaterialManagement implements OnInit, OnDestroy {
 
     this.formErrors.set(errors);
     return Object.keys(errors).length === 0;
+  }
+
+  clearMaterialNameError(): void {
+    const errors = { ...this.formErrors() };
+    delete errors['name'];
+    this.formErrors.set(errors);
   }
 
   /** Adds an empty row to one of the repeatable guidance lists. */
@@ -451,12 +463,90 @@ export class MaterialManagement implements OnInit, OnDestroy {
   }
 
   submitForm(): void {
+    if (this.submitting()) return;
     if (!this.validateForm()) {
       return;
     }
 
     const data = this.normalizedFormData();
     const original = this.editingMaterial();
+    data.name = data.name.trim();
+
+    if (this.modalMode() === 'add') {
+      this.confirmationService.confirm({
+        title: 'Confirm Add Material?',
+        message: 'Are you sure you want to add this material to the catalog?',
+        confirmText: 'Confirm Add',
+        cancelText: 'Cancel',
+        type: 'success',
+      }).subscribe((confirmed) => {
+        if (confirmed && this.showModal()) this.checkAddNameAndSave(data);
+      });
+      return;
+    }
+
+    const unchangedName = original !== null
+      && original.name.trim().toLowerCase() === data.name.toLowerCase();
+
+    if (!unchangedName) {
+      this.submitting.set(true);
+      this.materialService.hasDuplicateName(data.name, original?.id).subscribe({
+        next: (duplicate) => {
+          this.submitting.set(false);
+          if (duplicate) {
+            this.formErrors.update((errors) => ({
+              ...errors,
+              name: 'This material already exists. Please use a different material name.',
+            }));
+            return;
+          }
+          this.confirmAndSave(data, original);
+        },
+        error: () => {
+          this.submitting.set(false);
+          this.formErrors.update((errors) => ({
+            ...errors,
+            _general: 'Could not verify the material name. Please try again.',
+          }));
+        },
+      });
+      return;
+    }
+
+    this.confirmAndSave(data, original);
+  }
+
+  private checkAddNameAndSave(data: MaterialFormData): void {
+    if (!this.showModal() || this.submitting()) return;
+    this.submitting.set(true);
+    this.duplicateNameRequest = this.materialService.hasDuplicateName(data.name).subscribe({
+      next: (duplicate) => {
+        this.duplicateNameRequest = undefined;
+        this.submitting.set(false);
+        if (!this.showModal()) return;
+        if (duplicate) {
+          this.formErrors.update((errors) => ({
+            ...errors,
+            name: 'This material already exists. Please use a different material name.',
+          }));
+          return;
+        }
+        this.saveMaterial(data);
+      },
+      error: () => {
+        this.duplicateNameRequest = undefined;
+        this.submitting.set(false);
+        if (this.showModal()) {
+          this.formErrors.update((errors) => ({
+            ...errors,
+            _general: 'Could not verify the material name. Please try again.',
+          }));
+        }
+      },
+    });
+  }
+
+  private confirmAndSave(data: MaterialFormData, original: Material | null): void {
     const statusChanged = this.modalMode() === 'edit' && original !== null && data.is_active !== original.is_active;
 
     if (statusChanged && original) {
@@ -492,6 +582,8 @@ export class MaterialManagement implements OnInit, OnDestroy {
         const original = this.editingMaterial();
         if (original && data.is_active !== original.is_active) {
           this.notificationService.success(`Material "${original.name}" ${data.is_active ? 'activated' : 'deactivated'} successfully`);
+        } else if (!original && this.modalMode() === 'add') {
+          this.notificationService.success(`Material "${data.name}" created successfully`);
         }
         this.closeModal();
         this.loadMaterials();
@@ -501,7 +593,13 @@ export class MaterialManagement implements OnInit, OnDestroy {
         this.submitting.set(false);
         
         if (error?.error?.errors) {
-          this.formErrors.set(error.error.errors);
+          const errors = Object.fromEntries(
+            Object.entries(error.error.errors as Record<string, unknown>).map(([field, messages]) => [
+              field,
+              Array.isArray(messages) ? String(messages[0] ?? '') : String(messages ?? ''),
+            ]),
+          );
+          this.formErrors.set(errors);
         } else {
           this.formErrors.set({ 
             _general: error?.error?.message || 'Failed to save material. Please try again.' 

@@ -1,0 +1,116 @@
+<main class="nearby-page space-y-4 sm:space-y-6">
+  <a routerLink="/user/identify" class="nearby-back-link" aria-label="Back to Identify Waste">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></svg>
+    <span>Back to Identify Waste</span>
+  </a>
+  @if (state.locationMessage()) {
+    <p class="nearby-location-message" [class.nearby-location-message-error]="state.locationError()" role="status" aria-live="polite">{{ state.locationMessage() }}</p>
+  }
+
+  @if (state.locationError()) {
+    <form class="nearby-manual-location" (submit)="$event.preventDefault(); applyManualLocation()">
+      <label class="min-w-0 flex-1">
+        <span>Enter coordinates or paste a Google Maps link</span>
+        <input type="text" [value]="manualLocation" (input)="manualLocation = $any($event.target).value" placeholder="e.g. 7.4480, 125.8040" autocomplete="off" />
+      </label>
+      <button type="submit">Search this location</button>
+    </form>
+  }
+
+  @if (state.nearbyLoading() && !state.nearbySearched()) {
+    <section class="nearby-state-card" role="status" aria-live="polite">
+      <span class="nearby-spinner" aria-hidden="true"></span>
+      <p>{{ state.locationMessage() || 'Finding your location…' }}</p>
+    </section>
+  } @else if (state.nearbyLoading()) {
+    <section class="nearby-state-card" role="status" aria-live="polite">
+      <span class="nearby-spinner" aria-hidden="true"></span>
+      <p>Finding junkshops that accept {{ material?.name }}…</p>
+    </section>
+  } @else if (state.nearbyError()) {
+    <section class="nearby-state-card nearby-state-card-error" role="alert">
+      <p>{{ state.nearbyError() }}</p>
+      <button type="button" class="nearby-state-button" (click)="retry()">Try again</button>
+    </section>
+  } @else if (state.nearbySearched() && state.shops().length === 0) {
+    <section class="nearby-state-card" role="status">
+      <h2>No matching junkshops found</h2>
+      <p>No shops accepting {{ material?.name }} were found within 10 km of this location.</p>
+    </section>
+  } @else if (state.shops().length > 0) {
+    <section aria-label="Nearby junkshops" aria-live="polite">
+      <div class="nearby-carousel-controls md:hidden">
+        <button type="button" class="nearby-arrow" (click)="moveCarousel(-1)" [disabled]="carouselIndex === 0" aria-label="Previous junkshop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <p>{{ carouselIndex + 1 }} of {{ state.shops().length }}</p>
+        <button type="button" class="nearby-arrow" (click)="moveCarousel(1)" [disabled]="carouselIndex >= state.shops().length - 1" aria-label="Next junkshop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div #carousel class="nearby-cards" (scroll)="onCarouselScroll($event)" aria-label="Swipe to browse junkshops">
+        @for (shop of state.shops(); track shop.id) {
+          <article class="nearby-shop-card">
+            <header class="nearby-shop-card-heading">
+              <span class="nearby-shop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8h18l-1.5 12h-15z"/><path d="M5 8l2-5h10l2 5M8 12v4m4-4v4m4-4v4"/></svg>
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2>{{ shop.name }}</h2>
+                  @if (shop.distance_km !== null && shop.distance_km !== undefined) {
+                    <span class="nearby-distance-badge">{{ shop.distance_km | number:'1.1-2' }} km</span>
+                  }
+                </div>
+                <p>{{ shop.address }}@if (shop.barangay) {, {{ shop.barangay }}}@if (shop.city) {, {{ shop.city }}}</p>
+              </div>
+            </header>
+
+            <dl class="nearby-shop-facts">
+              <div><dt>Approx. distance</dt><dd>@if (shop.distance_km !== null && shop.distance_km !== undefined) { {{ shop.distance_km | number:'1.1-2' }} km } @else { Not available }</dd></div>
+              <div><dt>Operating hours</dt><dd>{{ shop.operating_hours || 'Not provided' }}</dd></div>
+              <div><dt>Contact</dt><dd>{{ shop.phone || 'Not provided' }}</dd></div>
+            </dl>
+
+            <div class="nearby-price-block">
+              <p class="nearby-micro-label">Verified buying price</p>
+              @if (verifiedPrices(shop).length > 0) {
+                @for (price of verifiedPrices(shop); track price.id) {
+                  <p class="nearby-price-value">
+                    {{ price.min_price !== null ? (price.min_price | currency:price.currency:'symbol':'1.0-2') : '—' }}@if (price.max_price !== null && price.max_price !== price.min_price) { – {{ price.max_price | currency:price.currency:'symbol':'1.0-2' }} } / {{ price.unit }}
+                    @if (price.observed_at) { <span>· updated {{ price.observed_at | date:'mediumDate' }}</span> }
+                  </p>
+                  @if (priceExpired(price)) { <p class="nearby-price-note">This price passed its validity date — confirm with the shop before visiting.</p> }
+                }
+              } @else {
+                <p class="nearby-price-value">No verified price available</p>
+              }
+            </div>
+
+            <div class="nearby-accepted-materials">
+              <p class="nearby-micro-label">Accepted materials</p>
+              @if (shop.accepted_materials?.length) {
+                <div class="nearby-material-tags">
+                  @for (accepted of shop.accepted_materials; track accepted.id) { <span>{{ accepted.name }}</span> }
+                </div>
+              } @else {
+                <p>Not provided</p>
+              }
+            </div>
+
+            <footer class="nearby-shop-actions">
+              <button type="button" (click)="openRoute(shop)" [disabled]="!state.location()">View Route</button>
+              @if (mapsUrl(shop); as url) { <a [href]="url" target="_blank" rel="noopener noreferrer">Open in Maps</a> }
+              @if (telHref(shop.phone); as href) { <a [href]="href">Call {{ shop.phone }}</a> }
+            </footer>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  @if (routeModalOpen && state.location()) {
+    <app-identify-route-map-modal [shops]="state.shops()" [selectedShopId]="selectedShopId ?? 0" [startLocation]="state.location()!" (selectedShopIdChange)="selectedShopId = $event" (close)="routeModalOpen = false" />
+  }
+</main>

@@ -28,6 +28,7 @@ export class FindJunkshop implements OnInit, OnDestroy {
   readonly shops = signal<Junkshop[]>([]);
   readonly selectedMaterialId = signal<number | null>(null);
   readonly selectedShopId = signal<number | null>(null);
+  readonly expandedShopIds = signal<Set<number>>(new Set());
   readonly materialsLoading = signal(false);
   readonly materialsError = signal('');
   readonly nearbyLoading = signal(false);
@@ -37,6 +38,8 @@ export class FindJunkshop implements OnInit, OnDestroy {
   readonly locationError = signal(false);
   readonly locationMessage = signal('');
   readonly userLocation = signal<JunkshopSearchLocation | null>(null);
+  readonly locationReady = signal(false);
+  manualLocation = '';
   readonly searchQuery = signal('');
   readonly sortMode = signal<'distance' | 'name'>('distance');
   readonly visibleShops = computed(() => {
@@ -55,8 +58,20 @@ export class FindJunkshop implements OnInit, OnDestroy {
 
     return [...matched].sort((a, b) => (a.distance_km ?? Number.POSITIVE_INFINITY) - (b.distance_km ?? Number.POSITIVE_INFINITY));
   });
+  readonly nearestVisibleShop = computed(() => [...this.visibleShops()]
+    .sort((a, b) => (a.distance_km ?? Number.POSITIVE_INFINITY) - (b.distance_km ?? Number.POSITIVE_INFINITY))[0] ?? null);
+  readonly otherVisibleShops = computed(() => {
+    const nearest = this.nearestVisibleShop();
+    return this.visibleShops().filter((shop) => shop.id !== nearest?.id);
+  });
+  readonly otherShopsOpen = signal(false);
   readonly mapPrompt = computed(() => {
     if (this.locatingUser()) return 'Centering the map on your current location…';
+    if (!this.userLocation()) {
+      return this.locationError()
+        ? 'Location is unavailable. Enter a location above to search nearby.'
+        : 'Waiting for your current location…';
+    }
     return this.selectedMaterialId()
       ? 'Shops are being searched around your current location.'
       : 'Your location is shown on the map. Select a material above to load shops near you.';
@@ -110,7 +125,26 @@ export class FindJunkshop implements OnInit, OnDestroy {
   /** Card → map sync: center on the shop and open its marker popup. */
   viewOnMap(shop: Junkshop): void {
     this.selectedShopId.set(shop.id);
-    this.map?.focusShop(shop);
+    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 767px)').matches) {
+      this.map?.focusShop(shop);
+      return;
+    }
+
+    const mapSection = document.getElementById('find-junkshop-map-section');
+    if (!mapSection || !this.map) return;
+    mapSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => {
+      if (!mapSection.isConnected || !this.map) return;
+      this.map.invalidateSize();
+      this.map.focusShop(shop);
+    }, 450);
+  }
+
+  toggleShopDetails(shop: Junkshop): void {
+    const expanded = new Set(this.expandedShopIds());
+    if (expanded.has(shop.id)) expanded.delete(shop.id);
+    else expanded.add(shop.id);
+    this.expandedShopIds.set(expanded);
   }
 
   /** Map → card sync: marker click highlights (and scrolls to) the matching card. */
@@ -123,6 +157,39 @@ export class FindJunkshop implements OnInit, OnDestroy {
   }
 
   retryNearbySearch(): void {
+    if (this.selectedMaterialId()) this.loadNearbyJunkshops();
+  }
+
+  onManualLocationInput(event: Event): void {
+    this.manualLocation = (event.target as HTMLInputElement | null)?.value ?? '';
+  }
+
+  applyManualLocation(): void {
+    const value = this.manualLocation.trim();
+    const match = value.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/)
+      ?? value.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+
+    if (!match) {
+      this.locationError.set(true);
+      this.locationMessage.set('Enter latitude and longitude, or paste a Google Maps link with coordinates.');
+      return;
+    }
+
+    const location = { latitude: Number(match[1]), longitude: Number(match[2]) };
+    if (!Number.isFinite(location.latitude) || !Number.isFinite(location.longitude)
+      || location.latitude < -90 || location.latitude > 90
+      || location.longitude < -180 || location.longitude > 180) {
+      this.locationError.set(true);
+      this.locationMessage.set('Enter valid coordinates: latitude from −90 to 90 and longitude from −180 to 180.');
+      return;
+    }
+
+    this.searchLocation = location;
+    this.userLocation.set(location);
+    this.locationReady.set(true);
+    this.locationError.set(false);
+    this.locatingUser.set(false);
+    this.locationMessage.set('Using the location you entered.');
     if (this.selectedMaterialId()) this.loadNearbyJunkshops();
   }
 
@@ -145,6 +212,10 @@ export class FindJunkshop implements OnInit, OnDestroy {
 
   locationLabel(shop: Junkshop): string {
     return [shop.address, shop.barangay, shop.city].filter((part): part is string => Boolean(part)).join(', ');
+  }
+
+  acceptedMaterialsLabel(shop: Junkshop): string {
+    return shop.accepted_materials?.map((material) => material.name).join(', ') || 'Accepted materials not provided';
   }
 
   /** Best available buying-price line for the selected material, e.g. "₱18–₱22 / kg". */
@@ -190,6 +261,7 @@ export class FindJunkshop implements OnInit, OnDestroy {
         const previous = this.userLocation();
         this.searchLocation = location;
         this.userLocation.set(location);
+        this.locationReady.set(true);
         this.locatingUser.set(false);
         this.locationError.set(false);
         this.locationMessage.set('Your location is being used to keep the nearest shop and route up to date.');
@@ -241,7 +313,7 @@ export class FindJunkshop implements OnInit, OnDestroy {
 
   private loadNearbyJunkshops(): void {
     const materialId = this.selectedMaterialId();
-    if (!materialId) return;
+    if (!materialId || !this.locationReady()) return;
 
     this.nearbyRequest?.unsubscribe();
     this.nearbyLoading.set(true);
