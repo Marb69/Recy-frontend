@@ -1,0 +1,411 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.nearby-page {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.nearby-page-header {
+  min-width: 0;
+}
+
+.nearby-back-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  color: #006c49;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nearby-back-link svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.nearby-page-header h1 {
+  margin: 0;
+  color: #003527;
+}
+
+.nearby-selected-material {
+  margin: 0.5rem 0 0;
+  color: #65716b;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.nearby-location-message,
+.nearby-state-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid #d8e3dd;
+  border-radius: 1rem;
+  background: #fff;
+  color: #404944;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.nearby-location-message-error,
+.nearby-state-card-error {
+  border-color: #f2d6ad;
+  background: #fffaf1;
+  color: #805600;
+}
+
+.nearby-state-card {
+  flex-wrap: wrap;
+}
+
+.nearby-state-card p,
+.nearby-location-message p {
+  margin: 0;
+}
+
+.nearby-state-card h2 {
+  width: 100%;
+  margin: 0;
+  color: #003527;
+  font-size: 1rem;
+}
+
+.nearby-spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  border: 3px solid #d4e1da;
+  border-top-color: #006c49;
+  border-radius: 50%;
+  animation: nearby-spin 0.8s linear infinite;
+}
+
+@keyframes nearby-spin {
+  to { transform: rotate(360deg); }
+}
+
+.nearby-state-button,
+.nearby-manual-location button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1rem;
+  border: 1px solid #006c49;
+  border-radius: 0.75rem;
+  background: #006c49;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.nearby-manual-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #e1e8e4;
+  border-radius: 1rem;
+  background: #f8fafb;
+}
+
+.nearby-manual-location label {
+  display: grid;
+  gap: 0.375rem;
+  color: #404944;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.nearby-manual-location input {
+  min-height: 2.75rem;
+  min-width: 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #ccd9d1;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #244238;
+  font: inherit;
+}
+
+.nearby-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.625rem;
+}
+
+.nearby-carousel-controls p {
+  margin: 0;
+  color: #65716b;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.nearby-arrow {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid #cbdad2;
+  border-radius: 0.875rem;
+  background: #fff;
+  color: #006c49;
+}
+
+.nearby-arrow:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.nearby-arrow svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.nearby-cards {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.nearby-shop-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 1.125rem;
+  border: 1px solid #e1e8e4;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 4px 20px rgb(23 28 31 / 4%);
+}
+
+.nearby-shop-card-heading {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.nearby-shop-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.875rem;
+  background: #e6f6ee;
+  color: #006c49;
+}
+
+.nearby-shop-icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.nearby-shop-card h2 {
+  min-width: 0;
+  margin: 0;
+  color: #003527;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.nearby-shop-card-heading p {
+  margin: 0.25rem 0 0;
+  color: #65716b;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.nearby-distance-badge {
+  flex: 0 0 auto;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #f0f4f8;
+  color: #404944;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.nearby-shop-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+}
+
+.nearby-shop-facts > div {
+  min-width: 0;
+  padding: 0.7rem;
+  border-radius: 0.875rem;
+  background: #f6fafe;
+}
+
+.nearby-shop-facts dt,
+.nearby-micro-label {
+  margin: 0;
+  color: #65716b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.nearby-shop-facts dd {
+  margin: 0.25rem 0 0;
+  color: #171c1f;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.nearby-price-block,
+.nearby-accepted-materials {
+  margin-top: 0.875rem;
+}
+
+.nearby-price-value,
+.nearby-accepted-materials > p:last-child {
+  margin: 0.35rem 0 0;
+  color: #244238;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.nearby-price-value span,
+.nearby-price-note {
+  color: #65716b;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.nearby-price-note {
+  margin: 0.25rem 0 0;
+  color: #805600;
+}
+
+.nearby-material-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.35rem;
+}
+
+.nearby-material-tags span {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #d4e1da;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #35634f;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.nearby-shop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.nearby-shop-actions a,
+.nearby-shop-actions button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 2.75rem;
+  flex: 1 1 8rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #006c49;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #006c49;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.nearby-shop-actions button:first-child {
+  background: #006c49;
+  color: #fff;
+}
+
+.nearby-shop-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (max-width: 767.98px) {
+  .nearby-manual-location {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 0.875rem;
+  }
+
+  .nearby-manual-location label,
+  .nearby-manual-location button {
+    width: 100%;
+  }
+
+  .nearby-cards {
+    display: flex;
+    width: 100%;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nearby-shop-card {
+    width: 100%;
+    min-width: 100%;
+    min-height: 100%;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    padding: 0.875rem;
+  }
+
+  .nearby-shop-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0.75rem;
+  }
+
+  .nearby-shop-actions {
+    flex-direction: column;
+    padding-top: 0.75rem;
+  }
+
+  .nearby-shop-actions a,
+  .nearby-shop-actions button {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+}
+

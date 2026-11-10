@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, map, of, switchMap } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { PaginatedResponse } from '../../../../shared/models/api-response.model';
 import { GuidanceField, GUIDANCE_FIELDS, Material, MaterialFilters, MaterialFormData } from '../model/material.model';
@@ -57,6 +57,23 @@ export class MaterialService {
     params = params.set('per_page', String(perPage));
 
     return this.http.get<PaginatedResponse<Material>>(this.apiUrl, { params });
+  }
+
+  /** Checks every server page so filtered or off-page materials are included. */
+  hasDuplicateName(name: string, excludeId?: number, page = 1): Observable<boolean> {
+    const normalizedName = name.trim().toLowerCase();
+
+    return this.getMaterials({ page, per_page: 50 }).pipe(
+      switchMap((response) => {
+        const duplicate = (response.data ?? []).some((material) =>
+          material.id !== excludeId && material.name.trim().toLowerCase() === normalizedName,
+        );
+        if (duplicate) return of(true);
+
+        const lastPage = response.meta?.last_page ?? page;
+        return page < lastPage ? this.hasDuplicateName(name, excludeId, page + 1) : of(false);
+      }),
+    );
   }
 
   /**

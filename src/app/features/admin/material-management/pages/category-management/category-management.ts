@@ -51,7 +51,8 @@ export class CategoryManagement implements OnInit {
     this.error.set('');
     this.service.getCategories().subscribe({
       next: (response) => {
-        this.categories.set(response.data ?? []);
+        this.categories.set([...(response.data ?? [])].sort((a, b) =>
+          (b.created_at ?? '').localeCompare(a.created_at ?? '') || b.id - a.id));
         this.currentPage.set(Math.min(this.currentPage(), this.totalPages()));
         this.loadingState.set('success');
       },

@@ -13,6 +13,10 @@ import * as L from 'leaflet';
 
 const TAGUM_CITY_CENTER: L.LatLngExpression = [7.448, 125.804];
 
+// Accepts 09XXXXXXXXX (11 digits) or +639XXXXXXXXX (13 characters).
+const PHILIPPINE_MOBILE_NUMBER_PATTERN = /^(09\d{9}|\+639\d{9})$/;
+const INVALID_PHILIPPINE_MOBILE_NUMBER_MESSAGE = 'Please enter a valid Philippine mobile number.';
+
 @Component({
   selector: 'app-junkshop-management',
   standalone: true,
@@ -21,6 +25,10 @@ const TAGUM_CITY_CENTER: L.LatLngExpression = [7.448, 125.804];
   styleUrl: './junkshop-management.css',
 })
 export class JunkshopManagement implements OnInit {
+  readonly sharedOpeningTime = signal('08:00');
+  readonly sharedClosingTime = signal('17:00');
+  readonly scheduleDirty = signal(false);
+  readonly operatingSchedulePreview = computed(() => this.buildOperatingHoursPreview());
   @ViewChild('locationMap')
   set locationMap(element: ElementRef<HTMLDivElement> | undefined) {
     if (element) {
@@ -175,6 +183,9 @@ export class JunkshopManagement implements OnInit {
       accepted_material_ids: [],
     });
     this.formErrors.set({});
+    this.sharedOpeningTime.set('08:00');
+    this.sharedClosingTime.set('17:00');
+    this.scheduleDirty.set(true);
     this.showModal.set(true);
   }
 
@@ -194,6 +205,7 @@ export class JunkshopManagement implements OnInit {
       is_active: shop.is_active,
       accepted_material_ids: acceptedIds,
     });
+    this.initializeOperatingSchedule(shop.operating_hours || '');
     this.formErrors.set({});
     this.showModal.set(true);
   }
@@ -224,8 +236,54 @@ export class JunkshopManagement implements OnInit {
     return (this.formData().accepted_material_ids || []).includes(materialId);
   }
 
+  onPhoneChange(rawValue: string): void {
+    const phone = this.sanitizePhoneNumber(rawValue);
+    this.formData.update((form) => ({ ...form, phone }));
+    this.applyPhoneValidation(phone);
+  }
+
+  // Keeps only digits with an optional leading + sign.
+  private sanitizePhoneNumber(value: string): string {
+    const hasLeadingPlusSign = value.trimStart().startsWith('+');
+    const digits = value.replace(/\D/g, '');
+    return hasLeadingPlusSign ? `+${digits}` : digits;
+  }
+
+  private getPhoneValidationError(value: string | null | undefined): string | null {
+    const phone = (value ?? '').trim();
+    if (phone === '') return null;
+    return PHILIPPINE_MOBILE_NUMBER_PATTERN.test(phone)
+      ? null
+      : INVALID_PHILIPPINE_MOBILE_NUMBER_MESSAGE;
+  }
+
+  // Clears or sets the phone error in form state and returns the active message.
+  private applyPhoneValidation(value: string | null | undefined): string | null {
+    const phoneError = this.getPhoneValidationError(value);
+    this.formErrors.update((errors) => {
+      const { phone: _existingPhoneError, ...remaining } = errors;
+      return phoneError ? { ...remaining, phone: phoneError } : remaining;
+    });
+    return phoneError;
+  }
+
   submitForm() {
     if (this.submitting()) return;
+
+    const currentPhone = this.formData().phone ?? '';
+    const trimmedPhone = currentPhone.trim();
+    if (trimmedPhone !== currentPhone) {
+      this.formData.update((form) => ({ ...form, phone: trimmedPhone }));
+    }
+    if (this.applyPhoneValidation(trimmedPhone)) return;
+
+    if (this.scheduleDirty()) {
+      const scheduleError = this.validateOperatingSchedule();
+      if (scheduleError) {
+        this.formErrors.set({ ...this.formErrors(), operating_hours: scheduleError });
+        return;
+      }
+    }
     const { latitude, longitude } = this.formData();
     if (latitude === null || latitude === undefined || longitude === null || longitude === undefined
       || !Number.isFinite(Number(latitude)) || !Number.isFinite(Number(longitude))) {
@@ -234,7 +292,8 @@ export class JunkshopManagement implements OnInit {
     }
     const isAdd = this.modalMode() === 'add';
     const id = this.currentJunkshopId();
-    const data = { ...this.formData(), accepted_material_ids: [...(this.formData().accepted_material_ids || [])] };
+    const form = this.formData();
+    const data = { ...form, operating_hours: this.scheduleDirty() ? this.serializeOperatingSchedule() : form.operating_hours, accepted_material_ids: [...(form.accepted_material_ids || [])] };
     const existingShop = !isAdd ? this.junkshops().find((shop) => shop.id === id) : undefined;
     const statusChanged = !!existingShop && existingShop.is_active !== data.is_active;
 
@@ -252,7 +311,59 @@ export class JunkshopManagement implements OnInit {
       });
       return;
     }
+
+    if (isAdd) {
+      this.confirmationService
+        .confirm({
+          title: 'Confirm Add Junkshop?',
+          message: 'Are you sure you want to add this junkshop?',
+          confirmText: 'Confirm Add',
+          cancelText: 'Cancel',
+          type: 'success',
+        })
+        .subscribe((confirmed) => {
+          if (confirmed) this.saveJunkshop(data, isAdd, id, false);
+        });
+      return;
+    }
+
     this.saveJunkshop(data, isAdd, id, false, existingShop?.name);
+  }
+
+  updateSharedTime(field: 'opening' | 'closing', value: string): void {
+    this.scheduleDirty.set(true);
+    if (field === 'opening') this.sharedOpeningTime.set(value);
+    else this.sharedClosingTime.set(value);
+    this.formErrors.update(({ operating_hours, ...errors }) => errors);
+  }
+
+  private validateOperatingSchedule(): string | null {
+    if (!this.sharedOpeningTime() || !this.sharedClosingTime()) return 'Choose both opening and closing times.';
+    if (this.sharedClosingTime() <= this.sharedOpeningTime()) return 'Closing time must be later than opening time.';
+    return null;
+  }
+
+  private initializeOperatingSchedule(hours: string): void {
+    this.sharedOpeningTime.set('08:00');
+    this.sharedClosingTime.set('17:00');
+    const structured = hours.match(/(?:Hours:\s*)?(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/i);
+    if (structured) {
+      this.sharedOpeningTime.set(structured[1].padStart(5, '0'));
+      this.sharedClosingTime.set(structured[2].padStart(5, '0'));
+    }
+    this.scheduleDirty.set(true);
+  }
+
+  private serializeOperatingSchedule(): string {
+    return `Days: Monday–Saturday; Hours: ${this.sharedOpeningTime()}–${this.sharedClosingTime()}; Sunday: Closed`;
+  }
+
+  private buildOperatingHoursPreview(): string {
+    const formatTime = (value: string): string => {
+      const [hours, minutes] = value.split(':').map(Number);
+      return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${hours >= 12 ? 'PM' : 'AM'}`;
+    };
+    return `Monday – Saturday\n${formatTime(this.sharedOpeningTime())} – ${formatTime(this.sharedClosingTime())}\nSunday: Closed`;
   }
 
   onLocationSearchInput(event: Event): void {

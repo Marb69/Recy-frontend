@@ -190,11 +190,33 @@ export class PriceManagment implements OnInit {
   }
 
   submitForm() {
-    this.submitting.set(true);
+    if (this.submitting()) return;
     this.formErrors.set({});
-    
+
     const isAdd = this.modalMode() === 'add';
     const id = this.currentPriceId();
+
+    if (isAdd) {
+      this.confirmationService
+        .confirm({
+          title: 'Confirm Add Price Record?',
+          message: 'Are you sure you want to add this buying price record?',
+          confirmText: 'Confirm Add',
+          cancelText: 'Cancel',
+          type: 'success',
+        })
+        .subscribe((confirmed) => {
+          if (confirmed) this.savePriceRecord(isAdd, id);
+        });
+      return;
+    }
+
+    this.savePriceRecord(isAdd, id);
+  }
+
+  private savePriceRecord(isAdd: boolean, id: number | null) {
+    if (this.submitting()) return;
+    this.submitting.set(true);
 
     const obs = isAdd 
       ? this.priceService.create(this.formData())

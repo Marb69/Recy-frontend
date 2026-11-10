@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, Injector, OnInit, ViewChild, computed, inject, runInInjectionContext, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -39,6 +39,9 @@ const UNAVAILABLE_REASON_LABELS: Record<string, string> = {
 export class ValueEstimator implements OnInit {
   private readonly api = inject(ValueEstimatorService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+
+  @ViewChild('estimateResultCard') private estimateResultCard?: ElementRef<HTMLElement>;
   private searchLocation: EstimatorLocation = TAGUM_CITY_CENTER;
   private shopsRequest?: Subscription;
   private estimateRequest?: Subscription;
@@ -185,6 +188,9 @@ export class ValueEstimator implements OnInit {
           const data = response?.data;
           if (data && data.estimate_available === true) {
             this.estimate.set(data);
+            runInInjectionContext(this.injector, () => {
+              afterNextRender(() => this.scrollToEstimateResult());
+            });
           } else if (data && data.estimate_available === false) {
             this.unavailable.set(data);
           } else {
@@ -197,6 +203,10 @@ export class ValueEstimator implements OnInit {
           this.estimateError.set(this.apiErrorMessage(error, 'The estimate could not be calculated. Please try again.'));
         },
       });
+  }
+
+  private scrollToEstimateResult(): void {
+    this.estimateResultCard?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   retryMaterials(): void {

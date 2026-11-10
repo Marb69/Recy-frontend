@@ -9,8 +9,11 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  inject,
   signal,
 } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { finalize } from 'rxjs';
 import * as L from 'leaflet';
 import { Junkshop, JunkshopSearchLocation } from '../../models/junkshop.model';
 
@@ -43,6 +46,7 @@ const USER_LOCATION_ICON = L.divIcon({
   styleUrl: './junkshop-map.css',
 })
 export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
+  private readonly http = inject(HttpClient);
   @ViewChild('mapHost', { static: true }) private mapHost!: ElementRef<HTMLDivElement>;
 
   @Input() shops: Junkshop[] = [];
@@ -60,10 +64,16 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
   readonly selectedShop = signal<Junkshop | null>(null);
   readonly validMarkerCount = signal(0);
   readonly tilesUnavailable = signal(false);
+  readonly routeLoading = signal(false);
+  readonly routeError = signal('');
+  readonly routeSummary = signal<{ shopName: string; distance: number; duration: number } | null>(null);
 
   private map?: L.Map;
   private markerLayer = L.layerGroup();
   private userMarker?: L.Marker;
+  private routeLayer?: L.Polyline;
+  private routeStartMarker?: L.Marker;
+  private routeDestinationMarker?: L.Marker;
   private shopMarkers = new Map<number, L.Marker>();
   nearestShopId: number | null = null;
 
@@ -125,16 +135,64 @@ export class JunkshopMap implements AfterViewInit, OnChanges, OnDestroy {
     marker.openPopup();
   }
 
-  openNearestRoute(): void {
-    if (!this.userLocation || this.nearestShopId === null || typeof window === 'undefined') return;
-    const shop = this.shops.find((item) => item.id === this.nearestShopId);
+  invalidateSize(): void {
+    this.map?.invalidateSize({ pan: false });
+  }
+
+  showRoute(shop: Junkshop): void {
+    if (this.routeLoading()) return;
+    if (!this.map || !this.userLocation || !this.isValidCoordinate(this.userLocation.latitude, this.userLocation.longitude)) {
+      this.routeError.set('Your current location is unavailable. Allow location access or set a valid starting location first.');
+      return;
+    }
     const latitude = this.parseCoordinate(shop?.latitude);
     const longitude = this.parseCoordinate(shop?.longitude);
-    if (latitude === null || longitude === null || !this.isValidCoordinate(latitude, longitude)) return;
-    const origin = `${this.userLocation.latitude},${this.userLocation.longitude}`;
-    const destination = `${latitude},${longitude}`;
-    const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    if (latitude === null || longitude === null || !this.isValidCoordinate(latitude, longitude)) {
+      this.routeError.set(`A route cannot be drawn because ${shop.name} has no valid map coordinates.`);
+      return;
+    }
+    const start = this.userLocation;
+    this.clearRoute();
+    this.routeLoading.set(true);
+    this.routeError.set('');
+    const url = `https://router.project-osrm.org/route/v1/driving/${start.longitude},${start.latitude};${longitude},${latitude}?overview=full&geometries=geojson`;
+    this.http.get<{ code: string; routes?: Array<{ geometry: { coordinates: [number, number][] }; distance: number; duration: number }> }>(url)
+      .pipe(finalize(() => this.routeLoading.set(false)))
+      .subscribe({
+        next: (response) => {
+          const route = response.code === 'Ok' ? response.routes?.[0] : undefined;
+          if (!route?.geometry.coordinates.length) {
+            this.routeError.set('No road route is available between your location and this junkshop.');
+            return;
+          }
+          const positions = route.geometry.coordinates.map(([lon, lat]) => L.latLng(lat, lon));
+          this.routeLayer = L.polyline(positions, { color: '#087457', weight: 6, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(this.map!);
+          this.routeStartMarker = L.marker([start.latitude, start.longitude], { title: 'Route start', icon: L.divIcon({ className: 'route-start-icon', html: '<span></span>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(this.map!);
+          this.routeStartMarker.bindTooltip('Start', { direction: 'top', offset: [0, -8] });
+          this.routeDestinationMarker = L.marker([latitude, longitude], { title: shop.name, icon: JUNKSHOP_ICON }).addTo(this.map!);
+          this.routeDestinationMarker.bindTooltip(shop.name, { direction: 'top', offset: [0, -26], className: 'junkshop-name-label' });
+          this.routeSummary.set({ shopName: shop.name, distance: route.distance, duration: route.duration });
+          this.map!.fitBounds(this.routeLayer.getBounds(), { padding: [56, 56], maxZoom: 16 });
+        },
+        error: () => this.routeError.set('Could not load a road route right now. Please try again.'),
+      });
+  }
+
+  clearRoute(): void {
+    this.routeLayer?.remove(); this.routeLayer = undefined;
+    this.routeStartMarker?.remove(); this.routeStartMarker = undefined;
+    this.routeDestinationMarker?.remove(); this.routeDestinationMarker = undefined;
+    this.routeSummary.set(null);
+    this.routeError.set('');
+  }
+
+  formatRouteDistance(meters: number): string {
+    return meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${Math.round(meters)} m`;
+  }
+
+  formatRouteDuration(seconds: number): string {
+    const minutes = Math.round(seconds / 60);
+    return minutes >= 60 ? `${Math.floor(minutes / 60)} hr ${minutes % 60} min` : `${minutes} min`;
   }
 
   private parseCoordinate(value: number | string | null | undefined): number | null {

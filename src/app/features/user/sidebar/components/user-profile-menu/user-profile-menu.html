@@ -1,20 +1,11 @@
-<div
+<a
+  routerLink="/user/profile"
   class="profile-menu"
+  [attr.aria-label]="variant === 'header' ? 'Open profile page for ' + account.name : null"
   [class.profile-menu--sidebar]="variant === 'sidebar'"
   [class.profile-menu--header]="variant === 'header'"
 >
-  <button
-    #trigger
-    type="button"
-    class="profile-trigger"
-    aria-haspopup="menu"
-    [attr.aria-expanded]="open"
-    [attr.aria-controls]="open ? menuId : null"
-    [attr.aria-label]="variant === 'header' ? 'Open account menu' : null"
-    (click)="onTriggerClick()"
-    (keydown.arrowdown)="onTriggerArrow('first')"
-    (keydown.arrowup)="onTriggerArrow('last')"
-  >
+  <span class="profile-trigger">
     <ng-container *ngTemplateOutlet="avatarMark"></ng-container>
 
     @if (variant === 'sidebar') {
@@ -24,38 +15,8 @@
           account.email
         }}</span>
       </span>
-      <span class="profile-chevron" aria-hidden="true">
-        <svg lucideChevronDown focusable="false"></svg>
-      </span>
     }
-  </button>
-
-  @if (open) {
-    <div class="profile-panel">
-      <div class="profile-identity">
-        <ng-container *ngTemplateOutlet="avatarMark"></ng-container>
-        <span class="min-w-0">
-          <span class="profile-identity__name">{{ account.name }}</span>
-          <span class="profile-identity__email">{{ account.email }}</span>
-        </span>
-      </div>
-
-      <div
-        class="profile-actions"
-        [id]="menuId"
-        role="menu"
-        aria-label="Account actions"
-        (keydown)="onMenuKeydown($event)"
-      >
-        <button #menuItem type="button" role="menuitem" class="profile-action" (click)="signOut()">
-          <span class="profile-action__icon" aria-hidden="true">
-            <svg lucideLogOut focusable="false"></svg>
-          </span>
-          <span>Sign out</span>
-        </button>
-      </div>
-    </div>
-  }
+  </span>
 
   <ng-template #avatarMark>
     <span class="profile-avatar" aria-hidden="true">
@@ -68,4 +29,4 @@
       }
     </span>
   </ng-template>
-</div>
+</a>

@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -15,7 +16,6 @@ import {
   LucideWallet,
 } from '@lucide/angular';
 import { UserProfileMenu } from './components/user-profile-menu/user-profile-menu';
-import { SidebarAccount } from './models/sidebar-account.model';
 import { UserSidebarService } from './services/user-sidebar.service';
 
 type NavIcon =
@@ -57,7 +57,7 @@ export class UserSidebar {
   private readonly sidebarService = inject(UserSidebarService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  readonly account = signal<SidebarAccount | null>(null);
+  readonly account = toSignal(this.sidebarService.account$, { initialValue: null });
   readonly loadingAccount = signal(true);
   readonly accountError = signal<string | null>(null);
 
@@ -76,14 +76,13 @@ export class UserSidebar {
           const role = account.role?.trim().toLowerCase();
           const isAdmin = account.is_admin === true || role === 'admin';
           if (isAdmin) {
-            this.account.set(null);
+            this.sidebarService.clearAccount();
             void this.router.navigateByUrl('/admin/overview');
             return;
           }
-          this.account.set(account);
         },
         error: (error: HttpErrorResponse) => {
-          this.account.set(null);
+          this.sidebarService.clearAccount();
           if (error.status === 401) {
             this.authService.clearSession();
             void this.router.navigateByUrl('/login');

@@ -15,7 +15,11 @@ describe('UserSidebar', () => {
       imports: [UserSidebar],
       providers: [
         provideRouter([]),
-        { provide: UserSidebarService, useValue: { getAccount: () => of({ id: 1, name: 'Test User', email: 'test@example.com', role: 'user' }) } },
+        { provide: UserSidebarService, useValue: {
+          account$: of({ id: 1, name: 'Test User', email: 'test@example.com', role: 'user' }),
+          getAccount: () => of({ id: 1, name: 'Test User', email: 'test@example.com', role: 'user' }),
+          clearAccount: () => {},
+        } },
         { provide: AuthService, useValue: { clearSession: () => {} } },
       ],
     }).compileComponents();

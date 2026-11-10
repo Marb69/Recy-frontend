@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+dialog {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+dialog::backdrop {
+  animation: profile-dialog-backdrop 140ms ease-out both;
+}
+
+@keyframes profile-dialog-backdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog::backdrop {
+    animation: none;
+  }
+}

@@ -11,7 +11,7 @@ import { takeUntil } from 'rxjs/operators';
   template: `
     <div
       *ngIf="state.isOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-4 transition-opacity duration-200"
+      class="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 backdrop-blur-sm p-4 transition-opacity duration-200"
     >
       <div
         class="bg-white rounded-lg shadow-xl max-w-sm w-full p-6 relative transform transition-all duration-200 scale-100"

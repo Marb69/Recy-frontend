@@ -6,6 +6,9 @@ export interface GuideMaterial {
   description: string | null;
   image_url: string | null;
   recyclability: string | null;
+  reuse_suggestions?: string[];
+  disposal_guidance?: string[];
+  safety_warnings?: string[];
   is_active: boolean;
   created_at: string | null;
   updated_at: string | null;

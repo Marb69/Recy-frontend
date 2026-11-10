@@ -2,6 +2,10 @@
 
 @import "tailwindcss";
 
+.rl-admin-add-button {
+  @apply inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#075340] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_2px_6px_rgb(7_83_64/20%)] transition-colors hover:bg-[#064d3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087457] active:bg-[#064d3e] disabled:cursor-not-allowed disabled:opacity-50;
+}
+
 @import "bootstrap/dist/css/bootstrap.min.css" layer(bootstrap);
 @import "./app/features/landing/pages/landing-base.css";
 @import "./app/shared/animations/rl-rise.css";
