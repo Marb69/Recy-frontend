@@ -1,25 +1,19 @@
-<div class="space-y-4 sm:space-y-5 lg:space-y-6">
+<div class="identify-page space-y-4 sm:space-y-5 lg:space-y-6">
  
 
 
 
 
 
-  <div class="grid min-w-0 grid-cols-1 items-start gap-3 sm:gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-    <section class="rl-rise order-1 min-w-0 rounded-2xl xl:order-3 border border-[#E1E8E4] bg-white p-4 sm:p-6 lg:p-7 shadow-[0_3px_14px_rgba(23,28,31,0.025)] sm:rounded-3xl" style="animation-delay: 70ms" aria-labelledby="tips-heading">
-      <div class="flex min-w-0 items-start gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF7E7] text-[#946200]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 2.8 19a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L12 3z"/><path d="M12 9v4m0 3h.01"/></svg></span>
-        <div class="min-w-0"><h2 id="tips-heading" class="text-h2 text-[#003527]">Photo tips</h2><p class="mt-0.5 text-xs sm:text-sm leading-5 text-[#65716B]">A clear image may make the material easier to assess.</p></div>
-      </div>
-      <ul class="mt-3 sm:mt-5 grid grid-cols-1 gap-2 sm:gap-3 sm:grid-cols-2">
-        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-xs font-semibold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Use good lighting and avoid heavy shadows.</span></li>
-        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-xs font-semibold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Keep the item in focus and visible in the frame.</span></li>
-        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-xs font-semibold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Photograph one main item at a time when practical.</span></li>
-        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-xs font-semibold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Never handle hazardous waste just to take a photo.</span></li>
-      </ul>
+  <div class="identify-layout grid min-w-0 grid-cols-1 items-stretch gap-3 sm:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <section class="identify-intro order-1 xl:order-2">
+      <section class="identify-tips" aria-labelledby="tips-heading">
+        <div class="flex items-start gap-3"><span class="identify-section-icon" aria-hidden="true">✓</span><div><h2 id="tips-heading">Photo tips</h2><p>A clear image may make the material easier to assess.</p></div></div>
+        <ul class="identify-tip-grid"><li>Use good lighting and avoid blurry shadows.</li><li>Keep the item in focus and visible in the frame.</li><li>Photograph one main item at a time when practical.</li><li>Never handle hazardous waste just to take a photo.</li></ul>
+      </section>
+      <div class="identify-reminder"><span aria-hidden="true">♻</span><div><h2>Small actions. Big impact.</h2><p>Sort it right. Keep Tagum greener.</p></div></div>
     </section>
-  
-    <section [class.has-selection]="!!uploadedFile" class="identify-upload-card rl-rise order-2 box-border xl:order-1 w-full min-w-0 overflow-hidden rounded-2xl border border-[#E1E8E4] bg-white shadow-[0_8px_30px_rgba(23,28,31,0.055)] sm:rounded-3xl" style="animation-delay: 70ms" aria-labelledby="upload-heading">
+    <section #uploadCard [class.has-selection]="!!uploadedFile" class="identify-upload-card rl-rise order-2 box-border xl:order-1 w-full min-w-0 overflow-hidden rounded-2xl border border-[#E1E8E4] bg-white shadow-[0_8px_30px_rgba(23,28,31,0.055)] sm:rounded-3xl" style="animation-delay: 70ms" aria-labelledby="upload-heading">
       <div class="flex min-w-0 items-start gap-3 border-b border-[#E7ECE9] bg-gradient-to-br from-white to-[#F8FCFA] p-4 sm:gap-4 sm:p-6 lg:p-7">
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#E8FFF4] text-[#006C49] ring-1 ring-[#D8F3E5] sm:h-12 sm:w-12">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
@@ -428,20 +422,4 @@
     <app-identify-route-map-modal [shops]="nearbyShops" [selectedShopId]="selectedShopId ?? 0" [startLocation]="routeStartLocation" (selectedShopIdChange)="selectedShopId = $event" (close)="routeModalOpen = false" />
   }
 
-  <!-- Supporting sections -->
-  <div class="grid min-w-0 grid-cols-1 gap-3 sm:gap-6 xl:grid-cols-2">
-    <section class="rl-rise min-w-0 rounded-2xl border border-[#E1E8E4] bg-white p-4 sm:p-6 lg:p-7 shadow-[0_3px_14px_rgba(23,28,31,0.025)] sm:rounded-3xl" style="animation-delay: 170ms" aria-labelledby="steps-heading">
-      <div class="flex min-w-0 items-start gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8FFF4] text-[#006C49]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span>
-        <div class="min-w-0"><p class="rl-eyebrow text-[#00714D]">Simple process</p><h2 id="steps-heading" class="mt-0.5 text-h2 text-[#003527]">How it works</h2><p class="mt-0.5 text-xs sm:text-sm leading-5 text-[#65716B]">Three steps from image to useful information.</p></div>
-      </div>
-      <ol class="mt-3 sm:mt-5 grid grid-cols-1 gap-2 sm:gap-3 md:grid-cols-3">
-        <li class="flex min-w-0 items-start gap-3 rounded-xl bg-[#F6FAFE] p-3 sm:p-3.5"><span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white text-xs sm:text-sm font-bold text-[#006C49] ring-1 ring-[#E1E8E4]">01</span><div class="min-w-0"><h3 class="text-h4 text-[#171C1F]">Add a photo</h3><p class="mt-0.5 text-xs leading-relaxed text-[#65716B]">Choose a clear image of one item.</p></div></li>
-        <li class="flex min-w-0 items-start gap-3 rounded-xl bg-[#F6FAFE] p-3 sm:p-3.5"><span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white text-xs sm:text-sm font-bold text-[#006C49] ring-1 ring-[#E1E8E4]">02</span><div class="min-w-0"><h3 class="text-h4 text-[#171C1F]">Review details</h3><p class="mt-0.5 text-xs leading-relaxed text-[#65716B]">Check the material information when available.</p></div></li>
-        <li class="flex min-w-0 items-start gap-3 rounded-xl bg-[#F6FAFE] p-3 sm:p-3.5"><span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white text-xs sm:text-sm font-bold text-[#006C49] ring-1 ring-[#E1E8E4]">03</span><div class="min-w-0"><h3 class="text-h4 text-[#171C1F]">Choose what’s next</h3><p class="mt-0.5 text-xs leading-relaxed text-[#65716B]">Explore guidance, junkshops, or estimated value.</p></div></li>
-      </ol>
-    </section>
-
-
-  </div>
 </div>
