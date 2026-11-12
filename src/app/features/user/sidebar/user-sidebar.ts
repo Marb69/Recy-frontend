@@ -101,10 +101,7 @@ export class UserSidebar {
     { path: '/user/estimator', label: 'Value Estimator', icon: 'estimator' },
   ];
 
-  /**
-   * Mobile order is fixed: two destinations either side of the raised scanner.
-   * Paths mirror the desktop nav so no route is duplicated or invented.
-   */
+  /** Mobile navigation keeps all primary user destinations accessible. */
   readonly mobileNavItems: UserNavItem[] = [
     { path: '/user/home', label: 'Home', icon: 'home', exact: true },
     { path: '/user/directory', label: 'Guide', icon: 'guide' },

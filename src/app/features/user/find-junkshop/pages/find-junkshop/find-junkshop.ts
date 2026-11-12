@@ -264,7 +264,7 @@ export class FindJunkshop implements OnInit, OnDestroy {
         this.locationReady.set(true);
         this.locatingUser.set(false);
         this.locationError.set(false);
-        this.locationMessage.set('Your location is being used to keep the nearest shop and route up to date.');
+        this.locationMessage.set('');
         if (this.selectedMaterialId() && (!previous || this.distanceBetween(previous, location) > 0.03)) this.loadNearbyJunkshops();
       },
       (error) => {

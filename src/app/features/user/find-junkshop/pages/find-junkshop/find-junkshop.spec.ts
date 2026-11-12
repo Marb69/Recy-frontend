@@ -122,7 +122,7 @@ describe('FindJunkshop', () => {
     expect(component.locatingUser()).toBe(false);
     expect(component.locationError()).toBe(false);
     expect(component.userLocation()).toEqual({ latitude: 7.45, longitude: 125.81 });
-    expect(component.locationMessage()).toBe('Your location is being used to keep the nearest shop and route up to date.');
+    expect(component.locationMessage()).toBe('');
   });
 
   it('keeps the fallback location and shows an error message when permission is denied', async () => {

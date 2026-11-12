@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { environment } from '../../../../../../environments/environment';
+import { IdentifyWasteNearbyStateService } from '../../services/identify-waste-nearby-state.service';
 
 import { IdentifyMaterials } from './identify-materials';
 
@@ -13,6 +14,8 @@ describe('IdentifyMaterials', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+
     await TestBed.configureTestingModule({
       imports: [IdentifyMaterials],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -28,6 +31,7 @@ describe('IdentifyMaterials', () => {
   afterEach(() => {
     http.verify();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('should create', () => {
@@ -47,6 +51,8 @@ describe('IdentifyMaterials', () => {
     component.validateAndSet(image);
     fixture.detectChanges(false);
     expect(component.uploadPreviewUrl).toBe('blob:identify-test');
+    expect(fixture.nativeElement.textContent).not.toContain('Identification method');
+    expect(fixture.nativeElement.textContent).not.toContain('Gemini');
 
     component.identify();
     expect(component.identifying).toBe(true);
@@ -55,6 +61,7 @@ describe('IdentifyMaterials', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body instanceof FormData).toBe(true);
     expect((request.request.body.get('image') as File).name).toBe('bottle.png');
+    expect(request.request.body.get('identification_source')).toBe('mobilenet_v4');
     request.flush({
       message: 'Image analyzed successfully.',
       data: {
@@ -117,6 +124,7 @@ describe('IdentifyMaterials', () => {
 
   it('uses the matched catalog ID and keeps only shops accepting that material', () => {
     component.result = { id: 30, status: 'completed', identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false }, matched_material: { id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic', description: null, recyclability: null, image_url: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], is_active: true, created_at: null, updated_at: null }, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], catalog_candidates: [], created_at: null };
+    TestBed.inject(IdentifyWasteNearbyStateService).setResult(component.result);
     component.manualLocation = '7.448, 125.804';
     component.applyManualLocation();
     const request = http.expectOne((candidate) => candidate.url === environment.apiUrl + '/junkshops/nearby');
@@ -244,6 +252,7 @@ describe('IdentifyMaterials', () => {
 
   it('parses a pasted Google Maps share link as the search location', () => {
     component.result = { id: 34, status: 'completed', identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false }, matched_material: { id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic', description: null, recyclability: null, image_url: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], is_active: true, created_at: null, updated_at: null }, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], catalog_candidates: [], created_at: null };
+    TestBed.inject(IdentifyWasteNearbyStateService).setResult(component.result);
     component.manualLocation = 'https://www.google.com/maps/place/Tagum/@7.4480,125.8040,15z/data=!3m1!4b1';
     component.applyManualLocation();
 
@@ -251,7 +260,7 @@ describe('IdentifyMaterials', () => {
     expect(request.request.params.get('latitude')).toBe('7.448');
     expect(request.request.params.get('longitude')).toBe('125.804');
     request.flush({ data: [] });
-    expect(component.nearbyLocationMessage).toBeNull();
+    expect(component.nearbyLocationMessage).toBe('Using the location you entered.');
   });
 
   it('rejects an unparseable pasted location with a helpful message', () => {

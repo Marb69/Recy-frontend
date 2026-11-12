@@ -6,10 +6,11 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { RealtimeBroadcastService } from '../../../../core/realtime/realtime-broadcast.service';
 import { NotificationContainerComponent } from '../../../components/notification-container/notification-container.component';
 import { UserSidebar } from '../../../../features/user/sidebar/user-sidebar';
+import { ConfirmationModalComponent } from '../../../components/confirmation-modal/confirmation-modal.component';
 
 @Component({
   selector: 'app-user-root-layout',
-  imports: [RouterOutlet, UserSidebar, NotificationContainerComponent],
+  imports: [RouterOutlet, UserSidebar, NotificationContainerComponent, ConfirmationModalComponent],
   templateUrl: './user-root-layout.html',
   styleUrl: './user-root-layout.css',
 })
