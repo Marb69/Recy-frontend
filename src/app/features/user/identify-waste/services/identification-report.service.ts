@@ -24,6 +24,8 @@ export class IdentificationReportService {
   }
 
   submit(data: { scan_id: number; correct_material_id: number; comments: string | null }): Observable<{ message: string; data: IdentificationReport }> {
+    // TEMPORARY DIAGNOSTIC: remove after the report submission root cause is confirmed.
+    console.log('STEP 5: API request initiated', { url: this.reportsUrl, method: 'POST', body: data });
     return this.http.post<{ message: string; data: IdentificationReport }>(this.reportsUrl, data);
   }
 }

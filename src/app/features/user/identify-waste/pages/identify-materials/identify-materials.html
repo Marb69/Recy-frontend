@@ -436,9 +436,9 @@
     <app-identify-route-map-modal [shops]="nearbyShops" [selectedShopId]="selectedShopId ?? 0" [startLocation]="routeStartLocation" (selectedShopIdChange)="selectedShopId = $event" (close)="routeModalOpen = false" />
   }
 
-  <dialog #reportDialog class="identification-report-dialog" aria-labelledby="identification-report-title" (click)="$event.target === $event.currentTarget && closeReportDialog()" (cancel)="closeReportDialog()">
-    <form class="identification-report-form" (submit)="submitIdentificationReport($event)">
-      <header class="flex items-start justify-between gap-4 border-b border-[#E7ECE9] px-5 py-4 sm:px-6">
+  <dialog #reportDialog class="identification-report-dialog" aria-labelledby="identification-report-title" (click)="onReportDialogBackdropClick($event)" (cancel)="closeReportDialog()">
+    <form class="identification-report-form" novalidate (submit)="submitIdentificationReport($event)">
+      <header class="identification-report-header flex items-start justify-between gap-4 border-b border-[#E7ECE9] px-4 py-3.5 sm:px-6 sm:py-4">
         <div class="min-w-0">
           <p class="text-xs font-semibold uppercase tracking-wide text-[#087457]">Help improve our results</p>
           <h2 id="identification-report-title" class="mt-1 text-lg font-semibold text-[#003527]">Report incorrect result</h2>
@@ -448,9 +448,15 @@
         </button>
       </header>
 
-      <div class="min-h-0 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+      <div class="identification-report-body min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5" [attr.aria-busy]="reportLoadingMaterials">
         @if (reportError) {
           <p class="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm leading-5 text-red-700" role="alert">{{ reportError }}</p>
+        }
+        @if (reportCatalogError) {
+          <div class="flex flex-col items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm leading-5 text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+            <p class="m-0" role="status">{{ reportCatalogError }}</p>
+            <button type="button" (click)="retryReportCatalog()" [disabled]="reportLoadingMaterials" class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-amber-300 bg-white px-3 font-semibold text-amber-900 disabled:opacity-60">{{ reportLoadingMaterials ? 'Loading…' : 'Retry' }}</button>
+          </div>
         }
         <div>
           <span class="mb-1.5 block text-sm font-semibold text-[#244238]">Detected material</span>
@@ -458,7 +464,7 @@
         </div>
         <label class="block min-w-0">
           <span class="mb-1.5 block text-sm font-semibold text-[#244238]">Correct material <span class="text-[#A93434]" aria-hidden="true">*</span></span>
-          <select required [value]="selectedCorrectMaterialId ?? ''" (change)="onCorrectMaterialChange($event)" [disabled]="reportLoadingMaterials || !reportMaterials.length || submittingReport" class="min-h-11 w-full min-w-0 rounded-lg border border-[#D8E2DC] bg-white px-3 py-2.5 text-sm text-[#171C1F] outline-none focus:border-[#006C49] focus:ring-2 focus:ring-[#006C49]/10 disabled:bg-[#F8FAFB]">
+          <select required aria-required="true" [value]="selectedCorrectMaterialId ?? ''" (change)="onCorrectMaterialChange($event)" [disabled]="reportLoadingMaterials || !reportMaterials.length || submittingReport" class="min-h-11 w-full min-w-0 rounded-lg border border-[#D8E2DC] bg-white px-3 py-2.5 text-sm text-[#171C1F] outline-none focus:border-[#006C49] focus:ring-2 focus:ring-[#006C49]/10 disabled:bg-[#F8FAFB]">
             <option value="">{{ reportLoadingMaterials ? 'Loading materials…' : reportMaterials.length ? 'Choose a material' : 'No materials available' }}</option>
             @for (material of reportMaterials; track material.id) {
               <option [value]="material.id">{{ material.name }}</option>
@@ -471,9 +477,9 @@
         </label>
       </div>
 
-      <footer class="identification-report-footer flex flex-col-reverse gap-2 border-t border-[#E7ECE9] bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+      <footer class="identification-report-footer flex flex-col-reverse gap-2 border-t border-[#E7ECE9] bg-white px-4 py-3.5 sm:flex-row sm:justify-end sm:px-6 sm:py-4">
         <button type="button" (click)="closeReportDialog()" [disabled]="submittingReport" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-[#D8E2DC] bg-white px-4 py-2 text-sm font-semibold text-[#404944] transition hover:bg-[#F8FAFB] disabled:opacity-60 sm:w-auto">Cancel</button>
-        <button type="submit" [disabled]="submittingReport || reportLoadingMaterials || !reportMaterials.length" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#006C49] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#00583C] disabled:cursor-wait disabled:opacity-60 sm:w-auto">
+        <button type="submit" (click)="onReportSubmitButtonClick()" [disabled]="submittingReport || reportLoadingMaterials || !reportMaterials.length" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#006C49] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#00583C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] disabled:cursor-wait disabled:opacity-60 sm:w-auto">
           @if (submittingReport) { <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span> }
           {{ submittingReport ? 'Submitting…' : 'Submit report' }}
         </button>

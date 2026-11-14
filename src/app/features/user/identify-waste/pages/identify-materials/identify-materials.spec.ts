@@ -410,4 +410,215 @@ describe('IdentifyMaterials', () => {
     expect(text).toContain('Reuse suggestions are not available yet.');
     expect(text).toContain('Recycling guidance is not available yet. Please check with a local recycling facility for proper handling.');
   });
+
+  it('submits a corrected material from the dialog and closes only after success', () => {
+    component.result = {
+      id: 31,
+      status: 'completed',
+      identification: { name: 'Plastic', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false },
+      matched_material: null,
+      reuse_suggestions: [],
+      disposal_guidance: [],
+      safety_warnings: [],
+      catalog_candidates: [],
+      created_at: null,
+    };
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    const showModal = vi.fn(() => dialog.setAttribute('open', ''));
+    const close = vi.fn(() => dialog.removeAttribute('open'));
+    Object.defineProperty(dialog, 'showModal', { configurable: true, value: showModal });
+    Object.defineProperty(dialog, 'close', { configurable: true, value: close });
+
+    component.openReportDialog(component.result!);
+    expect(showModal).toHaveBeenCalledOnce();
+    expect(document.body.style.overflow).toBe('hidden');
+    const catalog = http.expectOne((request) => request.url === `${environment.apiUrl}/materials` && request.params.get('page') === '1');
+    catalog.flush({ data: [{ id: 8, name: 'Glass Jar' }], meta: { current_page: 1, last_page: 1 } });
+    fixture.detectChanges(false);
+
+    const select = dialog.querySelector('select')!;
+    select.value = '8';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(component.selectedCorrectMaterialId).toBe(8);
+    const comments = dialog.querySelector('textarea')!;
+    comments.value = 'This is a jar.';
+    comments.dispatchEvent(new Event('input', { bubbles: true }));
+    const submit = [...dialog.querySelectorAll('button')].find((button) => button.type === 'submit')!;
+    expect(component.reportMaterials).toHaveLength(1);
+    expect(component.reportLoadingMaterials).toBe(false);
+    expect(submit.disabled).toBe(false);
+    const form = dialog.querySelector('form')!;
+    expect(form.checkValidity()).toBe(true);
+    form.requestSubmit(submit);
+    expect(component.submittingReport).toBe(true);
+
+    const request = http.expectOne(`${environment.apiUrl}/identification-reports`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ scan_id: 31, correct_material_id: 8, comments: 'This is a jar.' });
+    expect(component.submittingReport).toBe(true);
+    fixture.detectChanges(false);
+    expect(submit.disabled).toBe(true);
+    submit.click();
+    http.expectNone(`${environment.apiUrl}/identification-reports`);
+
+    request.flush({ message: 'Report submitted.', data: { id: 4 } });
+    expect(component.reportedScanId).toBe(31);
+    expect(close).toHaveBeenCalledOnce();
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('keeps the dialog open and shows Laravel validation errors when the report is rejected', () => {
+    component.result = {
+      id: 32,
+      status: 'completed',
+      identification: { name: 'Plastic', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false },
+      matched_material: null,
+      reuse_suggestions: [],
+      disposal_guidance: [],
+      safety_warnings: [],
+      catalog_candidates: [],
+      created_at: null,
+    };
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    const close = vi.fn();
+    Object.defineProperty(dialog, 'showModal', { configurable: true, value: vi.fn() });
+    Object.defineProperty(dialog, 'close', { configurable: true, value: close });
+    component.openReportDialog(component.result);
+    http.expectOne((request) => request.url === `${environment.apiUrl}/materials`).flush({
+      data: [{ id: 8, name: 'Glass Jar' }],
+      meta: { current_page: 1, last_page: 1 },
+    });
+    fixture.detectChanges(false);
+    const select = dialog.querySelector('select')!;
+    select.value = '8';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    dialog.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    const request = http.expectOne(`${environment.apiUrl}/identification-reports`);
+    request.flush(
+      { message: 'The given data was invalid.', errors: { correct_material_id: ['This material is inactive.'] } },
+      { status: 422, statusText: 'Unprocessable Content' },
+    );
+
+    expect(component.reportError).toBe('This material is inactive.');
+    expect(component.submittingReport).toBe(false);
+    expect(close).not.toHaveBeenCalled();
+    expect(document.body.style.overflow).toBe('hidden');
+    component.closeReportDialog();
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('explains a rate-limited report submission and keeps the dialog open', () => {
+    component.result = {
+      id: 34,
+      status: 'completed',
+      identification: { name: 'Plastic', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false },
+      matched_material: null,
+      reuse_suggestions: [],
+      disposal_guidance: [],
+      safety_warnings: [],
+      catalog_candidates: [],
+      created_at: null,
+    };
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    const close = vi.fn();
+    Object.defineProperty(dialog, 'showModal', { configurable: true, value: vi.fn() });
+    Object.defineProperty(dialog, 'close', { configurable: true, value: close });
+    component.openReportDialog(component.result);
+    http.expectOne((request) => request.url === `${environment.apiUrl}/materials`).flush({
+      data: [{ id: 8, name: 'Glass Jar' }],
+      meta: { current_page: 1, last_page: 1 },
+    });
+    fixture.detectChanges(false);
+    const select = dialog.querySelector('select')!;
+    select.value = '8';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    dialog.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    const request = http.expectOne(`${environment.apiUrl}/identification-reports`);
+    request.flush(
+      { message: 'Too Many Attempts.' },
+      { status: 429, statusText: 'Too Many Requests' },
+    );
+
+    expect(component.reportError).toContain('wait a minute');
+    expect(component.submittingReport).toBe(false);
+    expect(close).not.toHaveBeenCalled();
+  });
+
+  it('routes an empty required-material submission through Angular validation feedback', () => {
+    component.result = {
+      id: 33,
+      status: 'completed',
+      identification: { name: 'Plastic', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false },
+      matched_material: null,
+      reuse_suggestions: [],
+      disposal_guidance: [],
+      safety_warnings: [],
+      catalog_candidates: [],
+      created_at: null,
+    };
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    Object.defineProperty(dialog, 'showModal', { configurable: true, value: vi.fn(() => dialog.setAttribute('open', '')) });
+    Object.defineProperty(dialog, 'close', { configurable: true, value: vi.fn(() => dialog.removeAttribute('open')) });
+    component.openReportDialog(component.result);
+    http.expectOne((request) => request.url === `${environment.apiUrl}/materials`).flush({
+      data: [{ id: 8, name: 'Glass Jar' }],
+      meta: { current_page: 1, last_page: 1 },
+    });
+    fixture.detectChanges(false);
+
+    const dialogForm = dialog.querySelector('form')!;
+    const submit = dialog.querySelector('button[type="submit"]') as HTMLButtonElement;
+    expect(submit.disabled).toBe(false);
+    dialogForm.requestSubmit(submit);
+    expect(component.reportError).toBe('Choose the correct material before submitting.');
+    expect(component.submittingReport).toBe(false);
+    http.expectNone(`${environment.apiUrl}/identification-reports`);
+    component.closeReportDialog();
+  });
+
+  it('does not cancel the default action of clicks inside the dialog (submit button must trigger form submission)', () => {
+    component.result = {
+      id: 35,
+      status: 'completed',
+      identification: { name: 'Plastic', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false },
+      matched_material: null,
+      reuse_suggestions: [],
+      disposal_guidance: [],
+      safety_warnings: [],
+      catalog_candidates: [],
+      created_at: null,
+    };
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    Object.defineProperty(dialog, 'showModal', { configurable: true, value: vi.fn(() => dialog.setAttribute('open', '')) });
+    Object.defineProperty(dialog, 'close', { configurable: true, value: vi.fn(() => dialog.removeAttribute('open')) });
+    component.openReportDialog(component.result);
+    http.expectOne((request) => request.url === `${environment.apiUrl}/materials`).flush({
+      data: [{ id: 8, name: 'Glass Jar' }],
+      meta: { current_page: 1, last_page: 1 },
+    });
+    fixture.detectChanges(false);
+
+    // A real bubbling click on the Submit button reaches the dialog's (click)
+    // backdrop-close binding. That binding must NOT return literal false:
+    // Angular calls event.preventDefault() for handlers that return false,
+    // which cancels the native form submission and no POST is ever sent.
+    const submit = dialog.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const submitClick = new MouseEvent('click', { bubbles: true, cancelable: true });
+    submit.dispatchEvent(submitClick);
+    expect(submitClick.defaultPrevented).toBe(false);
+
+    // The backdrop-close behavior itself must keep working.
+    const backdropClick = new MouseEvent('click', { bubbles: true, cancelable: true });
+    dialog.dispatchEvent(backdropClick);
+    expect(backdropClick.defaultPrevented).toBe(false);
+    expect(dialog.hasAttribute('open')).toBe(false);
+
+    http.expectNone(`${environment.apiUrl}/identification-reports`);
+    component.closeReportDialog();
+  });
 });

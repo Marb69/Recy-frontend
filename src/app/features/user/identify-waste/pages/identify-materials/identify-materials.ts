@@ -59,8 +59,10 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
   reportComments = '';
   reportError: string | null = null;
   reportLoadingMaterials = false;
+  reportCatalogError: string | null = null;
   submittingReport = false;
   reportedScanId: number | null = null;
+  private previousBodyOverflow: string | null = null;
 
   get nearbyShops(): IdentifyJunkshop[] { return this.nearbyState.shops(); }
   get nearbyLoading(): boolean { return this.nearbyState.nearbyLoading(); }
@@ -237,22 +239,43 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
 
   openReportDialog(scan: IdentificationResult): void {
     if (this.reportedScanId === scan.id || this.submittingReport) return;
+    // TEMPORARY DIAGNOSTIC: remove after the report submission root cause is confirmed.
+    console.debug('[RecycLens][report] dialog opened', { scanId: scan.id });
     this.reportScan = scan;
     this.selectedCorrectMaterialId = null;
     this.reportComments = '';
     this.reportError = null;
+    this.reportCatalogError = null;
     this.reportMaterials = [];
     this.reportLoadingMaterials = true;
     this.reportDialog?.nativeElement.showModal();
+    this.lockReportScroll();
+    this.loadReportCatalog();
+  }
+
+  retryReportCatalog(): void {
+    if (!this.reportLoadingMaterials) this.loadReportCatalog();
+  }
+
+  private loadReportCatalog(): void {
+    this.reportLoadingMaterials = true;
+    this.reportCatalogError = null;
     this.reportCatalogRequest?.unsubscribe();
     this.reportCatalogRequest = this.reportService.getCatalog().subscribe({
       next: (materials) => {
+        // TEMPORARY DIAGNOSTIC: remove after the report submission root cause is confirmed.
+        console.debug('[RecycLens][report] material catalog loaded', { count: materials.length });
         this.reportMaterials = materials;
         this.reportLoadingMaterials = false;
+        if (materials.length === 0) this.reportCatalogError = 'No materials are available to select right now. Try loading the catalog again.';
+        this.changeDetector.markForCheck();
       },
-      error: () => {
+      error: (error: unknown) => {
+        // TEMPORARY DIAGNOSTIC: remove after the report submission root cause is confirmed.
+        console.error('[RecycLens][report] material catalog failed', error);
         this.reportLoadingMaterials = false;
-        this.reportError = 'We could not load the material catalog. Close this window and try again.';
+        this.reportCatalogError = 'We could not load the material catalog. Check your connection and try again.';
+        this.changeDetector.markForCheck();
       },
     });
   }
@@ -261,7 +284,36 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
     if (this.submittingReport) return;
     this.reportCatalogRequest?.unsubscribe();
     this.reportDialog?.nativeElement.close();
+    this.unlockReportScroll();
     this.reportError = null;
+  }
+
+  /**
+   * Closes the report dialog only when the dialog/backdrop itself is clicked.
+   *
+   * Kept as a void method on purpose: the previous inline binding
+   * (`$event.target === $event.currentTarget && closeReportDialog()`) returned
+   * literal `false` for every click inside the dialog (the `&&` short-circuit),
+   * and Angular cancels the default action of any event handler that returns
+   * `false`. That silently blocked the Submit button's native form submission,
+   * so the `(submit)` handler never ran and no request was sent.
+   */
+  onReportDialogBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.closeReportDialog();
+    }
+  }
+
+  private lockReportScroll(): void {
+    if (typeof document === 'undefined' || this.previousBodyOverflow !== null) return;
+    this.previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  }
+
+  private unlockReportScroll(): void {
+    if (typeof document === 'undefined' || this.previousBodyOverflow === null) return;
+    document.body.style.overflow = this.previousBodyOverflow;
+    this.previousBodyOverflow = null;
   }
 
   onCorrectMaterialChange(event: Event): void {
@@ -274,9 +326,40 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
     this.reportComments = (event.target as HTMLTextAreaElement).value;
   }
 
+  /**
+   * TEMPORARY DIAGNOSTIC: STEP 0 — records that the Submit report button
+   * itself received the click. If this log never appears, the button is
+   * disabled or the event binding is not loaded in the running tab.
+   */
+  onReportSubmitButtonClick(): void {
+    console.log('STEP 0: Submit button clicked', {
+      disabled: this.submittingReport || this.reportLoadingMaterials || !this.reportMaterials.length,
+      selectedCorrectMaterialId: this.selectedCorrectMaterialId,
+    });
+  }
+
   submitIdentificationReport(event: Event): void {
     event.preventDefault();
+    console.log('STEP 1: Submission handler triggered');
+
     const scan = this.reportScan;
+    console.log('STEP 2: Form values', {
+      scan_id: scan?.id ?? null,
+      correct_material_id: this.selectedCorrectMaterialId,
+      comments: this.reportComments,
+    });
+
+    const invalidControl = !scan
+      ? 'missing identification scan'
+      : !this.selectedCorrectMaterialId
+        ? 'correct material not selected'
+        : this.submittingReport
+          ? 'already submitting'
+          : null;
+    console.log('STEP 3: Form valid', {
+      valid: invalidControl === null,
+      invalidControl,
+    });
     if (!scan || !this.selectedCorrectMaterialId || this.submittingReport) {
       this.reportError = 'Choose the correct material before submitting.';
       return;
@@ -284,30 +367,66 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
 
     this.submittingReport = true;
     this.reportError = null;
-    this.reportSubmitRequest = this.reportService.submit({
+    const payload = {
       scan_id: scan.id,
       correct_material_id: this.selectedCorrectMaterialId,
       comments: this.reportComments.trim() || null,
-    }).pipe(finalize(() => this.submittingReport = false)).subscribe({
-      next: (response) => {
-        this.reportedScanId = scan.id;
-        this.notifications.success(response.message || 'Your report was submitted for review.');
-        this.reportDialog?.nativeElement.close();
-        this.reportError = null;
-      },
-      error: (error: unknown) => {
-        const httpError = error instanceof HttpErrorResponse ? error : null;
-        const message = httpError?.error?.message;
-        if (httpError?.status === 409) {
+    };
+    console.log('STEP 4: Payload generated', payload);
+    try {
+      this.reportSubmitRequest = this.reportService.submit(payload).pipe(finalize(() => {
+        this.submittingReport = false;
+        this.changeDetector.markForCheck();
+      })).subscribe({
+        next: (response) => {
+          console.log('STEP 6: API response received (success)', response);
           this.reportedScanId = scan.id;
-          this.reportError = 'A report has already been submitted for this identification result.';
-        } else {
-          this.reportError = typeof message === 'string'
-            ? message
-            : 'We could not submit your report. Please try again.';
-        }
-      },
-    });
+          this.notifications.success(response.message || 'Your report was submitted for review.');
+          this.reportDialog?.nativeElement.close();
+          this.unlockReportScroll();
+          this.reportError = null;
+          this.changeDetector.markForCheck();
+        },
+        error: (error: unknown) => {
+          console.error('STEP 7: API error received', error);
+          const httpError = error instanceof HttpErrorResponse ? error : null;
+          const payload = httpError?.error && typeof httpError.error === 'object'
+            ? httpError.error as { message?: unknown; errors?: Record<string, unknown> }
+            : null;
+          const validationMessage = Object.values(payload?.errors ?? {})
+            .flatMap((messages) => Array.isArray(messages) ? messages : [])
+            .find((message): message is string => typeof message === 'string' && message.trim().length > 0);
+          const message = payload?.message;
+          if (httpError?.status === 409) {
+            this.reportedScanId = scan.id;
+            this.reportError = 'A report has already been submitted for this identification result.';
+          } else {
+            this.reportError = validationMessage
+              || (httpError?.status === 0
+                ? 'Could not reach the report service. Check your connection and try again.'
+                : httpError?.status === 401
+                  ? 'Your session may have expired. Sign in again, then retry your report.'
+                  : httpError?.status === 403
+                    ? 'Your account cannot submit this report.'
+                    : httpError?.status === 404
+                      ? 'This identification result could not be found on the server. Take a new scan, then report it again.'
+                      : httpError?.status === 429
+                        ? 'You have submitted several reports in a short time. Please wait a minute, then try again.'
+                        : (httpError?.status ?? 0) >= 500
+                          ? 'The server could not save your report right now. Please try again in a moment.'
+                          : typeof message === 'string' && message.trim().length > 0
+                            ? message
+                            : 'We could not submit your report. Please try again.');
+          }
+          this.changeDetector.markForCheck();
+        },
+      });
+    } catch (error) {
+      console.error('STEP 7: Unexpected error before the request started', error);
+      this.submittingReport = false;
+      this.reportError = 'We could not start your report submission. Please try again.';
+      this.changeDetector.markForCheck();
+    }
   }
 
   openNearbyJunkshops(): void {
@@ -478,6 +597,7 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
     this.identifyRequest?.unsubscribe();
     this.reportCatalogRequest?.unsubscribe();
     this.reportSubmitRequest?.unsubscribe();
+    this.unlockReportScroll();
     if (this.uploadPreviewUrl) URL.revokeObjectURL(this.uploadPreviewUrl);
   }
 }
