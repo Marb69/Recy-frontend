@@ -1,25 +1,20 @@
-<div class="space-y-4 sm:space-y-5 lg:space-y-6">
+<div class="identify-page space-y-4 sm:space-y-5 lg:space-y-6">
  
 
 
 
 
 
-  <div class="grid min-w-0 grid-cols-1 items-start gap-3 sm:gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-    <section class="rl-rise order-1 min-w-0 rounded-2xl xl:order-3 border border-[#E1E8E4] bg-white p-4 sm:p-6 lg:p-7 shadow-[0_3px_14px_rgba(23,28,31,0.025)] sm:rounded-3xl" style="animation-delay: 70ms" aria-labelledby="tips-heading">
-      <div class="flex min-w-0 items-start gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF7E7] text-[#946200]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 2.8 19a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L12 3z"/><path d="M12 9v4m0 3h.01"/></svg></span>
-        <div class="min-w-0"><h2 id="tips-heading" class="text-h2 text-[#003527]">Photo tips</h2><p class="mt-0.5 text-xs sm:text-sm leading-5 text-[#65716B]">A clear image may make the material easier to assess.</p></div>
-      </div>
-      <ul class="mt-3 sm:mt-5 grid grid-cols-1 gap-2 sm:gap-3 sm:grid-cols-2">
-        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-xs font-semibold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Use good lighting and avoid heavy shadows.</span></li>
-        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-xs font-semibold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Keep the item in focus and visible in the frame.</span></li>
-        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-xs font-semibold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Photograph one main item at a time when practical.</span></li>
-        <li class="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F6FAFE] p-3"><span class="mt-0.5 flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#D8F8E8] text-xs font-semibold text-[#006C49]" aria-hidden="true">✓</span><span class="text-xs sm:text-sm leading-relaxed text-[#404944]">Never handle hazardous waste just to take a photo.</span></li>
-      </ul>
+  <div class="identify-layout grid min-w-0 grid-cols-1 items-stretch gap-3 sm:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <section class="identify-intro order-1 xl:order-2">
+      <section class="identify-tips" aria-labelledby="tips-heading">
+        <div class="flex items-start gap-3"><span class="identify-section-icon" aria-hidden="true">✓</span><div><h2 id="tips-heading">Photo tips</h2><p>A clear image may make the material easier to assess.</p></div></div>
+        <ul class="identify-tip-grid"><li>Use good lighting and avoid blurry shadows.</li><li>Keep the item in focus and visible in the frame.</li><li>Photograph one main item at a time when practical.</li><li>Never handle hazardous waste just to take a photo.</li></ul>
+      </section>
+      <div class="identify-reminder"><span aria-hidden="true">♻</span><div><h2>Small actions. Big impact.</h2><p>Sort it right. Keep Tagum greener.</p></div></div>
     </section>
-  
-    <section [class.has-selection]="!!uploadedFile" class="identify-upload-card rl-rise order-2 box-border xl:order-1 w-full min-w-0 overflow-hidden rounded-2xl border border-[#E1E8E4] bg-white shadow-[0_8px_30px_rgba(23,28,31,0.055)] sm:rounded-3xl" style="animation-delay: 70ms" aria-labelledby="upload-heading">
+    <section #uploadCard [class.has-selection]="!!uploadedFile" class="identify-upload-card rl-rise order-2 box-border xl:order-1 w-full min-w-0 overflow-hidden rounded-2xl border border-[#E1E8E4] bg-white shadow-[0_8px_30px_rgba(23,28,31,0.055)] sm:rounded-3xl" style="animation-delay: 70ms" aria-labelledby="upload-heading">
+      @if (!cameraOpen) {
       <div class="flex min-w-0 items-start gap-3 border-b border-[#E7ECE9] bg-gradient-to-br from-white to-[#F8FCFA] p-4 sm:gap-4 sm:p-6 lg:p-7">
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#E8FFF4] text-[#006C49] ring-1 ring-[#D8F3E5] sm:h-12 sm:w-12">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
@@ -29,6 +24,7 @@
           <p class="mt-1 text-sm leading-5 text-[#58645E] sm:mt-1.5 sm:leading-6">Choose an image of the waste item you want to identify.</p>
         </div>
       </div>
+      }
 
       <div class="space-y-3 p-4 sm:space-y-6 sm:p-6 lg:p-7 max-[399px]:space-y-2.5 max-[399px]:p-3">
         <div
@@ -37,21 +33,28 @@
             (dragleave)="onDragLeave($event)"
             (click)="onZoneClick($event)"
             [class.upload-zone--dragging]="isDraggingFile"
-            class="relative mx-auto box-border flex min-h-[172px] w-full max-w-full min-w-0 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#B7DCCB] bg-gradient-to-br from-[#F5FCF8] via-white to-[#F3FBF7] px-3 py-4 text-center transition-colors sm:min-h-[235px] sm:px-6 sm:py-7 lg:max-w-[44rem]"
+            [class.camera-zone-active]="cameraOpen"
+            class="upload-camera-zone relative mx-auto box-border flex min-h-[172px] w-full max-w-full min-w-0 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#B7DCCB] bg-gradient-to-br from-[#F5FCF8] via-white to-[#F3FBF7] px-3 py-4 text-center transition-colors sm:min-h-[235px] sm:px-6 sm:py-7 lg:max-w-[44rem]"
           >
             <input #fileInput id="upload-file" type="file" accept="image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" class="peer sr-only" aria-label="Upload material photo" />
+            @if (!cameraOpen) {
             <span class="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#DDF7EC] text-[#006C49] ring-1 ring-[#C8EEDC] sm:mb-2.5 sm:h-15 sm:w-15">
               <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h2l1.2-1.5h3.6L14 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12" r="3.5"/></svg>
             </span>
             <h3 class="text-h3 text-[#00513D] text-balance max-w-full break-words">Take a Photo or Upload</h3>
             <p class="mt-1 max-w-full text-sm text-[#65716B] text-balance">JPG, JPEG, PNG, WEBP (Max 5MB)</p>
-            <div class="mt-3 flex w-full max-w-md min-w-0 flex-col items-stretch justify-center gap-2 sm:mt-4 sm:flex-row sm:gap-3">
-              <app-camera class="block w-full min-w-0 flex-1 sm:w-auto" (imageCaptured)="onImageCaptured($event)"></app-camera>
+            }
+            <div class="camera-layout mt-3 flex w-full max-w-md min-w-0 flex-col items-stretch justify-center gap-2 sm:mt-4 sm:flex-row sm:gap-3">
+              <app-camera class="block w-full min-w-0 flex-1 sm:w-auto" (imageCaptured)="onImageCaptured($event)" (cameraStateChange)="onCameraStateChange($event)"></app-camera>
+              @if (!cameraOpen) {
               <label for="upload-file" class="box-border inline-flex min-h-11 w-full min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#2EAD80] bg-white px-3 py-2 text-center text-sm font-semibold leading-5 text-[#007454] transition hover:bg-[#F0FBF6] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#006C49] sm:w-auto sm:px-4">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Upload Photo
               </label>
+              }
             </div>
+            @if (!cameraOpen) {
             <p class="mt-2 hidden rl-helper font-medium text-[#789087] sm:mt-3 sm:block">Drag and drop an image here, click the area to browse, or choose an option above</p>
+            }
           </div>
           @if (uploadError) {
             <p class="text-xs text-red-600" role="alert">{{ uploadError }}</p>
@@ -75,19 +78,19 @@
             </div>
           }
 
-        <div class="grid grid-cols-3 gap-2 border-t border-[#E7ECE9] pt-3 sm:grid-cols-3 sm:gap-0 sm:pt-5">
+        <div [hidden]="cameraOpen" class="grid grid-cols-3 gap-2 border-t border-[#E7ECE9] pt-3 sm:grid-cols-3 sm:gap-0 sm:pt-5">
           <div class="flex min-w-0 flex-col items-center gap-1 text-center sm:flex-row sm:gap-3 sm:px-3 sm:text-left sm:first:pl-0"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E2F8EE] text-[#00835D] sm:h-10 sm:w-10"><svg class="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 3.5 5.5v5.7c0 5.4 3.6 9.2 8.5 10.8 4.9-1.6 8.5-5.4 8.5-10.8V5.5L12 2Zm-1.1 13.8-3.2-3.2 1.4-1.4 1.8 1.8 4.2-4.2 1.4 1.4-5.6 5.6Z"/></svg></span><div class="min-w-0"><p class="rl-label text-[11px] leading-tight text-[#145746] sm:text-xs">AI Identification</p><p class="mt-0.5 hidden rl-helper text-[#71847C] sm:block">Accurate and fast</p></div></div>
           <div class="flex min-w-0 flex-col items-center gap-1 border-x border-[#E7ECE9] px-1 text-center sm:flex-row sm:gap-3 sm:border-l sm:border-r-0 sm:px-3 sm:text-left"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E2F8EE] text-[#22A979] sm:h-10 sm:w-10"><svg class="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.8 3.2C12.7 3.6 7.1 6.1 5 10.6c-1.1 2.3-.4 4.7 1.3 6.1 1-2.7 2.7-4.8 5.2-6.4-2.1 2.1-3.5 4.6-4.1 7.6l1.5 2.2c.5-3.8 2.2-6.8 5.2-9.1-2.3 2.7-3.4 5.5-3.5 8.4 3.6-1.9 7.5-6.8 7.1-16.2Z"/></svg></span><div class="min-w-0"><p class="rl-label text-[11px] leading-tight text-[#145746] sm:text-xs">Reuse &amp; Disposal Guide</p><p class="mt-0.5 hidden rl-helper text-[#71847C] sm:block">Get practical suggestions</p></div></div>
           <a routerLink="/user/junkshops" class="flex min-w-0 flex-col items-center gap-1 rounded-xl text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:flex-row sm:gap-3 sm:border-l sm:border-[#E7ECE9] sm:px-3 sm:text-left"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E2F8EE] text-[#00835D] sm:h-10 sm:w-10"><svg class="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a8 8 0 0 0-8 8c0 5.5 8 12 8 12s8-6.5 8-12a8 8 0 0 0-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg></span><div class="min-w-0"><p class="rl-label text-[11px] leading-tight text-[#145746] sm:text-xs">Nearby Junkshops</p><p class="mt-0.5 hidden rl-helper text-[#71847C] sm:block">Find the best options in Tagum</p></div></a>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF2EF] pt-3 text-xs">
+        <div [hidden]="cameraOpen" class="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF2EF] pt-3 text-xs">
           <a routerLink="/user/directory" class="font-semibold text-[#006C49] underline-offset-4 hover:underline">Browse material directory →</a>
           <span class="text-[#71847C]">Handle hazardous items with care.</span>
         </div>
       </div>
     </section>
     @if (uploadedFile) {
-      <section class="identify-mobile-preview rl-rise order-3 min-w-0 self-start rounded-2xl border border-[#DCE8E1] bg-white p-3 shadow-[0_8px_30px_rgba(23,28,31,0.055)] sm:rounded-3xl sm:p-4 md:hidden xl:order-4" aria-label="Selected material photo">
+      <section class="identify-mobile-preview rl-rise order-3 box-border w-full max-w-full min-w-0 rounded-2xl border border-[#DCE8E1] bg-white p-3 shadow-[0_8px_30px_rgba(23,28,31,0.055)] sm:rounded-3xl sm:p-4 md:hidden xl:order-4" aria-label="Selected material photo">
         <div class="flex min-w-0 items-center gap-3">
           @if (uploadPreviewUrl) {
             <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F8FAFB] ring-1 ring-[#E1E8E4] sm:h-28 sm:w-36">
@@ -127,13 +130,17 @@
 
       <div class="hidden md:block">
       <div class="space-y-3 sm:space-y-5 p-3 sm:p-5 lg:p-6">
-        @if (result; as scan) {
+        @if (identificationResult(); as scan) {
         <div class="min-w-0 rounded-2xl border border-[#D8E3DD] bg-[#F8FAFB] p-3 sm:p-5">
           <div class="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
             <div class="min-w-0"><p class="text-lg font-bold text-[#003527]">{{ scan.identification.name || 'Unidentified material' }}</p><p class="mt-1 text-sm text-[#65716B]">{{ scan.identification.category || 'Category unavailable' }}</p></div>
-            @if (scan.identification.confidence !== null) { <span class="rounded-full bg-[#E8FFF4] px-3 py-1 text-xs font-semibold text-[#006C49]">{{ scan.identification.confidence * 100 | number:'1.0-0' }}% confidence</span> }
+            @if (confidencePercent(scan.identification); as percent) { <span class="rounded-full bg-[#E8FFF4] px-3 py-1 text-xs font-semibold text-[#006C49]">{{ percent }}% confidence</span> }
           </div>
-          @if (scan.identification.description) { <p class="mt-2 text-sm leading-relaxed text-[#404944] sm:mt-3">{{ scan.identification.description }}</p> }
+          @if (identificationDescription(scan.identification.description); as description) {
+            <p class="mt-2 text-sm leading-relaxed text-[#404944] sm:mt-3">{{ description }}</p>
+          } @else {
+            <p class="mt-2 text-sm leading-relaxed text-[#65716B] sm:mt-3">No description is available for this material yet.</p>
+          }
           @if (scan.identification.is_uncertain) { <p class="mt-2 rounded-lg bg-[#FFF7E7] px-3 py-2 text-xs text-[#805600] sm:mt-3">The result is uncertain. Check the item carefully before handling or disposal.</p> }
           @if (scan.matched_material; as material) {
             <div class="mt-3 rounded-xl border border-[#D8E3DD] bg-white px-3 py-2.5 text-xs leading-relaxed text-[#65716B]">
@@ -157,16 +164,16 @@
               </div>
             </div>
           }
-          @if (!scan.matched_material && scan.catalog_candidates.length) {
+          @if (!scan.matched_material && catalogCandidates(scan).length) {
             <div class="mt-3 rounded-xl border border-[#D8E3DD] bg-white px-3 py-2.5 text-xs leading-relaxed text-[#65716B]">
               <p class="font-semibold text-[#244238]">{{ scan.identification.is_uncertain ? 'Review a possible catalog match' : 'Which material did you scan?' }}</p>
               @if (scan.identification.is_uncertain) {
-                <p class="mt-1">The model’s top category is {{ scan.identification.category || scan.identification.name }}, but confidence is low. Check the descriptions and select a match only if it describes your item.</p>
+                <p class="mt-1">The detected category is {{ scan.identification.category || scan.identification.name }}, but confidence is low. Check the descriptions and select a match only if it describes your item.</p>
               } @else {
-                <p class="mt-1">Several active catalog materials fit this prediction. Pick the one that matches your item to see its guidance — nothing is assumed for you.</p>
+                <p class="mt-1">Several active catalog materials match this result. Pick the one that matches your item to see its guidance — nothing is assumed for you.</p>
               }
               <ul class="mt-2 space-y-2">
-                @for (candidate of scan.catalog_candidates; track candidate.id) {
+                @for (candidate of catalogCandidates(scan); track candidate.id) {
                   <li class="flex items-center justify-between gap-2 rounded-lg border border-[#E7ECE9] bg-[#F8FAFB] px-2.5 py-2">
                     <span class="min-w-0 flex-1">
                       <span class="block truncate font-semibold text-[#244238]">{{ candidate.name }}</span>
@@ -188,30 +195,31 @@
               @for (item of guidanceItems(scan.disposal_guidance); track $index) { <li>{{ item }}</li> }
             </ol>
           } @else { <p class="mt-3 flex items-start gap-2 rounded-lg bg-[#F0F8F4] px-3 py-2 text-xs leading-5 text-[#46564E]" role="status"><span class="shrink-0 text-[#00714D]" aria-hidden="true">ⓘ</span><span>Recycling guidance is not available yet. Please check with a local recycling facility for proper handling.</span></p> }
-          @if (scan.safety_warnings.length) {
+          @if (hasEntries(scan.safety_warnings)) {
             <h3 class="mt-3 text-h4 text-[#003527] sm:mt-4">Safety warnings</h3>
             <ul class="mt-1 list-inside list-disc space-y-1 text-sm text-[#805600]">
-              @for (item of scan.safety_warnings; track $index) { <li>{{ item }}</li> }
+              @for (item of guidanceItems(scan.safety_warnings); track $index) { <li>{{ item }}</li> }
             </ul>
           }
-          @if (scan.matched_material && !hasGuidance()) {
-            <p class="mt-3 flex items-start gap-2 rounded-lg bg-[#F0F8F4] px-3 py-2 text-xs leading-5 text-[#46564E]" role="status"><span class="shrink-0 text-[#00714D]" aria-hidden="true">ⓘ</span><span>Catalog guidance is not available yet. Check with a local recycling facility for proper handling.</span></p>
-          }
-          @if (!scan.matched_material && !scan.catalog_candidates.length && !hasGuidance()) {
-            <p class="mt-3 rounded-lg bg-[#F0F4F8] px-3 py-2 text-xs text-[#46564E]">No catalog guidance is available for this prediction. The model returned a general class, not a specific catalog material, so no material information is shown.</p>
+          @if (!scan.matched_material && !catalogCandidates(scan).length && !hasGuidance()) {
+            <p class="mt-3 rounded-lg bg-[#F0F4F8] px-3 py-2 text-xs text-[#46564E]">No catalog guidance is available for this prediction. You can <a routerLink="/user/directory" class="font-semibold text-[#006C49] underline-offset-4 hover:underline">browse the material directory</a> for more information.</p>
           }
         </div>
+        <button type="button" (click)="openReportDialog(scan)" [disabled]="reportedScanId === scan.id" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#D8E3DD] bg-white px-3 py-2 text-sm font-medium text-[#58645E] transition hover:border-[#B8CDC2] hover:bg-[#F8FAFB] hover:text-[#244238] disabled:cursor-default disabled:text-[#087457] md:w-fit">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h12l-2 5 2 5H6"/><path d="M4 14h12"/></svg>
+          {{ reportedScanId === scan.id ? 'Report submitted' : 'Report Incorrect Result' }}
+        </button>
         } @else {
         <div class="flex min-h-[132px] sm:min-h-[220px] min-w-0 flex-col items-center justify-center rounded-2xl border border-dashed border-[#D8E3DD] bg-[#F8FAFB] px-4 py-4 text-center sm:px-6 sm:py-8">
           <div class="mb-2 sm:mb-4 flex h-10 w-10 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-white text-[#65716B] ring-1 ring-[#E1E8E4]">
             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="19" cy="16" r="3"/><path d="m21.2 18.2 1.3 1.3"/></svg>
           </div>
           <h3 class="text-h4 text-[#171C1F]">No result yet</h3>
-          <p class="mt-1 max-w-sm text-sm leading-relaxed text-[#65716B]">Add a photo and select Identify material to see its detected details and guidance.</p>
+          <p class="mt-1 max-w-sm text-sm leading-relaxed text-[#65716B]">Unable to identify this material. Please try another clear photo or <a routerLink="/user/directory" class="font-semibold text-[#006C49] underline-offset-4 hover:underline">browse the material directory</a>.</p>
         </div>
         }
 
-        @if (!result) {
+        @if (!identificationResult()) {
         <div>
           <h3 class="text-h4 text-[#003527]">What you’ll see here</h3>
           <div class="mt-2 grid grid-cols-1 gap-2 sm:mt-3 sm:space-y-3">
@@ -221,7 +229,7 @@
             </div>
             <div class="flex min-w-0 items-start gap-2 rounded-xl border border-[#E7ECE9] p-2.5 sm:gap-3 sm:p-4">
               <span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#46564E]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-              <div class="min-w-0"><p class="text-sm font-semibold text-[#171C1F]">Description and confidence</p><p class="mt-0.5 text-sm leading-relaxed text-[#65716B]">A short description and confidence score, if provided by the model.</p></div>
+              <div class="min-w-0"><p class="text-sm font-semibold text-[#171C1F]">Description and confidence</p><p class="mt-0.5 text-sm leading-relaxed text-[#65716B]">A short description and confidence score, when available.</p></div>
             </div>
             <div class="flex min-w-0 items-start gap-2 rounded-xl border border-[#E7ECE9] p-2.5 sm:gap-3 sm:p-4">
               <span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-[#FFF7E7] text-[#946200]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 2.8 19a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L12 3z"/><path d="M12 9v4m0 3h.01"/></svg></span>
@@ -234,26 +242,29 @@
       </div>
 
       <div class="space-y-2 p-2.5 md:hidden">
-        @if (result; as scan) {
+        @if (identificationResult(); as scan) {
           <article class="min-w-0 rounded-xl border border-[#D8E3DD] bg-[#F8FAFB] p-2.5">
             <div class="flex min-w-0 items-center justify-between gap-2">
               <h3 class="min-w-0 flex-1 truncate text-base font-bold leading-5 text-[#003527]">{{ scan.identification.name || 'Unidentified material' }}</h3>
-              @if (scan.identification.confidence !== null) {
-                <span class="shrink-0 rounded-full bg-[#E8FFF4] px-2.5 py-1 text-[11px] font-semibold leading-4 text-[#006C49]">{{ scan.identification.confidence * 100 | number:'1.0-0' }}% confidence</span>
+              @if (confidencePercent(scan.identification); as percent) {
+                <span class="shrink-0 rounded-full bg-[#E8FFF4] px-2.5 py-1 text-[11px] font-semibold leading-4 text-[#006C49]">{{ percent }}% confidence</span>
               }
             </div>
 
-            @if (scan.identification.description) {
-              <p class="mt-1.5 line-clamp-2 text-xs leading-5 text-[#404944]">{{ scan.identification.description }}</p>
+            @if (identificationDescription(scan.identification.description); as description) {
+              <p class="mt-1.5 line-clamp-2 text-xs leading-5 text-[#404944]">{{ description }}</p>
               <details class="mt-1.5 rounded-lg border border-[#E7ECE9] bg-white px-2.5">
-                <summary class="flex min-h-10 cursor-pointer items-center text-xs font-semibold text-[#006C49]">More model details</summary>
+                <summary class="flex min-h-10 cursor-pointer items-center text-xs font-semibold text-[#006C49]">More details</summary>
                 <div class="space-y-1 pb-2 text-xs leading-5 text-[#58645E]">
                   @if (scan.identification.category) { <p><span class="font-semibold">Category:</span> {{ scan.identification.category }}</p> }
-                  <p>{{ scan.identification.description }}</p>
+                  <p>{{ description }}</p>
                 </div>
               </details>
-            } @else if (scan.identification.category) {
-              <p class="mt-1 text-xs text-[#65716B]">{{ scan.identification.category }}</p>
+            } @else {
+              <p class="mt-1.5 text-xs leading-5 text-[#65716B]">No description is available for this material yet.</p>
+              @if (scan.identification.category) {
+                <p class="mt-1 text-xs text-[#65716B]">{{ scan.identification.category }}</p>
+              }
             }
 
             @if (scan.identification.is_uncertain) {
@@ -286,10 +297,10 @@
               </div>
             }
 
-            @if (!scan.matched_material && scan.catalog_candidates.length) {
+            @if (!scan.matched_material && catalogCandidates(scan).length) {
               <div class="mt-2 rounded-lg border border-[#D8E3DD] bg-white p-2">
                 <p class="mb-1.5 text-xs font-semibold text-[#244238]">{{ scan.identification.is_uncertain ? 'Review a possible catalog match' : 'Choose a material match' }}</p>
-                @if (scan.catalog_candidates[0]; as firstCandidate) {
+                @if (catalogCandidates(scan)[0]; as firstCandidate) {
                   <div class="flex w-full min-w-0 items-center gap-2 rounded-lg border border-[#E7ECE9] bg-[#F8FAFB] px-2.5 py-2">
                     <span class="flex min-h-10 min-w-0 flex-1 items-center break-words text-xs font-semibold leading-4 text-[#244238]">{{ firstCandidate.name }}</span>
                     <button type="button" (click)="selectCandidate(firstCandidate)" class="inline-flex min-h-11 min-w-[4.5rem] shrink-0 items-center justify-center rounded-lg bg-[#006C49] px-3 text-xs font-semibold text-white">Select</button>
@@ -305,15 +316,15 @@
                     </details>
                   }
                 }
-                @if (scan.catalog_candidates.length > 1) {
+                @if (catalogCandidates(scan).length > 1) {
                   <details class="additional-matches group mt-2 w-full border-t border-[#E7ECE9] pt-1">
                     <summary class="additional-matches-toggle flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-[#006C49]">
-                      <span class="additional-matches-more">Show {{ scan.catalog_candidates.length - 1 }} more {{ scan.catalog_candidates.length === 2 ? 'match' : 'matches' }}</span>
+                      <span class="additional-matches-more">Show {{ catalogCandidates(scan).length - 1 }} more {{ catalogCandidates(scan).length === 2 ? 'match' : 'matches' }}</span>
                       <span class="additional-matches-less">Show fewer matches</span>
                       <svg class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </summary>
                     <ul class="mt-1 flex w-full flex-col gap-2 p-0">
-                      @for (candidate of scan.catalog_candidates.slice(1); track candidate.id) {
+                      @for (candidate of catalogCandidates(scan).slice(1); track candidate.id) {
                         <li class="flex w-full min-w-0 items-center gap-2 rounded-lg border border-[#E7ECE9] bg-[#F8FAFB] px-2.5 py-2">
                           <span class="flex min-h-10 min-w-0 flex-1 items-center break-words text-xs font-semibold leading-4 text-[#244238]">{{ candidate.name }}</span>
                           <button type="button" (click)="selectCandidate(candidate)" class="inline-flex min-h-11 min-w-[4.5rem] shrink-0 items-center justify-center rounded-lg bg-[#006C49] px-3 text-xs font-semibold text-white">Select</button>
@@ -333,27 +344,28 @@
               <h4 class="mt-3 text-sm font-semibold text-[#003527]">Disposal guidance</h4>
               <ol class="mt-1 list-inside list-decimal space-y-1 text-xs leading-5 text-[#404944]">@for (item of guidanceItems(scan.disposal_guidance); track $index) { <li>{{ item }}</li> }</ol>
             } @else { <p class="mt-2 flex items-start gap-2 rounded-lg bg-[#F0F8F4] px-2.5 py-2 text-xs leading-5 text-[#46564E]" role="status"><span class="shrink-0 text-[#00714D]" aria-hidden="true">ⓘ</span><span>Recycling guidance is not available yet. Please check with a local recycling facility for proper handling.</span></p> }
-            @if (scan.safety_warnings.length) {
+            @if (hasEntries(scan.safety_warnings)) {
               <h4 class="mt-3 text-sm font-semibold text-[#003527]">Safety warnings</h4>
-              <ul class="mt-1 list-inside list-disc space-y-1 text-xs leading-5 text-[#805600]">@for (item of scan.safety_warnings; track $index) { <li>{{ item }}</li> }</ul>
+              <ul class="mt-1 list-inside list-disc space-y-1 text-xs leading-5 text-[#805600]">@for (item of guidanceItems(scan.safety_warnings); track $index) { <li>{{ item }}</li> }</ul>
             }
-            @if (scan.matched_material && !hasGuidance()) {
-              <p class="mt-2 flex items-start gap-2 rounded-lg bg-[#F0F8F4] px-2.5 py-2 text-xs leading-5 text-[#46564E]" role="status"><span class="shrink-0 text-[#00714D]" aria-hidden="true">ⓘ</span><span>Catalog guidance is not available yet. Check with a local recycling facility for proper handling.</span></p>
+            @if (!scan.matched_material && !catalogCandidates(scan).length && !hasGuidance()) {
+              <p class="mt-2 rounded-lg bg-[#F0F4F8] px-2.5 py-2 text-xs leading-5 text-[#46564E]">No catalog guidance is available for this prediction. You can <a routerLink="/user/directory" class="font-semibold text-[#006C49] underline-offset-4 hover:underline">browse the material directory</a> for more information.</p>
             }
-            @if (!scan.matched_material && !scan.catalog_candidates.length && !hasGuidance()) {
-              <p class="mt-2 rounded-lg bg-[#F0F4F8] px-2.5 py-2 text-xs leading-5 text-[#46564E]">No catalog guidance is available for this prediction.</p>
-            }
+            <button type="button" (click)="openReportDialog(scan)" [disabled]="reportedScanId === scan.id" class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D8E3DD] bg-white px-3 py-2 text-sm font-medium text-[#58645E] transition hover:bg-[#F8FAFB] disabled:cursor-default disabled:text-[#087457]">
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h12l-2 5 2 5H6"/><path d="M4 14h12"/></svg>
+              {{ reportedScanId === scan.id ? 'Report submitted' : 'Report Incorrect Result' }}
+            </button>
           </article>
         } @else {
           <div class="rounded-xl border border-dashed border-[#D8E3DD] bg-[#F8FAFB] px-3 py-4 text-center">
             <h3 class="text-sm font-semibold text-[#171C1F]">No result yet</h3>
-            <p class="mt-1 text-xs leading-5 text-[#65716B]">Add a photo and select Identify material to see its details and guidance.</p>
+            <p class="mt-1 text-xs leading-5 text-[#65716B]">Unable to identify this material. Please try another clear photo or <a routerLink="/user/directory" class="font-semibold text-[#006C49] underline-offset-4 hover:underline">browse the material directory</a>.</p>
           </div>
           <details class="rounded-xl border border-[#E7ECE9] bg-white px-3">
             <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-[#003527]">What you’ll see here</summary>
             <ul class="space-y-2 pb-3 text-xs leading-5 text-[#65716B]">
               <li><strong>Material name and category</strong> — the identification label, when available.</li>
-              <li><strong>Description and confidence</strong> — model details, when provided.</li>
+              <li><strong>Description and confidence</strong> — a short description and confidence score, when available.</li>
               <li><strong>Handling and next steps</strong> — safety notes, disposal and reuse guidance.</li>
             </ul>
           </details>
@@ -362,16 +374,18 @@
     </section>
   </div>
 
-  @if (result && !result.matched_material && !result.catalog_candidates.length) {
-    <div class="nearby-message" role="status">
-      <p>No catalog material matched this scan: the prediction was “{{ result.identification.name || 'Unidentified material' }}”@if (result.identification.category) { ({{ result.identification.category }})}. Compatible junkshops cannot be listed without a valid catalog match. Try a clearer photo or <a routerLink="/user/directory">browse the material directory</a>.</p>
-    </div>
-  }
+  @if (identificationResult(); as scan) {
+    @if (!scan.matched_material && !catalogCandidates(scan).length) {
+      <div class="nearby-message" role="status">
+        <p>No catalog material matched this scan: the prediction was “{{ scan.identification.name || 'Unidentified material' }}”@if (scan.identification.category) { ({{ scan.identification.category }})}. Compatible junkshops cannot be listed without a valid catalog match. Try a clearer photo or <a routerLink="/user/directory">browse the material directory</a>.</p>
+      </div>
+    }
 
-  @if (result && !result.matched_material && result.catalog_candidates.length) {
-    <div class="nearby-message" role="status">
-      <p>Choose the material that matches your item above to see its guidance and compatible junkshops. The scan stays unconfirmed until you pick one.</p>
-    </div>
+    @if (!scan.matched_material && catalogCandidates(scan).length) {
+      <div class="nearby-message" role="status">
+        <p>Choose the material that matches your item above to see its guidance and compatible junkshops. The scan stays unconfirmed until you pick one.</p>
+      </div>
+    }
   }
 
 
@@ -428,20 +442,49 @@
     <app-identify-route-map-modal [shops]="nearbyShops" [selectedShopId]="selectedShopId ?? 0" [startLocation]="routeStartLocation" (selectedShopIdChange)="selectedShopId = $event" (close)="routeModalOpen = false" />
   }
 
-  <!-- Supporting sections -->
-  <div class="grid min-w-0 grid-cols-1 gap-3 sm:gap-6 xl:grid-cols-2">
-    <section class="rl-rise min-w-0 rounded-2xl border border-[#E1E8E4] bg-white p-4 sm:p-6 lg:p-7 shadow-[0_3px_14px_rgba(23,28,31,0.025)] sm:rounded-3xl" style="animation-delay: 170ms" aria-labelledby="steps-heading">
-      <div class="flex min-w-0 items-start gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8FFF4] text-[#006C49]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span>
-        <div class="min-w-0"><p class="rl-eyebrow text-[#00714D]">Simple process</p><h2 id="steps-heading" class="mt-0.5 text-h2 text-[#003527]">How it works</h2><p class="mt-0.5 text-xs sm:text-sm leading-5 text-[#65716B]">Three steps from image to useful information.</p></div>
+  <dialog #reportDialog class="identification-report-dialog" aria-labelledby="identification-report-title" (click)="$event.target === $event.currentTarget && closeReportDialog()" (cancel)="closeReportDialog()">
+    <form class="identification-report-form" (submit)="submitIdentificationReport($event)">
+      <header class="flex items-start justify-between gap-4 border-b border-[#E7ECE9] px-5 py-4 sm:px-6">
+        <div class="min-w-0">
+          <p class="text-xs font-semibold uppercase tracking-wide text-[#087457]">Help improve our results</p>
+          <h2 id="identification-report-title" class="mt-1 text-lg font-semibold text-[#003527]">Report incorrect result</h2>
+        </div>
+        <button type="button" (click)="closeReportDialog()" [disabled]="submittingReport" class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[#65716B] transition hover:bg-[#F0F4F8] disabled:opacity-50" aria-label="Close report dialog">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+      </header>
+
+      <div class="min-h-0 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+        @if (reportError) {
+          <p class="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm leading-5 text-red-700" role="alert">{{ reportError }}</p>
+        }
+        <div>
+          <span class="mb-1.5 block text-sm font-semibold text-[#244238]">Detected material</span>
+          <div class="min-h-11 rounded-lg border border-[#E1E8E4] bg-[#F8FAFB] px-3 py-2.5 text-sm text-[#58645E]">{{ reportScan?.identification?.name || 'Unidentified material' }}</div>
+        </div>
+        <label class="block min-w-0">
+          <span class="mb-1.5 block text-sm font-semibold text-[#244238]">Correct material <span class="text-[#A93434]" aria-hidden="true">*</span></span>
+          <select required [value]="selectedCorrectMaterialId ?? ''" (change)="onCorrectMaterialChange($event)" [disabled]="reportLoadingMaterials || !reportMaterials.length || submittingReport" class="min-h-11 w-full min-w-0 rounded-lg border border-[#D8E2DC] bg-white px-3 py-2.5 text-sm text-[#171C1F] outline-none focus:border-[#006C49] focus:ring-2 focus:ring-[#006C49]/10 disabled:bg-[#F8FAFB]">
+            <option value="">{{ reportLoadingMaterials ? 'Loading materials…' : reportMaterials.length ? 'Choose a material' : 'No materials available' }}</option>
+            @for (material of reportMaterials; track material.id) {
+              <option [value]="material.id">{{ material.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="block min-w-0">
+          <span class="mb-1.5 block text-sm font-semibold text-[#244238]">Additional comments <span class="font-normal text-[#71807A]">(optional)</span></span>
+          <textarea rows="4" maxlength="2000" [value]="reportComments" (input)="onReportCommentsChange($event)" [disabled]="submittingReport" placeholder="Tell us what you noticed…" class="block w-full min-w-0 resize-y rounded-lg border border-[#D8E2DC] bg-white px-3 py-2.5 text-sm leading-5 text-[#171C1F] outline-none placeholder:text-[#9BA8A8] focus:border-[#006C49] focus:ring-2 focus:ring-[#006C49]/10 disabled:bg-[#F8FAFB]"></textarea>
+        </label>
       </div>
-      <ol class="mt-3 sm:mt-5 grid grid-cols-1 gap-2 sm:gap-3 md:grid-cols-3">
-        <li class="flex min-w-0 items-start gap-3 rounded-xl bg-[#F6FAFE] p-3 sm:p-3.5"><span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white text-xs sm:text-sm font-bold text-[#006C49] ring-1 ring-[#E1E8E4]">01</span><div class="min-w-0"><h3 class="text-h4 text-[#171C1F]">Add a photo</h3><p class="mt-0.5 text-xs leading-relaxed text-[#65716B]">Choose a clear image of one item.</p></div></li>
-        <li class="flex min-w-0 items-start gap-3 rounded-xl bg-[#F6FAFE] p-3 sm:p-3.5"><span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white text-xs sm:text-sm font-bold text-[#006C49] ring-1 ring-[#E1E8E4]">02</span><div class="min-w-0"><h3 class="text-h4 text-[#171C1F]">Review details</h3><p class="mt-0.5 text-xs leading-relaxed text-[#65716B]">Check the material information when available.</p></div></li>
-        <li class="flex min-w-0 items-start gap-3 rounded-xl bg-[#F6FAFE] p-3 sm:p-3.5"><span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white text-xs sm:text-sm font-bold text-[#006C49] ring-1 ring-[#E1E8E4]">03</span><div class="min-w-0"><h3 class="text-h4 text-[#171C1F]">Choose what’s next</h3><p class="mt-0.5 text-xs leading-relaxed text-[#65716B]">Explore guidance, junkshops, or estimated value.</p></div></li>
-      </ol>
-    </section>
 
+      <footer class="identification-report-footer flex flex-col-reverse gap-2 border-t border-[#E7ECE9] bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+        <button type="button" (click)="closeReportDialog()" [disabled]="submittingReport" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-[#D8E2DC] bg-white px-4 py-2 text-sm font-semibold text-[#404944] transition hover:bg-[#F8FAFB] disabled:opacity-60 sm:w-auto">Cancel</button>
+        <button type="submit" [disabled]="submittingReport || reportLoadingMaterials || !reportMaterials.length" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#006C49] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#00583C] disabled:cursor-wait disabled:opacity-60 sm:w-auto">
+          @if (submittingReport) { <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span> }
+          {{ submittingReport ? 'Submitting…' : 'Submit report' }}
+        </button>
+      </footer>
+    </form>
+  </dialog>
 
-  </div>
 </div>

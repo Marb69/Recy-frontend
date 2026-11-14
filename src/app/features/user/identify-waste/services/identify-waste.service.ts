@@ -12,6 +12,7 @@ export class IdentifyWasteService {
   identify(image: File): Observable<IdentificationResponse> {
     const body = new FormData();
     body.append('image', image, image.name);
+    body.append('identification_source', 'mobilenet_v4');
 
     return this.http.post<IdentificationResponse>(this.apiUrl, body).pipe(
       map((response) => {

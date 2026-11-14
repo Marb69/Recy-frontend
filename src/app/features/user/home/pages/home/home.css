@@ -1,3 +1,7 @@
+.home-hero {
+  background: linear-gradient(118deg, #003527 0%, #07523e 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

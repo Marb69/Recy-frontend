@@ -1,33 +1,46 @@
-<div class="flex min-w-0 flex-col justify-center">
-  @if (!cameraActive) {
-    <button
-      type="button"
-      (click)="startCamera()"
-      class="group box-border inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-[#006C49] px-3 py-2.5 text-center text-sm font-semibold leading-5 text-white shadow-sm transition hover:bg-[#00583C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:px-4"
-      aria-label="Start camera"
-    >
-      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h2l1.2-1.5h3.6L14 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12" r="3.5"/></svg>
-      <span>Open Camera</span>
+<input #galleryInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onGallerySelected($event)" class="sr-only" aria-label="Choose a photo from your gallery" />
+
+@if (cameraState === 'idle' && !permissionDenied) {
+  <button type="button" (click)="startCamera()" class="camera-start" aria-label="Take a photo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h2l1.2-1.5h3.6L14 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12" r="3.5"/></svg>
+    <span>Take a Photo</span>
+  </button>
+}
+
+@if (permissionDenied) {
+  <div class="camera-error" role="alert">
+    <p>{{ cameraErrorMessage }}</p>
+    <button type="button" (click)="startCamera()">Try again</button>
+  </div>
+}
+
+@if (cameraState === 'camera') {
+  <div class="camera-preview-shell">
+    <video #videoEl autoplay muted playsinline class="camera-video" aria-label="Live camera preview"></video>
+    <button type="button" class="camera-control camera-close" (click)="cancel()" aria-label="Close camera">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
     </button>
-  }
-  @if (permissionDenied) {
-    <p class="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">{{ cameraErrorMessage || 'Camera permission denied.' }}</p>
-  }
-  @if (cameraActive && !permissionDenied) {
-    <div class="space-y-3">
-      <video
-        #videoEl
-        (play)="onVideoPlay(videoEl)"
-        autoplay
-        playsinline
-        muted
-        class="max-h-48 w-full rounded-xl bg-black object-cover"
-        aria-label="Live camera preview"
-      ></video>
-      <div class="flex flex-col gap-2 sm:flex-row">
-        <button type="button" (click)="capture()" class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#006C49] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#00583C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Capture</button>
-        <button type="button" (click)="cancel()" class="min-h-10 flex-1 rounded-xl border border-[#D4E1DA] bg-white px-4 py-2.5 text-sm font-semibold text-[#006C49] transition hover:bg-[#F6FAFE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49]">Cancel</button>
-      </div>
+    <div class="camera-controls">
+      <button type="button" class="camera-control" (click)="openGallery()" aria-label="Choose photo from gallery">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      </button>
+      <button type="button" class="camera-capture" (click)="capture()" [disabled]="capturing" aria-label="Capture photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h2l1.2-1.5h3.6L14 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12" r="3.5"/></svg>
+      </button>
+      <button type="button" class="camera-control" (click)="switchCamera()" [attr.aria-label]="rearCamera ? 'Switch to front camera' : 'Switch to rear camera'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 1M4 17l2 1a7 7 0 0 0 12.4-3"/></svg>
+      </button>
     </div>
-  }
-</div>
+    @if (cameraErrorMessage) { <p class="camera-preview-error" role="status">{{ cameraErrorMessage }}</p> }
+  </div>
+}
+
+@if (cameraState === 'captured' && capturedFile && capturedPreviewUrl) {
+  <div class="camera-preview-shell captured">
+    <img [src]="capturedPreviewUrl" alt="Captured photo preview" class="camera-video" />
+    <div class="captured-actions">
+      <button type="button" (click)="retake()" class="camera-secondary">Retake</button>
+      <button type="button" (click)="usePhoto()" class="camera-primary">Use Photo</button>
+    </div>
+  </div>
+}

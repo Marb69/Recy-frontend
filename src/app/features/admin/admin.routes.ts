@@ -54,6 +54,13 @@ export const ADMINROUTES: Routes = [
           ),
       },
       {
+        path: 'identification-reports',
+        loadComponent: () =>
+          import('./identification-reports/pages/identification-reports/identification-reports').then(
+            (m) => m.IdentificationReports,
+          ),
+      },
+      {
         path: '**',
         redirectTo: 'overview',
       },

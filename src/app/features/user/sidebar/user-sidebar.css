@@ -102,7 +102,7 @@
 
 /* =====================================================================
    Mobile bottom navigation
-   Five equal columns. The centre tab carries the raised scan action; its
+   Five equal columns. The scan tab carries the raised action; its
    circular button is absolutely positioned inside the tab so it can sit
    above the bar without being clipped and without blocking content.
    ===================================================================== */
@@ -138,7 +138,7 @@
   min-height: 4.25rem; /* 68px */
   padding: 0.5rem 0.25rem;
   color: #52665e;
-  font-size: 0.75rem; /* 12px on the narrowest phones */
+  font-size: 0.6875rem; /* 11px keeps every label readable at 320px */
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.01em;

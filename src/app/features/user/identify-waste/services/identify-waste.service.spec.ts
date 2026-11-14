@@ -26,6 +26,7 @@ describe('IdentifyWasteService', () => {
 
     const request = http.expectOne(`${environment.apiUrl}/scans/identify`);
     expect(request.request.method).toBe('POST');
+    expect(request.request.body.get('identification_source')).toBe('mobilenet_v4');
     expect(request.request.body instanceof FormData).toBe(true);
     const uploadedImage = request.request.body.get('image') as File;
     expect(uploadedImage.name).toBe('bottle.png');
