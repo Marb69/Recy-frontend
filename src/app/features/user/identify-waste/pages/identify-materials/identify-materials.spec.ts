@@ -38,6 +38,33 @@ describe('IdentifyMaterials', () => {
     expect(component).toBeTruthy();
   });
 
+  it('shows the incorrect result action only when an identification result exists', () => {
+    expect(fixture.nativeElement.textContent).not.toContain('Report Incorrect Result');
+
+    component.result = {
+      id: 31,
+      status: 'completed',
+      identification: {
+        name: 'Plastic',
+        category: 'Plastic',
+        description: 'A plastic item.',
+        confidence: 0.9,
+        is_uncertain: false,
+      },
+      matched_material: null,
+      reuse_suggestions: [],
+      disposal_guidance: [],
+      safety_warnings: [],
+      catalog_candidates: [],
+      created_at: null,
+    };
+    expect(component.identificationResult()?.id).toBe(31);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Report Incorrect Result');
+  });
+
   it('validates unsupported files without sending them to the API', () => {
     component.validateAndSet(new File(['not-an-image'], 'document.txt', { type: 'text/plain' }));
 
@@ -289,5 +316,98 @@ describe('IdentifyMaterials', () => {
 
     expect(component.priceExpired(past as never)).toBe(true);
     expect(component.priceExpired(current as never)).toBe(false);
+  });
+
+  it('falls back to a friendly message when there is no identification result', () => {
+    component.result = null;
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+
+    const card = fixture.nativeElement.querySelector('.identify-result-card') as HTMLElement;
+    const text = card.textContent as string;
+    expect(text).toContain('Unable to identify this material. Please try another clear photo or browse the material directory.');
+    expect(text).not.toContain('undefined');
+    expect(text).not.toContain('null');
+    expect(text).not.toContain('MobileNet');
+  });
+
+  it('falls back when the identification payload itself is missing', () => {
+    component.result = {
+      id: 36,
+      status: 'completed',
+      identification: null as never,
+      matched_material: null,
+      reuse_suggestions: [],
+      disposal_guidance: [],
+      safety_warnings: [],
+      catalog_candidates: [],
+      created_at: null,
+    };
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+
+    expect(fixture.nativeElement.textContent).toContain('Unable to identify this material. Please try another clear photo or browse the material directory.');
+  });
+
+  it('shows the description fallback when no description is available', () => {
+    component.result = { id: 37, status: 'completed', identification: { name: 'PET bottle', category: 'Plastic', description: null, confidence: 0.9, is_uncertain: false }, matched_material: { id: 4, name: 'PET Bottle', slug: 'pet-bottle', category: 'Plastic', description: null, recyclability: null, image_url: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], is_active: true, created_at: null, updated_at: null }, reuse_suggestions: ['Reuse it as a storage container.'], disposal_guidance: ['Rinse and dry it.'], safety_warnings: [], catalog_candidates: [], created_at: null };
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('No description is available for this material yet.');
+    expect(text).not.toContain('Description is not available yet');
+  });
+
+  it('hides the confidence badge instead of rendering an invalid value', () => {
+    component.result = { id: 38, status: 'completed', identification: { name: 'Glass', category: 'Glass', description: 'A glass container.', confidence: null, is_uncertain: false }, matched_material: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], catalog_candidates: [], created_at: null };
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+
+    expect(fixture.nativeElement.textContent).not.toContain('% confidence');
+    expect(component.confidencePercent({ confidence: null })).toBeNull();
+    expect(component.confidencePercent({ confidence: Number.NaN })).toBeNull();
+    expect(component.confidencePercent(undefined)).toBeNull();
+    expect(component.confidencePercent({ confidence: 1.4 })).toBeNull();
+    expect(component.confidencePercent({ confidence: 0.94 })).toBe(94);
+  });
+
+  it('never renders internal AI model names or model-scoring wording', () => {
+    component.result = {
+      id: 39,
+      status: 'completed',
+      identification: {
+        name: 'Plastic',
+        category: 'Plastic',
+        description: 'MobileNetV4 suggested Plastic with a 42.00% model score. The result is uncertain; verify the material manually.',
+        confidence: 0.42,
+        is_uncertain: true,
+      },
+      matched_material: null,
+      reuse_suggestions: [],
+      disposal_guidance: [],
+      safety_warnings: [],
+      catalog_candidates: [],
+      created_at: null,
+    };
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).not.toContain('MobileNetV4');
+    expect(text).not.toContain('model score');
+    expect(text).toContain('The result is uncertain. Check the item carefully before handling or disposal.');
+    expect(text).toContain('42% confidence');
+  });
+
+  it('explains a prediction without catalog guidance and points to the directory', () => {
+    component.result = { id: 40, status: 'completed', identification: { name: 'Paper', category: 'Paper', description: null, confidence: 0.88, is_uncertain: false }, matched_material: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], catalog_candidates: [], created_at: null };
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('No catalog guidance is available for this prediction. You can browse the material directory for more information.');
+    expect(text).toContain('Reuse suggestions are not available yet.');
+    expect(text).toContain('Recycling guidance is not available yet. Please check with a local recycling facility for proper handling.');
   });
 });

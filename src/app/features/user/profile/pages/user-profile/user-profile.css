@@ -5,17 +5,13 @@
 }
 
 .user-profile-content {
-  margin-inline: 0;
-  padding-inline: 2rem;
-  padding-top: .25rem;
-}
-
-@media (max-width: 1023.98px) {
-  .user-profile-content { padding-inline: 1.5rem; }
+  box-sizing: border-box;
+  margin: -1rem 0 0;
+  padding-inline: 0;
 }
 
 @media (max-width: 639.98px) {
-  .user-profile-content { padding-inline: 1rem; }
+  .user-profile-content { padding-inline: .25rem; }
   .user-profile-content > section[aria-labelledby="profile-overview-title"] > div:first-child {
     min-height: 0;
     gap: .875rem;

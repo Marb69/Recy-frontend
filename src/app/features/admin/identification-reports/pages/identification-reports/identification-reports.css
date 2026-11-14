@@ -1,0 +1,10 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.identification-report-table :is(.rt-th, .rt-td) {
+  padding: 12px 10px;
+  overflow-wrap: anywhere;
+}
