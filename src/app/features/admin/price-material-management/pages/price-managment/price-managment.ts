@@ -56,10 +56,9 @@ export class PriceManagment implements OnInit {
     min_price: null,
     max_price: null,
     unit: 'kg',
-    source: '',
     observed_at: new Date().toISOString().split('T')[0],
     valid_until: null,
-    is_verified: false,
+    is_verified: true,
   });
   submitting = signal(false);
   formErrors = signal<Record<string, string>>({});
@@ -157,10 +156,9 @@ export class PriceManagment implements OnInit {
       min_price: null,
       max_price: null,
       unit: 'kg',
-      source: '',
       observed_at: new Date().toISOString().split('T')[0],
       valid_until: null,
-      is_verified: false,
+      is_verified: true,
     });
     this.formErrors.set({});
     this.showModal.set(true);
@@ -175,7 +173,6 @@ export class PriceManagment implements OnInit {
       min_price: price.min_price,
       max_price: price.max_price,
       unit: price.unit,
-      source: price.source,
       observed_at: price.observed_at ? price.observed_at.split('T')[0] : new Date().toISOString().split('T')[0],
       valid_until: price.valid_until ? price.valid_until.split('T')[0] : null,
       is_verified: price.is_verified,

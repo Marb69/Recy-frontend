@@ -30,7 +30,6 @@ export interface MaterialPriceFormData {
   min_price: number | null;
   max_price: number | null;
   unit: 'kg' | 'piece';
-  source: string;
   observed_at: string;
   valid_until: string | null;
   is_verified: boolean;

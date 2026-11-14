@@ -61,6 +61,13 @@ export const ADMINROUTES: Routes = [
           ),
       },
       {
+        path: 'notifications',
+        loadComponent: () =>
+          import('./notifications/pages/notification-history/notification-history').then(
+            (m) => m.NotificationHistory,
+          ),
+      },
+      {
         path: '**',
         redirectTo: 'overview',
       },

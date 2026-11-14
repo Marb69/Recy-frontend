@@ -1,0 +1,114 @@
+<div class="mb-5 flex flex-col gap-3 xl:flex-row xl:items-end">
+  <!-- Search -->
+  <div class="relative min-w-0 flex-1">
+    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#687776]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.35-4.35" />
+    </svg>
+    <label for="report-search" class="sr-only">Search identification reports</label>
+    <input
+      id="report-search"
+      type="search"
+      [value]="search"
+      (input)="onSearchInput($event)"
+      [disabled]="disabled"
+      placeholder="Search report ID, scan ID, user, or material..."
+      class="w-full rounded-lg border border-[#dde6ed] bg-white py-2.5 pl-10 pr-4 text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:border-[#087457] focus:outline-none focus:ring-1 focus:ring-[#087457] disabled:opacity-60"
+    />
+  </div>
+
+  <!-- Filters -->
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:shrink-0 xl:items-end">
+    <!-- Status -->
+    <div class="relative sm:col-span-1 xl:w-[170px]">
+      <label for="report-status-filter" class="sr-only">Filter by status</label>
+      <select
+        id="report-status-filter"
+        [value]="status"
+        (change)="onStatusChange($event)"
+        [disabled]="disabled"
+        class="w-full cursor-pointer appearance-none rounded-lg border border-[#dde6ed] bg-white py-2.5 pl-3 pr-9 text-sm text-[#172a2a] focus:border-[#087457] focus:outline-none focus:ring-1 focus:ring-[#087457] disabled:opacity-60"
+      >
+        <option value="">Status: All</option>
+        @for (option of statusOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#687776]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </div>
+
+    <!-- Date reported -->
+    <div class="sm:col-span-1 xl:w-[185px]">
+      <label for="report-date-filter" class="sr-only">Filter by date reported</label>
+      <input
+        id="report-date-filter"
+        type="date"
+        [value]="reportedDate"
+        (change)="onReportedDateChange($event)"
+        [disabled]="disabled"
+        class="w-full cursor-pointer rounded-lg border border-[#dde6ed] bg-white px-3 py-2.5 text-sm text-[#172a2a] focus:border-[#087457] focus:outline-none focus:ring-1 focus:ring-[#087457] disabled:opacity-60"
+      />
+    </div>
+
+    <!-- Predicted material -->
+    <div class="relative sm:col-span-1 xl:w-[190px]">
+      <label for="report-predicted-filter" class="sr-only">Filter by predicted material</label>
+      <select
+        id="report-predicted-filter"
+        [value]="predictedMaterial"
+        (change)="onPredictedMaterialChange($event)"
+        [disabled]="disabled"
+        class="w-full cursor-pointer appearance-none rounded-lg border border-[#dde6ed] bg-white py-2.5 pl-3 pr-9 text-sm text-[#172a2a] focus:border-[#087457] focus:outline-none focus:ring-1 focus:ring-[#087457] disabled:opacity-60"
+      >
+        <option value="">Predicted: All</option>
+        @for (material of filterOptions?.predicted_materials ?? []; track material) {
+          <option [value]="material">{{ material }}</option>
+        }
+      </select>
+      <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#687776]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </div>
+
+    <!-- Reported correct material -->
+    <div class="relative sm:col-span-1 xl:w-[190px]">
+      <label for="report-correct-filter" class="sr-only">Filter by reported correct material</label>
+      <select
+        id="report-correct-filter"
+        [value]="correctMaterialId"
+        (change)="onCorrectMaterialChange($event)"
+        [disabled]="disabled"
+        class="w-full cursor-pointer appearance-none rounded-lg border border-[#dde6ed] bg-white py-2.5 pl-3 pr-9 text-sm text-[#172a2a] focus:border-[#087457] focus:outline-none focus:ring-1 focus:ring-[#087457] disabled:opacity-60"
+      >
+        <option value="">Correct material: All</option>
+        @for (material of filterOptions?.correct_materials ?? []; track material.id) {
+          <option [value]="material.id">{{ material.name }}</option>
+        }
+      </select>
+      <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#687776]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </div>
+
+    <!-- Clear filters -->
+    <div class="sm:col-span-1 xl:w-auto">
+      <button
+        type="button"
+        (click)="onClear()"
+        [disabled]="activeFilterCount === 0 || disabled"
+        class="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#dde6ed] bg-white px-4 py-2.5 text-sm font-semibold text-[#485756] transition-colors hover:border-[#087457] hover:text-[#087457] focus:outline-none focus:ring-1 focus:ring-[#087457] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#dde6ed] disabled:hover:text-[#485756] xl:w-auto"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+        Clear Filters
+        @if (activeFilterCount > 0) {
+          <span class="rounded-full bg-[#e6f3ec] px-1.5 text-xs font-bold text-[#087457]">{{ activeFilterCount }}</span>
+        }
+      </button>
+    </div>
+  </div>
+</div>

@@ -5,44 +5,123 @@
     <p class="max-w-2xl text-sm leading-6 text-[#687776]">Review incorrect identification reports submitted by RecycLens users and update their status.</p>
   </header>
 
+  <!-- Summary cards -->
+  <app-report-summary-cards [summary]="summary()" [loading]="loadingState() === 'loading'" />
+
+  <!-- Search and filters -->
+  <app-report-filters
+    [search]="searchDraft()"
+    [status]="statusFilter()"
+    [reportedDate]="reportedDateFilter()"
+    [predictedMaterial]="predictedMaterialFilter()"
+    [correctMaterialId]="correctMaterialFilter()"
+    [filterOptions]="filterOptions()"
+    [activeFilterCount]="activeFilterCount()"
+    [disabled]="loadingState() === 'loading'"
+    (searchChange)="onSearchInput($event)"
+    (statusChange)="onStatusFilterChange($event)"
+    (reportedDateChange)="onReportedDateFilterChange($event)"
+    (predictedMaterialChange)="onPredictedMaterialFilterChange($event)"
+    (correctMaterialIdChange)="onCorrectMaterialFilterChange($event)"
+    (clearFilters)="clearFilters()"
+  />
+
   <section class="min-w-0 overflow-hidden rounded-2xl border border-[#e8efef] bg-white shadow-[0_2px_10px_rgb(25_51_62/3%)]" aria-label="Identification reports">
     @if (loadingState() === 'loading') {
       <div class="px-5 py-12 text-center text-sm text-[#687776]" role="status">Loading identification reports…</div>
     } @else if (loadingState() === 'error') {
       <div class="flex flex-col items-start justify-between gap-3 p-5 sm:flex-row sm:items-center" role="alert">
         <p class="text-sm text-[#A93434]">{{ errorMessage() }}</p>
-        <button type="button" (click)="loadReports()" class="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#075340] px-4 py-2 text-sm font-semibold text-white">Try again</button>
+        <button type="button" (click)="loadReports()" class="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#075340] px-4 py-2 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#087457] focus:ring-offset-1">Try again</button>
       </div>
     } @else if (!reports().length) {
       <div class="px-5 py-12 text-center">
-        <p class="text-sm font-semibold text-[#485756]">No identification reports yet</p>
-        <p class="mt-1 text-xs text-[#9ba8a8]">Reports from user identification results will appear here.</p>
+        @if (activeFilterCount() > 0) {
+          <p class="text-sm font-semibold text-[#485756]">No reports match your filters</p>
+          <p class="mt-1 text-xs text-[#9ba8a8]">Try adjusting your search, status, date, or material filters.</p>
+          <button type="button" (click)="clearFilters()" class="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg border border-[#dde6ed] bg-white px-4 py-2 text-sm font-semibold text-[#485756] transition-colors hover:border-[#087457] hover:text-[#087457] focus:outline-none focus:ring-1 focus:ring-[#087457]">Clear Filters</button>
+        } @else {
+          <p class="text-sm font-semibold text-[#485756]">No identification reports yet</p>
+          <p class="mt-1 text-xs text-[#9ba8a8]">Reports from user identification results will appear here.</p>
+        }
       </div>
     } @else {
-      <div class="hidden min-[1360px]:block">
-        <table class="identification-report-table w-full table-fixed border-separate border-spacing-0 text-left">
-          <colgroup><col style="width:9%"><col style="width:18%"><col style="width:20%"><col style="width:9%"><col style="width:14%"><col style="width:17%"><col style="width:13%"></colgroup>
-          <thead><tr class="bg-[#f8fafb]">
-            <th class="rt-th">Report</th><th class="rt-th">User</th><th class="rt-th">Identification</th><th class="rt-th">Confidence</th><th class="rt-th">Date reported</th><th class="rt-th">Comments</th><th class="rt-th">Status</th>
-          </tr></thead>
+      <!-- Tablet & desktop table -->
+      <div class="hidden max-h-[640px] overflow-auto md:block">
+        <table class="identification-report-table w-full min-w-[960px] table-fixed border-separate border-spacing-0 text-left">
+          <colgroup>
+            <col style="width:9%" /><col style="width:15%" /><col style="width:17%" /><col style="width:8%" />
+            <col style="width:12%" /><col style="width:16%" /><col style="width:12%" /><col style="width:11%" />
+          </colgroup>
+          <thead>
+            <tr class="bg-[#f8fafb]">
+              <th class="rt-th" scope="col">Report</th>
+              <th class="rt-th" scope="col">User</th>
+              <th class="rt-th" scope="col">Identification</th>
+              <th class="rt-th" scope="col">Confidence</th>
+              <th class="rt-th" scope="col">
+                <button
+                  type="button"
+                  (click)="toggleSortDirection()"
+                  class="inline-flex min-h-8 items-center gap-1 rounded-md px-1 py-0.5 text-left font-semibold transition-colors hover:text-[#087457] focus:outline-none focus:ring-1 focus:ring-[#087457]"
+                  [attr.aria-label]="'Sort by report date, currently ' + (sortDirection() === 'desc' ? 'newest first' : 'oldest first') + '. Activate to sort ' + (sortDirection() === 'desc' ? 'oldest first' : 'newest first') + '.'"
+                >
+                  Date reported
+                  <svg class="h-3.5 w-3.5 transition-transform" [class.rotate-180]="sortDirection() === 'asc'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <polyline points="19 12 12 19 5 12" />
+                  </svg>
+                </button>
+              </th>
+              <th class="rt-th" scope="col">Comments</th>
+              <th class="rt-th" scope="col">Status</th>
+              <th class="rt-th" scope="col">Actions</th>
+            </tr>
+          </thead>
           <tbody>
             @for (report of reports(); track report.id) {
               <tr class="rt-row align-top">
-                <td class="rt-td"><span class="font-semibold text-[#143d35]">#{{ report.id }}</span><span class="rt-secondary mt-1 block">Scan #{{ report.scan_id }}</span></td>
-                <td class="rt-td"><p class="break-words font-semibold">{{ report.user.name }}</p><p class="rt-secondary mt-0.5 break-all">{{ report.user.email }}</p></td>
-                <td class="rt-td break-words"><span class="block text-xs text-[#687776]">Predicted</span><span class="block">{{ report.predicted_material }}</span><span class="mt-1 block text-xs text-[#687776]">Reported correct</span><span class="block font-semibold text-[#143d35]">{{ report.correct_material.name }}</span></td>
+                <td class="rt-td">
+                  <span class="font-semibold text-[#143d35]">#{{ report.id }}</span>
+                  <span class="rt-secondary mt-1 block">Scan #{{ report.scan_id }}</span>
+                </td>
+                <td class="rt-td">
+                  <p class="break-words font-semibold">{{ report.user.name }}</p>
+                  <p class="rt-secondary mt-0.5 break-all">{{ report.user.email }}</p>
+                </td>
+                <td class="rt-td break-words">
+                  <span class="block text-xs text-[#687776]">Predicted</span>
+                  <span class="block">{{ report.predicted_material }}</span>
+                  <span class="mt-1 block text-xs text-[#687776]">Reported correct</span>
+                  <span class="block font-semibold text-[#143d35]">{{ report.correct_material.name }}</span>
+                </td>
                 <td class="rt-td">{{ report.confidence_score === null ? '—' : (report.confidence_score | percent:'1.0-0') }}</td>
                 <td class="rt-td">{{ report.created_at | date:'mediumDate' }}</td>
                 <td class="rt-td">
                   @if (report.comments) {
-                    <details class="min-w-0"><summary class="min-h-10 cursor-pointer content-center font-semibold text-[#087457]">Read comments</summary><p class="whitespace-pre-wrap break-words py-1 text-xs leading-5 text-[#58645E]">{{ report.comments }}</p></details>
-                  } @else { <span class="rt-secondary">None</span> }
+                    <details class="min-w-0">
+                      <summary class="min-h-10 cursor-pointer content-center font-semibold text-[#087457]">Read comments</summary>
+                      <p class="whitespace-pre-wrap break-words py-1 text-xs leading-5 text-[#58645E]">{{ report.comments }}</p>
+                    </details>
+                  } @else {
+                    <span class="rt-secondary">None</span>
+                  }
                 </td>
                 <td class="rt-td">
-                  <label class="sr-only" [for]="'report-status-' + report.id">Status for report {{ report.id }}</label>
-                  <select [id]="'report-status-' + report.id" [value]="report.status" (change)="changeStatus(report, $event)" [disabled]="updatingReportId() !== null" class="min-h-10 w-full min-w-0 rounded-lg border border-[#D8E2DC] bg-white px-2 py-1.5 text-xs font-semibold text-[#244238] focus:border-[#087457] focus:outline-none focus:ring-1 focus:ring-[#087457] disabled:opacity-60">
-                    @for (status of statuses; track status) { <option [value]="status">{{ statusLabel(status) }}</option> }
-                  </select>
+                  <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold" [ngClass]="reportStatusBadgeClass(report.status)">{{ reportStatusLabel(report.status) }}</span>
+                </td>
+                <td class="rt-td">
+                  <button
+                    type="button"
+                    (click)="openDetails(report)"
+                    class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#cfe3da] bg-white px-3 py-1.5 text-xs font-semibold text-[#075340] transition-colors hover:bg-[#e6f3ec] focus:outline-none focus:ring-1 focus:ring-[#087457]"
+                  >
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    View Details
+                  </button>
                 </td>
               </tr>
             }
@@ -50,7 +129,8 @@
         </table>
       </div>
 
-      <div class="min-[1360px]:hidden">
+      <!-- Mobile cards -->
+      <div class="md:hidden">
         @for (report of reports(); track report.id) {
           <article class="min-w-0 border-b border-[#e8efef] p-4 last:border-b-0 sm:p-5">
             <div class="flex min-w-0 items-start justify-between gap-3">
@@ -59,7 +139,7 @@
                 <p class="mt-1 break-words text-sm font-medium text-[#172a2a]">{{ report.user.name }}</p>
                 <p class="rt-secondary break-all">{{ report.user.email }}</p>
               </div>
-              <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold" [ngClass]="statusClass(report.status)">{{ statusLabel(report.status) }}</span>
+              <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold" [ngClass]="reportStatusBadgeClass(report.status)">{{ reportStatusLabel(report.status) }}</span>
             </div>
             <dl class="mt-3 grid min-w-0 grid-cols-1 gap-2 text-sm sm:grid-cols-2">
               <div class="min-w-0"><dt class="rl-label text-[#687776]">Predicted material</dt><dd class="mt-0.5 break-words text-[#172a2a]">{{ report.predicted_material }}</dd></div>
@@ -71,12 +151,17 @@
               <p class="rl-label text-[#687776]">Additional comments</p>
               <p class="mt-1 whitespace-pre-wrap break-words text-sm leading-5 text-[#485756]">{{ report.comments || 'No comments provided.' }}</p>
             </div>
-            <label class="mt-3 block">
-              <span class="rl-label mb-1 block text-[#687776]">Update status</span>
-              <select [value]="report.status" (change)="changeStatus(report, $event)" [disabled]="updatingReportId() !== null" class="min-h-11 w-full rounded-lg border border-[#D8E2DC] bg-white px-3 py-2 text-sm font-semibold text-[#244238] focus:border-[#087457] focus:outline-none focus:ring-1 focus:ring-[#087457] disabled:opacity-60">
-                @for (status of statuses; track status) { <option [value]="status">{{ statusLabel(status) }}</option> }
-              </select>
-            </label>
+            <button
+              type="button"
+              (click)="openDetails(report)"
+              class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-[#cfe3da] bg-white px-4 py-2.5 text-sm font-semibold text-[#075340] transition-colors hover:bg-[#e6f3ec] focus:outline-none focus:ring-1 focus:ring-[#087457]"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              View Details
+            </button>
           </article>
         }
       </div>
@@ -90,7 +175,16 @@
       [total]="totalReports()"
       [pageSize]="pageSize()"
       [pageSizes]="[10, 20, 50]"
-      (pageChange)="currentPage.set($event); loadReports()"
-      (pageSizeChange)="pageSize.set($event); currentPage.set(1); loadReports()" />
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    />
   }
+
+  <!-- Report details modal -->
+  <app-report-details-modal
+    [report]="selectedReport()"
+    [updating]="updatingReportId() !== null"
+    (close)="closeDetails()"
+    (statusUpdate)="onStatusUpdateRequest($event)"
+  />
 </div>
