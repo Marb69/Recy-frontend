@@ -419,9 +419,6 @@
               </div>
               <div class="nearby-card-links">
                 <button type="button" class="nearby-route-button" (click)="openRoute(shop)">View route <span aria-hidden="true">→</span></button>
-                @if (mapsUrl(shop); as url) {
-                  <a class="nearby-link" [href]="url" target="_blank" rel="noopener noreferrer">Open in Maps <span aria-hidden="true">↗</span></a>
-                }
                 @if (telHref(shop.phone); as href) {
                   <a class="nearby-link" [href]="href">Call {{ shop.phone }}</a>
                 }

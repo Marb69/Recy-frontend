@@ -564,15 +564,6 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
     return Number.isFinite(expiry) && expiry < Date.now();
   }
 
-  /** Deep-link to Google Maps turn-by-turn directions for this shop, or null when coordinates are missing. */
-  mapsUrl(shop: IdentifyJunkshop): string | null {
-    if (shop.latitude === null || shop.longitude === null) return null;
-    const latitude = Number(shop.latitude);
-    const longitude = Number(shop.longitude);
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
-    return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
-  }
-
   /** `tel:` href with formatting stripped so phone apps recognize the number; null when absent. */
   telHref(phone: string | null): string | null {
     if (!phone || !phone.trim()) return null;

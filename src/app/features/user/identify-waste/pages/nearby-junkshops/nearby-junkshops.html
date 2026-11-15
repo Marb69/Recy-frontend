@@ -101,7 +101,6 @@
 
             <footer class="nearby-shop-actions">
               <button type="button" (click)="openRoute(shop)" [disabled]="!state.location()">View Route</button>
-              @if (mapsUrl(shop); as url) { <a [href]="url" target="_blank" rel="noopener noreferrer">Open in Maps</a> }
               @if (telHref(shop.phone); as href) { <a [href]="href">Call {{ shop.phone }}</a> }
             </footer>
           </article>

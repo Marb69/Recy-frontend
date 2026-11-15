@@ -66,14 +66,6 @@ export class IdentifyNearbyJunkshops implements OnInit {
     this.routeModalOpen = true;
   }
 
-  mapsUrl(shop: IdentifyJunkshop): string | null {
-    if (shop.latitude === null || shop.longitude === null) return null;
-    const latitude = Number(shop.latitude);
-    const longitude = Number(shop.longitude);
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
-    return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
-  }
-
   telHref(phone: string | null): string | null {
     return phone?.trim() ? `tel:${phone.replace(/[^\d+]/g, '')}` : null;
   }
