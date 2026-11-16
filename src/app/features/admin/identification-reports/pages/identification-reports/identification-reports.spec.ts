@@ -24,7 +24,7 @@ const buildReport = (overrides: Partial<IdentificationReport> = {}): Identificat
   comments: 'The item is a PET bottle.',
   admin_notes: null,
   status: 'pending',
-  scan: { id: 77, image_url: null, identification_source: 'mobilenet', scanned_at: '2026-11-10T08:00:00Z' },
+  scan: { id: 77, image_path: null, image_url: null, confidence_score: 0.91, identification_source: 'mobilenet', scanned_at: '2026-11-10T08:00:00Z' },
   created_at: '2026-11-12T08:00:00Z',
   updated_at: '2026-11-12T08:00:00Z',
   ...overrides,

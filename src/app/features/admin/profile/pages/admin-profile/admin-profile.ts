@@ -1,4 +1,5 @@
 import { Component, ElementRef, OnInit, ViewChild, computed, inject, signal, WritableSignal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 import { AuthService, AuthUser } from '../../../../../core/auth/auth.service';
 import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
@@ -23,6 +24,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 @Component({
   selector: 'app-admin-profile',
   standalone: true,
+  imports: [FormsModule],
   templateUrl: './admin-profile.html',
   styleUrl: './admin-profile.css',
 })
@@ -45,6 +47,8 @@ export class AdminProfile implements OnInit {
 
   readonly savingPassword = signal(false);
   readonly passwordErrors = signal<FieldErrors>({});
+  readonly passwordTouched = signal<Set<keyof PasswordDraft>>(new Set());
+  readonly passwordSubmitted = signal(false);
   readonly passwordDraft = signal<PasswordDraft>({
     current_password: '',
     password: '',
@@ -203,6 +207,7 @@ export class AdminProfile implements OnInit {
     }
 
     const errors = this.validatePasswordDraft();
+    this.passwordSubmitted.set(true);
     if (Object.keys(errors).length > 0) {
       this.passwordErrors.set(errors);
       return;
@@ -242,6 +247,52 @@ export class AdminProfile implements OnInit {
   onPasswordDraftChange(field: keyof PasswordDraft, event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.passwordDraft.set({ ...this.passwordDraft(), [field]: value });
+
+    const fieldsToRefresh = new Set<keyof PasswordDraft>([field]);
+    if (field === 'current_password') {
+      fieldsToRefresh.add('password');
+    } else if (field === 'password') {
+      fieldsToRefresh.add('password_confirmation');
+    }
+
+    if (this.passwordSubmitted()) {
+      fieldsToRefresh.add('current_password');
+      fieldsToRefresh.add('password');
+      fieldsToRefresh.add('password_confirmation');
+    }
+
+    const touchedFields = this.passwordTouched();
+    const errors = { ...this.passwordErrors() };
+    for (const fieldToRefresh of fieldsToRefresh) {
+      if (!this.passwordSubmitted() && !touchedFields.has(fieldToRefresh)) {
+        delete errors[fieldToRefresh];
+        continue;
+      }
+
+      const message = this.passwordFieldError(fieldToRefresh);
+      if (message) {
+        errors[fieldToRefresh] = message;
+      } else {
+        delete errors[fieldToRefresh];
+      }
+    }
+    this.passwordErrors.set(errors);
+  }
+
+  onPasswordBlur(field: keyof PasswordDraft): void {
+    this.passwordTouched.update((fields) => new Set(fields).add(field));
+    if (field === 'current_password' && this.passwordDraft().current_password.trim()) {
+      return;
+    }
+
+    const message = this.passwordFieldError(field);
+    const errors = { ...this.passwordErrors() };
+    if (message) {
+      errors[field] = message;
+    } else {
+      delete errors[field];
+    }
+    this.passwordErrors.set(errors);
   }
 
   toggleFieldVisibility(field: 'current' | 'new' | 'confirm'): void {
@@ -263,28 +314,42 @@ export class AdminProfile implements OnInit {
   }
 
   private validatePasswordDraft(): FieldErrors {
-    const { current_password, password, password_confirmation } = this.passwordDraft();
     const errors: FieldErrors = {};
 
-    if (!current_password) {
-      errors['current_password'] = 'Enter your current password.';
-    }
-
-    if (!password) {
-      errors['password'] = 'Enter a new password.';
-    } else if (!this.isStrongPassword(password)) {
-      errors['password'] = 'Use at least 8 characters with uppercase, lowercase, a number, and a symbol.';
-    } else if (password === current_password) {
-      errors['password'] = 'The new password must be different from your current password.';
-    }
-
-    if (!password_confirmation) {
-      errors['password_confirmation'] = 'Confirm your new password.';
-    } else if (password !== password_confirmation) {
-      errors['password_confirmation'] = 'Passwords do not match.';
+    for (const field of ['current_password', 'password', 'password_confirmation'] as const) {
+      const message = this.passwordFieldError(field);
+      if (message) {
+        errors[field] = message;
+      }
     }
 
     return errors;
+  }
+
+  private passwordFieldError(field: keyof PasswordDraft): string | null {
+    const { current_password, password, password_confirmation } = this.passwordDraft();
+
+    if (field === 'current_password') {
+      return current_password.trim() ? null : 'Enter your current password.';
+    }
+
+    if (field === 'password') {
+      if (!password.trim()) {
+        return 'Enter a new password.';
+      }
+      if (!this.isStrongPassword(password)) {
+        return 'Use at least 8 characters with uppercase, lowercase, a number, and a symbol.';
+      }
+      if (password === current_password) {
+        return 'The new password must be different from your current password.';
+      }
+      return null;
+    }
+
+    if (!password_confirmation.trim()) {
+      return 'Confirm your new password.';
+    }
+    return password === password_confirmation ? null : 'Passwords do not match.';
   }
 
   private isStrongPassword(value: string): boolean {
@@ -307,6 +372,8 @@ export class AdminProfile implements OnInit {
   private resetPasswordForm(): void {
     this.passwordDraft.set({ current_password: '', password: '', password_confirmation: '' });
     this.passwordErrors.set({});
+    this.passwordTouched.set(new Set());
+    this.passwordSubmitted.set(false);
   }
 
   private reportApiErrors(err: unknown, target: WritableSignal<FieldErrors>, fallback: string): void {

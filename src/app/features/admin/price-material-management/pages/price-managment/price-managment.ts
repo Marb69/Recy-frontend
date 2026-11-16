@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MaterialPriceService } from '../../services/material-price.service';
@@ -8,6 +8,11 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../../environments/environment';
 import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
 import { NotificationService } from '../../../../../shared/services/notification.service';
+import { Observable, Subject, Subscription, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MaterialService } from '../../../material-management/services/material.service';
+import { PaginatedResponse } from '../../../../../shared/models/api-response.model';
+import { Material as AdminMaterial } from '../../../material-management/model/material.model';
 
 @Component({
   selector: 'app-price-managment',
@@ -18,9 +23,12 @@ import { NotificationService } from '../../../../../shared/services/notification
 })
 export class PriceManagment implements OnInit {
   private readonly priceService = inject(MaterialPriceService);
+  private readonly materialService = inject(MaterialService);
   private readonly http = inject(HttpClient);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly notificationService = inject(NotificationService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly searchInput = new Subject<string>();
 
   materialPrices = signal<MaterialPrice[]>([]);
   loadingState = signal<LoadingState>('loading');
@@ -45,6 +53,11 @@ export class PriceManagment implements OnInit {
 
   junkshops: Junkshop[] = [];
   materials: Material[] = [];
+  preservedExistingMaterial = signal<Material | null>(null);
+  private editingPriceMaterial: Material | null = null;
+  materialsLoading = signal(false);
+  materialsError = signal<string | null>(null);
+  private materialsRequest?: Subscription;
 
   showModal = signal(false);
   modalMode = signal<'add' | 'edit'>('add');
@@ -74,13 +87,19 @@ export class PriceManagment implements OnInit {
   uniqueShops = computed(() => new Set(this.materialPrices().map(p => p.junkshop_id)).size);
 
   ngOnInit() {
+    this.destroyRef.onDestroy(() => this.materialsRequest?.unsubscribe());
+    this.searchInput
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.currentPage.set(1);
+        this.loadMaterialPrices();
+      });
     this.loadData();
   }
 
   loadData() {
     this.loadMaterialPrices();
     this.loadJunkshops();
-    this.loadMaterials();
   }
 
   loadMaterialPrices() {
@@ -90,6 +109,7 @@ export class PriceManagment implements OnInit {
       per_page: this.pageSize(),
       junkshop_id: this.junkshopFilter(),
       is_verified: this.verificationFilter(),
+      search: this.searchQuery() || undefined,
     }).subscribe({
       next: (res) => {
         this.materialPrices.set(res.data);
@@ -110,16 +130,49 @@ export class PriceManagment implements OnInit {
     });
   }
 
-  loadMaterials() {
-    this.http.get<any>(`${environment.apiUrl}/admin/materials`).subscribe(res => {
-      this.materials = Array.isArray(res) ? res : (res.data || []);
+  private loadMaterials() {
+    this.materialsRequest?.unsubscribe();
+    this.materials = [];
+    this.materialsError.set(null);
+    this.materialsLoading.set(true);
+
+    this.materialsRequest = this.fetchMaterialPages().subscribe({
+      next: (materials) => {
+        this.materials = materials.filter((material) => material.is_active);
+        this.preservedExistingMaterial.set(
+          this.editingPriceMaterial && !this.materials.some((material) => material.id === this.editingPriceMaterial?.id)
+            ? this.editingPriceMaterial
+            : null,
+        );
+        this.materialsLoading.set(false);
+      },
+      error: () => {
+        this.materialsLoading.set(false);
+        this.materialsError.set('Failed to load materials. Please try again.');
+        this.preservedExistingMaterial.set(this.editingPriceMaterial);
+      },
     });
+  }
+
+  private fetchMaterialPages(page = 1): Observable<AdminMaterial[]> {
+    return this.materialService.getMaterials({ is_active: true, page, per_page: 50 }).pipe(
+      switchMap((response: PaginatedResponse<AdminMaterial>) => {
+        const current = response.data ?? [];
+        const lastPage = response.meta?.last_page ?? page;
+        return page < lastPage
+          ? this.fetchMaterialPages(page + 1).pipe(map((next) => [...current, ...next]))
+          : of(current);
+      }),
+    );
+  }
+
+  refreshMaterials() {
+    this.loadMaterials();
   }
 
   onSearchChange(query: string) {
     this.searchQuery.set(query);
-    this.currentPage.set(1);
-    this.loadMaterialPrices();
+    this.searchInput.next(query);
   }
 
   onJunkshopFilterChange(event: Event) {
@@ -148,6 +201,9 @@ export class PriceManagment implements OnInit {
   }
 
   openAddModal() {
+    this.editingPriceMaterial = null;
+    this.preservedExistingMaterial.set(null);
+    this.loadMaterials();
     this.modalMode.set('add');
     this.currentPriceId.set(null);
     this.formData.set({
@@ -165,6 +221,11 @@ export class PriceManagment implements OnInit {
   }
 
   openEditModal(price: MaterialPrice) {
+    this.editingPriceMaterial = price.material
+      ? { ...price.material, category: null, is_active: price.material.is_active ?? false }
+      : { id: price.material_id, name: 'Current material', slug: '', category: null, is_active: false };
+    this.preservedExistingMaterial.set(this.editingPriceMaterial);
+    this.loadMaterials();
     this.modalMode.set('edit');
     this.currentPriceId.set(price.id);
     this.formData.set({
@@ -182,8 +243,12 @@ export class PriceManagment implements OnInit {
   }
 
   closeModal() {
+    this.materialsRequest?.unsubscribe();
+    this.materialsLoading.set(false);
     this.showModal.set(false);
     this.formErrors.set({});
+    this.editingPriceMaterial = null;
+    this.preservedExistingMaterial.set(null);
   }
 
   submitForm() {
@@ -192,6 +257,20 @@ export class PriceManagment implements OnInit {
 
     const isAdd = this.modalMode() === 'add';
     const id = this.currentPriceId();
+
+    const selectedMaterialValue = this.formData().material_id;
+    const selectedMaterialId = selectedMaterialValue === null || selectedMaterialValue === undefined
+      ? null
+      : Number(selectedMaterialValue);
+    if (selectedMaterialId !== null && Number.isInteger(selectedMaterialId)) {
+      this.formData.update((form) => ({ ...form, material_id: selectedMaterialId }));
+    }
+    const selectedMaterialIsActive = this.materials.some((material) => material.id === selectedMaterialId && material.is_active);
+    const selectedMaterialIsExisting = !isAdd && this.editingPriceMaterial?.id === selectedMaterialId;
+    if (this.materialsLoading() || selectedMaterialId === null || !Number.isInteger(selectedMaterialId) || (!selectedMaterialIsActive && !selectedMaterialIsExisting)) {
+      this.formErrors.set({ material_id: 'Select an active material.' });
+      return;
+    }
 
     if (isAdd) {
       this.confirmationService

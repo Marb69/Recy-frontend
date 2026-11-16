@@ -99,4 +99,17 @@ export class AuthService {
   }): Observable<{ message?: string }> {
     return this.http.post<{ message?: string }>(`${this.apiUrl}/register`, payload);
   }
+
+  sendPasswordResetLink(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/forgot-password`, { email });
+  }
+
+  resetPassword(payload: {
+    token: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+  }): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/reset-password`, payload);
+  }
 }

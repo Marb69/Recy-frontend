@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { afterNextRender, Component, DestroyRef, ElementRef, Injector, OnInit, ViewChild, computed, inject, runInInjectionContext, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ValueEstimatorService } from '../../services/value-estimator.service';
@@ -32,7 +31,6 @@ const UNAVAILABLE_REASON_LABELS: Record<string, string> = {
 
 @Component({
   selector: 'app-value-estimator',
-  imports: [RouterLink],
   templateUrl: './value-estimator.html',
   styleUrl: './value-estimator.css',
 })
@@ -346,12 +344,12 @@ export class ValueEstimator implements OnInit {
   private locateUserAutomatically(): void {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       this.locationError.set(true);
-      this.locationMessage.set('Location is not supported by this browser. Shops are searched around Tagum City center.');
+      this.locationMessage.set('Location is not supported by this browser. Shops are sorted from Tagum City center.');
       return;
     }
 
     this.locatingUser.set(true);
-    this.locationMessage.set('Finding your location to search shops near you…');
+    this.locationMessage.set('Finding your location to sort junkshops by distance…');
 
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
@@ -364,12 +362,12 @@ export class ValueEstimator implements OnInit {
       },
       (error) => {
         const message = error.code === error.PERMISSION_DENIED
-          ? 'Location permission was denied. Shops are searched around Tagum City center.'
+          ? 'Location permission was denied. Shops are sorted from Tagum City center.'
           : error.code === error.POSITION_UNAVAILABLE
-            ? 'Your current location could not be determined. Shops are searched around Tagum City center.'
+            ? 'Your current location could not be determined. Shops are sorted from Tagum City center.'
             : error.code === error.TIMEOUT
-              ? 'The location request timed out. Shops are searched around Tagum City center.'
-              : 'Could not get your location. Shops are searched around Tagum City center.';
+              ? 'The location request timed out. Shops are sorted from Tagum City center.'
+              : 'Could not get your location. Shops are sorted from Tagum City center.';
 
         this.locationMessage.set(message);
         this.locationError.set(true);

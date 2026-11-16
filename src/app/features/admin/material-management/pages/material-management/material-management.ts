@@ -104,6 +104,8 @@ export class MaterialManagement implements OnInit, OnDestroy {
   /** The clicked row, kept as the fetch source so Retry can re-request it. */
   private readonly viewSource = signal<Material | null>(null);
   readonly viewImageBroken = signal(false);
+  /** Row thumbnails that failed to load, keyed by their image URL. */
+  private readonly brokenThumbnailUrls = signal<ReadonlySet<string>>(new Set());
   private viewRequest?: Subscription;
   private duplicateNameRequest?: Subscription;
 
@@ -264,6 +266,19 @@ export class MaterialManagement implements OnInit, OnDestroy {
     this.viewMaterial.set(null);
     this.viewError.set(null);
     this.viewImageBroken.set(false);
+  }
+
+  /** Whether a stored row thumbnail already failed to load. */
+  isThumbnailBroken(imageUrl: string | null | undefined): boolean {
+    return !!imageUrl && this.brokenThumbnailUrls().has(imageUrl);
+  }
+
+  /** Swaps a failed row thumbnail for the placeholder. */
+  onThumbnailLoadError(imageUrl: string | null | undefined): void {
+    if (!imageUrl) {
+      return;
+    }
+    this.brokenThumbnailUrls.update((urls) => new Set(urls).add(imageUrl));
   }
 
   /** Falls back to the placeholder when the material image cannot be loaded. */

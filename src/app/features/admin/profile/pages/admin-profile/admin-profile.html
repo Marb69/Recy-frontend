@@ -214,7 +214,7 @@
             <p class="rl-helper mt-1 text-[#687776]">Update the password you use to sign in.</p>
           </div>
 
-          <form (submit)="$event.preventDefault(); savePassword()" novalidate [attr.aria-busy]="savingPassword()">
+          <form (ngSubmit)="savePassword()" novalidate [attr.aria-busy]="savingPassword()">
             @if (passwordErrors()['_general']) {
               <div class="mb-4 rounded-lg border border-[#f5d0d0] bg-[#fef2f2] p-3 text-sm text-[#b03030]" role="alert">
                 {{ passwordErrors()['_general'] }}
@@ -235,6 +235,7 @@
                     [type]="showCurrentPassword() ? 'text' : 'password'"
                     [value]="passwordDraft().current_password"
                     (input)="onPasswordDraftChange('current_password', $event)"
+                    (blur)="onPasswordBlur('current_password')"
                     [attr.aria-invalid]="passwordErrors()['current_password'] ? 'true' : null"
                     [attr.aria-describedby]="passwordErrors()['current_password'] ? 'current-password-error' : null"
                     [class.rl-field-invalid]="!!passwordErrors()['current_password']"
@@ -273,6 +274,7 @@
                     [type]="showNewPassword() ? 'text' : 'password'"
                     [value]="passwordDraft().password"
                     (input)="onPasswordDraftChange('password', $event)"
+                    (blur)="onPasswordBlur('password')"
                     [attr.aria-invalid]="passwordErrors()['password'] ? 'true' : null"
                     [attr.aria-describedby]="passwordErrors()['password'] ? 'new-password-error new-password-hint' : 'new-password-hint'"
                     [class.rl-field-invalid]="!!passwordErrors()['password']"
@@ -314,6 +316,7 @@
                     [type]="showConfirmPassword() ? 'text' : 'password'"
                     [value]="passwordDraft().password_confirmation"
                     (input)="onPasswordDraftChange('password_confirmation', $event)"
+                    (blur)="onPasswordBlur('password_confirmation')"
                     [attr.aria-invalid]="passwordErrors()['password_confirmation'] ? 'true' : null"
                     [attr.aria-describedby]="passwordErrors()['password_confirmation'] ? 'confirm-password-error' : null"
                     [class.rl-field-invalid]="!!passwordErrors()['password_confirmation']"

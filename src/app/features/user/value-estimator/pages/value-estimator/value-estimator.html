@@ -3,21 +3,11 @@
   <div class="grid items-start gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-8" aria-label="Value estimator workspace">
     <!-- Input panel -->
     <section class="rl-rise overflow-hidden rounded-3xl border border-[#E4E9ED] bg-white shadow-[0_4px_20px_rgba(23,28,31,0.025)]" style="animation-delay: 140ms" aria-labelledby="estimator-form-title">
-      <div class="border-b border-[#E4E9ED] p-4 sm:p-5 lg:p-6">
-        <div class="flex items-start gap-3">
-          <span class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-[#E6F6EE] text-[#006C49]" aria-hidden="true">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v15H4z"/><path d="M8 9h8M8 13h5M8 17h3"/><path d="M8 2v3m8-3v3"/></svg>
-          </span>
-          <div class="min-w-0 flex-1">
-            <h2 id="estimator-form-title" class="text-h2 text-[#003527]">Estimate your material value</h2>
-            <p class="mt-0.5 text-xs sm:text-sm leading-5 text-[#65716B]">Select a material and a junkshop that accepts it, then enter the weight in kilograms.</p>
-          </div>
-        </div>
-      </div>
+    
 
       <div class="space-y-4 sm:space-y-5 p-4 sm:p-6 lg:p-7">
         <label class="block">
-          <span class="mb-1.5 block text-sm font-semibold text-[#171C1F]">Material <span class="text-[#B54736]" aria-hidden="true">*</span></span>
+      
           <span class="relative block">
             <svg class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#65716B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
             <select id="estimator-material" [value]="selectedMaterialId() ?? ''" (change)="onMaterialChange($event)" [disabled]="materialsLoading() || materialsError() !== ''" class="w-full appearance-none rounded-xl border border-[#E4E9ED] bg-white py-3 pl-11 pr-10 text-sm font-medium text-[#171C1F] outline-none transition hover:border-[#B6C7C0] focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10 disabled:cursor-wait disabled:opacity-70" aria-label="Select recyclable material">
@@ -41,7 +31,7 @@
         </label>
 
         <label class="block">
-          <span class="mb-1.5 block text-sm font-semibold text-[#171C1F]">Junkshop <span class="text-[#B54736]" aria-hidden="true">*</span></span>
+        
           <span class="relative block">
             <svg class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#65716B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8h18l-1.5 12h-15z"/><path d="M5 8l2-5h10l2 5M8 12v4m4-4v4m4-4v4"/></svg>
             <select id="estimator-junkshop" [value]="selectedShopId() ?? ''" (change)="onShopChange($event)" [disabled]="!selectedMaterialId() || shopsLoading() || shopsError() !== ''" class="w-full appearance-none rounded-xl border border-[#E4E9ED] bg-white py-3 pl-11 pr-10 text-sm font-medium text-[#171C1F] outline-none transition hover:border-[#B6C7C0] focus:border-[#006C49] focus:ring-4 focus:ring-[#006C49]/10 disabled:cursor-not-allowed disabled:bg-[#F6FAF8] disabled:opacity-70" aria-label="Select junkshop">
@@ -58,14 +48,14 @@
               <button type="button" (click)="retryShops()" class="inline-flex min-h-8 items-center justify-center rounded-lg border border-[#E8C9B4] bg-white px-3 py-1 text-sm font-semibold text-[#A7471B] transition hover:bg-[#FFF4ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A7471B]">Retry</button>
             </span>
           } @else if (selectedMaterialId() && !shopsLoading() && shopsSearched() && shops().length === 0) {
-            <span class="mt-1.5 block text-xs leading-5 text-[#65716B]">No junkshops near you accept this material yet. Try another material or use Find a junkshop to widen the search.</span>
+            <span class="mt-1.5 block text-xs leading-5 text-[#65716B]">No active junkshops in Tagum City have a current, verified per-kg price for this material.</span>
           } @else if (shops().length > 0) {
             <span class="mt-1 block text-xs leading-5 text-[#65716B]">Only shops that accept this material are listed.</span>
           }
           @if (locatingUser()) {
             <span class="mt-1.5 flex items-center gap-1.5 text-xs leading-5 text-[#65716B]" role="status" aria-live="polite">
               <svg class="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3"/><path class="opacity-80" fill="currentColor" d="M12 3a9 9 0 0 1 9 9h-3a6 6 0 0 0-6-6V3Z"/></svg>
-              Finding your location to list shops near you…
+              Finding your location to sort junkshops by distance…
             </span>
           } @else if (locationMessage()) {
             <span class="mt-1.5 block text-xs leading-5" [class]="locationMessageClass()" role="status" aria-live="polite">{{ locationMessage() }}</span>

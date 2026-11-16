@@ -42,8 +42,8 @@ export interface JunkshopFormData {
   name: string;
   address: string;
   barangay?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
+  latitude: number | null;
+  longitude: number | null;
   phone?: string | null;
   operating_hours?: string | null;
   notes?: string | null;

@@ -4,7 +4,9 @@ export type IdentificationReportStatus = 'pending' | 'under_review' | 'reviewed'
 
 export interface IdentificationReportScan {
   id: number;
+  image_path: string | null;
   image_url: string | null;
+  confidence_score: number | null;
   identification_source: string | null;
   scanned_at: string;
 }

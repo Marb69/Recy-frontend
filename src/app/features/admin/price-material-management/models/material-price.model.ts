@@ -11,6 +11,7 @@ export interface MaterialPrice {
     id: number;
     name: string;
     slug: string;
+    is_active?: boolean;
   };
   min_price: number;
   max_price: number;
@@ -36,6 +37,7 @@ export interface MaterialPriceFormData {
 }
 
 export interface MaterialPriceFilters {
+  search?: string;
   junkshop_id?: number;
   material_id?: number;
   is_verified?: boolean;

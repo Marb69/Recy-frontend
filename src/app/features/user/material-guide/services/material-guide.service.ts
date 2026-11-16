@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { EMPTY, Observable, expand, map, of, toArray } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { MaterialCategory } from '../../../admin/material-management/model/material-category.model';
 import { PaginatedResponse } from '../../../../shared/models/api-response.model';
@@ -28,6 +28,22 @@ export class MaterialGuideService {
     params = params.set('per_page', String(Math.min(filters.per_page ?? 10, 50)));
 
     return this.http.get<PaginatedResponse<GuideMaterial>>(this.apiUrl, { params });
+  }
+
+  getAllMaterials(): Observable<GuideMaterial[]> {
+    const loadPage = (page: number) => this.getMaterials({ page, per_page: 50 });
+
+    return loadPage(1).pipe(
+      expand((response) => {
+        const currentPage = Number(response.meta?.current_page ?? 1);
+        const lastPage = Number(response.meta?.last_page ?? currentPage);
+        return Number.isFinite(lastPage) && currentPage < lastPage
+          ? loadPage(currentPage + 1)
+          : EMPTY;
+      }),
+      toArray(),
+      map((pages) => pages.flatMap((page) => Array.isArray(page.data) ? page.data : [])),
+    );
   }
 
   getMaterial(slug: string): Observable<GuideMaterial> {

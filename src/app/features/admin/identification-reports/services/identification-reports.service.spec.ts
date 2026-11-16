@@ -94,4 +94,25 @@ describe('IdentificationReportsService', () => {
 
     request.flush({ message: 'Report status updated.', data: { id: 12 } });
   });
+
+  it('fetches the protected report image from the configured API origin as a blob', () => {
+    service.getScanImage('/api/v1/admin/identification-reports/12/image').subscribe();
+
+    const request = httpTestingController.expectOne(
+      `${new URL(environment.apiUrl).origin}/api/v1/admin/identification-reports/12/image`,
+    );
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob(['image'], { type: 'image/png' }));
+  });
+
+  it('rejects report image URLs outside the configured admin API', () => {
+    let failed = false;
+    service.getScanImage('https://example.com/private.png').subscribe({
+      error: () => { failed = true; },
+    });
+
+    expect(failed).toBe(true);
+    httpTestingController.expectNone(() => true);
+  });
 });

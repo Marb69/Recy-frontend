@@ -24,7 +24,7 @@ describe('FindJunkshopService', () => {
     request.flush({ data: [] });
   });
 
-  it('queries the existing nearby endpoint with its required coordinates and material ID', () => {
+  it('queries the existing nearby endpoint with coordinates and material ID without a radius cutoff', () => {
     service.getNearbyJunkshops({ latitude: 7.448, longitude: 125.804 }, 12).subscribe();
 
     const request = http.expectOne((candidate) => candidate.url === `${environment.apiUrl}/junkshops/nearby`);
@@ -43,7 +43,9 @@ describe('FindJunkshopService', () => {
     service.getNearbyJunkshops({ latitude: 7.448, longitude: 125.804 }, 12)
       .subscribe((response) => (resultCount = response.data.length));
 
-    http.expectOne((request) => request.url === `${environment.apiUrl}/junkshops/nearby`).flush({
+    const request = http.expectOne((candidate) => candidate.url === `${environment.apiUrl}/junkshops/nearby`);
+    expect(request.request.params.has('radius_km')).toBe(false);
+    request.flush({
       success: true,
       nearest_junkshop: { id: 1, name: 'Shop 1' },
       total: 2,

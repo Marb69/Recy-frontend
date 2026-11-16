@@ -1,6 +1,5 @@
 import { Component, DestroyRef, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
 import { Subject, Subscription, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
 import { GuideMaterial } from '../../models/material-guide.model';
@@ -9,7 +8,7 @@ import { MaterialCategory } from '../../../../admin/material-management/model/ma
 
 @Component({
   selector: 'app-material-directory',
-  imports: [RouterLink, PaginationComponent],
+  imports: [PaginationComponent],
   templateUrl: './material-directory.html',
   styleUrl: './material-directory.css',
 })

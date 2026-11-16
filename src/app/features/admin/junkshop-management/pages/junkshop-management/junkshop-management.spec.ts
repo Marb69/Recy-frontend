@@ -1,16 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
 import { JunkshopManagement } from './junkshop-management';
 import { Junkshop } from '../../models/junkshop.model';
 import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
+import { environment } from '../../../../../../environments/environment';
 
 describe('JunkshopManagement', () => {
   let component: JunkshopManagement;
   let fixture: ComponentFixture<JunkshopManagement>;
+  let httpTesting: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -20,11 +22,74 @@ describe('JunkshopManagement', () => {
 
     fixture = TestBed.createComponent(JunkshopManagement);
     component = fixture.componentInstance;
+    httpTesting = TestBed.inject(HttpTestingController);
     await fixture.whenStable();
   });
 
+  afterEach(() => httpTesting.verify());
+
+  function flushActiveMaterials(): void {
+    const request = httpTesting.expectOne((req) => req.url === `${environment.apiUrl}/admin/materials`);
+    request.flush({ data: [], meta: { current_page: 1, last_page: 1 } });
+  }
+
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('loads only active materials whenever Register Junkshop opens', () => {
+    component.openAddModal();
+    const request = httpTesting.expectOne((req) => req.url === `${environment.apiUrl}/admin/materials`);
+
+    expect(request.request.params.get('is_active')).toBe('1');
+    request.flush({ data: [
+      { id: 1, name: 'Active Plastic', slug: 'active-plastic', category: 'Plastic', is_active: true },
+      { id: 2, name: 'Inactive Plastic', slug: 'inactive-plastic', category: 'Plastic', is_active: false },
+    ], meta: { current_page: 1, last_page: 1 } });
+
+    expect(component.availableMaterials().map((material) => material.id)).toEqual([1]);
+  });
+
+  it('refreshes active materials on reopen and preserves an existing inactive edit relationship', () => {
+    component.openAddModal();
+    const addRequest = httpTesting.expectOne((req) => req.url === `${environment.apiUrl}/admin/materials`);
+    addRequest.flush({ data: [], meta: { current_page: 1, last_page: 1 } });
+
+    const shop: Junkshop = {
+      id: 7,
+      name: 'Existing Junkshop',
+      address: 'Purok 1, Tagum City',
+      barangay: null,
+      city: 'Tagum City',
+      province: 'Davao del Norte',
+      latitude: null,
+      longitude: null,
+      phone: null,
+      operating_hours: null,
+      notes: null,
+      is_active: true,
+      accepted_materials: [{
+        id: 8,
+        name: 'Old Plastic',
+        slug: 'old-plastic',
+        category: 'Plastic',
+        is_active: false,
+        is_accepted: true,
+      }],
+      created_at: '',
+      updated_at: '',
+    };
+
+    component.openEditModal(shop);
+    const editRequest = httpTesting.expectOne((req) => req.url === `${environment.apiUrl}/admin/materials`);
+    expect(editRequest.request.params.get('is_active')).toBe('1');
+    editRequest.flush({ data: [], meta: { current_page: 1, last_page: 1 } });
+
+    expect(component.availableMaterials()).toEqual([]);
+    expect(component.formData().accepted_material_ids).toEqual([8]);
+    expect(component.preservedInactiveMaterials().map((material) => material.id)).toEqual([8]);
+    component.toggleMaterialSelection(8);
+    expect(component.formData().accepted_material_ids).toEqual([8]);
   });
 
   describe('phone validation', () => {
@@ -71,6 +136,7 @@ describe('JunkshopManagement', () => {
       const confirmSpy = vi.spyOn(TestBed.inject(ConfirmationService), 'confirm');
 
       component.openAddModal();
+      flushActiveMaterials();
       component.onPhoneChange('12345');
       component.submitForm();
 
@@ -85,6 +151,7 @@ describe('JunkshopManagement', () => {
         .mockReturnValue(of(false));
 
       component.openAddModal();
+      flushActiveMaterials();
       component.formData.update((form) => ({
         ...form,
         name: 'GreenCycle Junkshop',
@@ -120,8 +187,55 @@ describe('JunkshopManagement', () => {
       };
 
       component.openEditModal(shop);
+      flushActiveMaterials();
 
       expect(component.formData().phone).toBe('+639171234567');
     });
+  });
+
+  it('allows adding a junkshop without map coordinates', () => {
+    const confirmSpy = vi
+      .spyOn(TestBed.inject(ConfirmationService), 'confirm')
+      .mockReturnValue(of(false));
+
+    component.openAddModal();
+    flushActiveMaterials();
+    component.formData.update((form) => ({
+      ...form,
+      name: 'Location Optional Junkshop',
+      address: 'National Highway, Tagum City',
+    }));
+    component.submitForm();
+
+    expect(component.formData().latitude).toBeNull();
+    expect(component.formData().longitude).toBeNull();
+    expect(component.formErrors()['latitude']).toBeUndefined();
+    expect(component.formErrors()['longitude']).toBeUndefined();
+    expect(confirmSpy).toHaveBeenCalled();
+  });
+
+  it('keeps existing coordinates available to the map when editing', () => {
+    const shop: Junkshop = {
+      id: 2,
+      name: 'Mapped Junkshop',
+      address: 'National Highway, Apokon',
+      barangay: 'Apokon',
+      city: 'Tagum City',
+      province: 'Davao del Norte',
+      latitude: 7.448,
+      longitude: 125.804,
+      phone: null,
+      operating_hours: null,
+      notes: null,
+      is_active: true,
+      created_at: '',
+      updated_at: '',
+    };
+
+    component.openEditModal(shop);
+    flushActiveMaterials();
+
+    expect(component.formData().latitude).toBe(7.448);
+    expect(component.formData().longitude).toBe(125.804);
   });
 });

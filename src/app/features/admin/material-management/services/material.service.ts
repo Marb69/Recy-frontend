@@ -17,7 +17,8 @@ export class MaterialService {
   private readonly categoryUrl = `${environment.apiUrl}/admin/material-categories`;
 
   getCategories(activeOnly = false): Observable<{ data: MaterialCategory[] }> {
-    const params = activeOnly ? new HttpParams().set('is_active', '1') : undefined;
+    let params = new HttpParams().set('per_page', '100');
+    if (activeOnly) params = params.set('is_active', '1');
     return this.http.get<{ data: MaterialCategory[] }>(this.categoryUrl, { params });
   }
 
@@ -47,7 +48,8 @@ export class MaterialService {
       params = params.set('category', filters.category);
     }
     if (filters.is_active !== undefined) {
-      params = params.set('is_active', String(filters.is_active));
+      // Laravel's boolean validator accepts 1/0 consistently across query clients.
+      params = params.set('is_active', filters.is_active ? '1' : '0');
     }
     if (filters.page) {
       params = params.set('page', String(filters.page));

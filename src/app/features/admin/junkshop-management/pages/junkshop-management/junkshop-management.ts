@@ -1,8 +1,7 @@
-import { Component, ElementRef, inject, OnInit, signal, computed, ViewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, OnInit, signal, computed, ViewChild } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../../../environments/environment';
 import { JunkshopManagementService } from '../../services/junkshop-management.service';
 import { Junkshop, JunkshopFormData, JunkshopSummary } from '../../models/junkshop.model';
 import { DataTableComponent, LoadingState } from '../../../../../shared/components/data-table/data-table.component';
@@ -10,6 +9,11 @@ import { StatusBadgeComponent } from '../../../../../shared/components/status-ba
 import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
 import { NotificationService } from '../../../../../shared/services/notification.service';
 import * as L from 'leaflet';
+import { MaterialService } from '../../../material-management/services/material.service';
+import { Material as AdminMaterial } from '../../../material-management/model/material.model';
+import { Observable, Subscription, map, of, switchMap } from 'rxjs';
+import { PaginatedResponse } from '../../../../../shared/models/api-response.model';
+import { AcceptedMaterial } from '../../models/junkshop.model';
 
 const TAGUM_CITY_CENTER: L.LatLngExpression = [7.448, 125.804];
 
@@ -39,6 +43,8 @@ export class JunkshopManagement implements OnInit {
   }
 
   private readonly junkshopService = inject(JunkshopManagementService);
+  private readonly materialService = inject(MaterialService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly http = inject(HttpClient);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly notificationService = inject(NotificationService);
@@ -60,7 +66,11 @@ export class JunkshopManagement implements OnInit {
     active: 0,
   });
 
-  availableMaterials = signal<any[]>([]);
+  availableMaterials = signal<AdminMaterial[]>([]);
+  preservedInactiveMaterials = signal<AcceptedMaterial[]>([]);
+  materialsLoading = signal(false);
+  materialsError = signal<string | null>(null);
+  private materialsRequest?: Subscription;
 
   showModal = signal(false);
   modalMode = signal<'add' | 'edit'>('add');
@@ -70,6 +80,8 @@ export class JunkshopManagement implements OnInit {
     name: '',
     address: '',
     barangay: '',
+    latitude: null,
+    longitude: null,
     phone: '',
     operating_hours: '',
     notes: '',
@@ -98,8 +110,8 @@ export class JunkshopManagement implements OnInit {
   inactiveShopsCount = computed(() => this.summary().total - this.summary().active);
 
   ngOnInit() {
+    this.destroyRef.onDestroy(() => this.materialsRequest?.unsubscribe());
     this.loadData();
-    this.loadAvailableMaterials();
   }
 
   loadData() {
@@ -131,11 +143,32 @@ export class JunkshopManagement implements OnInit {
   }
 
   loadAvailableMaterials() {
-    this.http.get<any>(`${environment.apiUrl}/admin/materials`).subscribe({
-      next: (res) => {
-        this.availableMaterials.set(Array.isArray(res) ? res : (res.data || []));
-      }
+    this.materialsRequest?.unsubscribe();
+    this.availableMaterials.set([]);
+    this.materialsError.set(null);
+    this.materialsLoading.set(true);
+    this.materialsRequest = this.fetchActiveMaterialPages().subscribe({
+      next: (materials) => {
+        this.availableMaterials.set(materials.filter((material) => material.is_active));
+        this.materialsLoading.set(false);
+      },
+      error: () => {
+        this.materialsLoading.set(false);
+        this.materialsError.set('Failed to load active materials. Please try again.');
+      },
     });
+  }
+
+  private fetchActiveMaterialPages(page = 1): Observable<AdminMaterial[]> {
+    return this.materialService.getMaterials({ is_active: true, page, per_page: 50 }).pipe(
+      switchMap((response: PaginatedResponse<AdminMaterial>) => {
+        const current = response.data ?? [];
+        const lastPage = response.meta?.last_page ?? page;
+        return page < lastPage
+          ? this.fetchActiveMaterialPages(page + 1).pipe(map((next) => [...current, ...next]))
+          : of(current);
+      }),
+    );
   }
 
   onSearchInput(event: Event) {
@@ -170,12 +203,16 @@ export class JunkshopManagement implements OnInit {
   }
 
   openAddModal() {
+    this.preservedInactiveMaterials.set([]);
+    this.loadAvailableMaterials();
     this.modalMode.set('add');
     this.currentJunkshopId.set(null);
     this.formData.set({
       name: '',
       address: '',
       barangay: '',
+      latitude: null,
+      longitude: null,
       phone: '',
       operating_hours: '',
       notes: '',
@@ -190,6 +227,8 @@ export class JunkshopManagement implements OnInit {
   }
 
   openEditModal(shop: Junkshop) {
+    this.preservedInactiveMaterials.set((shop.accepted_materials ?? []).filter((material) => !material.is_active && material.is_accepted));
+    this.loadAvailableMaterials();
     this.modalMode.set('edit');
     this.currentJunkshopId.set(shop.id);
     const acceptedIds = shop.accepted_materials ? shop.accepted_materials.map(m => m.id) : [];
@@ -211,6 +250,8 @@ export class JunkshopManagement implements OnInit {
   }
 
   closeModal() {
+    this.materialsRequest?.unsubscribe();
+    this.materialsLoading.set(false);
     this.showModal.set(false);
     this.formErrors.set({});
     this.locationSearchQuery.set('');
@@ -218,6 +259,7 @@ export class JunkshopManagement implements OnInit {
   }
 
   toggleMaterialSelection(materialId: number) {
+    if (!this.availableMaterials().some((material) => material.id === materialId && material.is_active)) return;
     const currentIds = this.formData().accepted_material_ids || [];
     if (currentIds.includes(materialId)) {
       this.formData.update(f => ({
@@ -284,15 +326,18 @@ export class JunkshopManagement implements OnInit {
         return;
       }
     }
-    const { latitude, longitude } = this.formData();
-    if (latitude === null || latitude === undefined || longitude === null || longitude === undefined
-      || !Number.isFinite(Number(latitude)) || !Number.isFinite(Number(longitude))) {
-      this.formErrors.set({ ...this.formErrors(), location: 'Select a location on the map before saving.' });
-      return;
-    }
     const isAdd = this.modalMode() === 'add';
     const id = this.currentJunkshopId();
     const form = this.formData();
+    const selectableIds = new Set(this.availableMaterials().filter((material) => material.is_active).map((material) => material.id));
+    const preservedIds = new Set(this.preservedInactiveMaterials().map((material) => material.id));
+    if (this.materialsLoading() || this.materialsError() || (form.accepted_material_ids ?? []).some((materialId) => {
+      const isPreservedInactiveSelection = !isAdd && preservedIds.has(materialId);
+      return !selectableIds.has(materialId) && !isPreservedInactiveSelection;
+    })) {
+      this.formErrors.set({ accepted_material_ids: this.materialsError() || 'Wait for active materials to load and review the accepted materials.' });
+      return;
+    }
     const data = { ...form, operating_hours: this.scheduleDirty() ? this.serializeOperatingSchedule() : form.operating_hours, accepted_material_ids: [...(form.accepted_material_ids || [])] };
     const existingShop = !isAdd ? this.junkshops().find((shop) => shop.id === id) : undefined;
     const statusChanged = !!existingShop && existingShop.is_active !== data.is_active;
@@ -419,10 +464,10 @@ export class JunkshopManagement implements OnInit {
 
   private setSelectedLocation(latitude: number, longitude: number, center = false): void {
     this.formData.update((form) => ({ ...form, latitude, longitude }));
-    this.formErrors.update((errors) => {
-      const { location, ...remaining } = errors;
-      return remaining;
-    });
+    this.syncLocationMarker(latitude, longitude, center);
+  }
+
+  private syncLocationMarker(latitude: number, longitude: number, center = false): void {
     const position: L.LatLngExpression = [latitude, longitude];
     if (this.locationMarker) {
       this.locationMarker.setLatLng(position);

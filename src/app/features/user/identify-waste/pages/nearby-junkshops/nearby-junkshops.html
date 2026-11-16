@@ -35,7 +35,7 @@
   } @else if (state.nearbySearched() && state.shops().length === 0) {
     <section class="nearby-state-card" role="status">
       <h2>No matching junkshops found</h2>
-      <p>No shops accepting {{ material?.name }} were found within 10 km of this location.</p>
+      <p>No active shops accepting {{ material?.name }} were found in the supported service area.</p>
     </section>
   } @else if (state.shops().length > 0) {
     <section aria-label="Nearby junkshops" aria-live="polite">

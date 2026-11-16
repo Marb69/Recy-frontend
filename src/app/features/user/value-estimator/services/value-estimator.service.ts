@@ -13,9 +13,6 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class ValueEstimatorService {
-  /** Search radius in kilometers; the backend accepts 1–50. */
-  static readonly SEARCH_RADIUS_KM = 10;
-
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
 
@@ -38,7 +35,6 @@ export class ValueEstimatorService {
       .set('latitude', String(location.latitude))
       .set('longitude', String(location.longitude))
       .set('material_id', String(materialId))
-      .set('radius_km', String(ValueEstimatorService.SEARCH_RADIUS_KM))
       .set('per_page', '50');
     const url = `${this.apiUrl}/junkshops/nearby`;
     const loadPage = (page: number) => this.http.get<PaginatedResponse<EstimatorJunkshop>>(url, {

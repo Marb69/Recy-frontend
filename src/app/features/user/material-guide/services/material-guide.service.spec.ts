@@ -27,6 +27,20 @@ describe('MaterialGuideService', () => {
     request.flush({ data: [], meta: { current_page: 2, last_page: 2, per_page: 20, total: 21 } });
   });
 
+  it('loads all materials across catalog pages for the manual picker', () => {
+    let materialNames: string[] = [];
+    service.getAllMaterials().subscribe((materials) => (materialNames = materials.map((material) => material.name)));
+
+    const firstPage = http.expectOne((req) => req.url === `${environment.apiUrl}/materials` && req.params.get('page') === '1');
+    expect(firstPage.request.params.get('per_page')).toBe('50');
+    firstPage.flush({ data: [{ id: 1, name: 'Tin Can', slug: 'tin-can', category: 'Metal', is_active: true }], meta: { current_page: 1, last_page: 2 } });
+
+    const secondPage = http.expectOne((req) => req.url === `${environment.apiUrl}/materials` && req.params.get('page') === '2');
+    secondPage.flush({ data: [{ id: 2, name: 'Cardboard', slug: 'cardboard', category: 'Paper', is_active: true }], meta: { current_page: 2, last_page: 2 } });
+
+    expect(materialNames).toEqual(['Tin Can', 'Cardboard']);
+  });
+
   it('loads one material from its existing slug endpoint', () => {
     let materialName = '';
     service.getMaterial('pet-bottle').subscribe((material) => (materialName = material.name));

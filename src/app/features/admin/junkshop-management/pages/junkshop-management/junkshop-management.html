@@ -270,8 +270,8 @@
         <!-- Location -->
         <section class="sm:col-span-2" aria-labelledby="junkshop-location-heading">
           <div class="mb-2">
-            <h3 id="junkshop-location-heading" class="block text-sm font-semibold text-[#143d35]">Location *</h3>
-            <p class="rl-helper text-[#687776] mt-1">Search for an address or click the map to place a pin. Drag the pin to fine-tune its position. Latitude and longitude are captured automatically from the pin.</p>
+            <h3 id="junkshop-location-heading" class="block text-sm font-semibold text-[#143d35]">Location <span class="font-normal text-[#687776]">(optional)</span></h3>
+            <p class="rl-helper text-[#687776] mt-1">Search for an address or click the map to place an optional pin. Drag the pin to fine-tune its position.</p>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2 mb-3">
@@ -291,12 +291,6 @@
           <p *ngIf="locationSearchError()" class="rl-helper text-[#b03030] mb-2" role="status">{{ locationSearchError() }}</p>
           <div #locationMap class="junkshop-location-map rounded-xl border border-[#dde6ed]" role="application" aria-label="Map for selecting junkshop location"></div>
 
-          <!-- Coordinates are captured from the map picker and kept as internal form state only -->
-          <input type="hidden" name="latitude" [ngModel]="formData().latitude ?? null" />
-          <input type="hidden" name="longitude" [ngModel]="formData().longitude ?? null" />
-          <p *ngIf="formErrors()['location']" class="rl-helper text-[#b03030] mt-3" role="alert">{{ formErrors()['location'] }}</p>
-          <p *ngIf="formErrors()['latitude']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['latitude'] }}</p>
-          <p *ngIf="formErrors()['longitude']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['longitude'] }}</p>
         </section>
 
         <!-- Toggle: Active status -->
@@ -314,6 +308,11 @@
         <!-- Accepted Materials Checkboxes -->
         <div class="sm:col-span-2 pt-2">
           <label class="block text-sm font-semibold text-[#143d35] mb-2">Accepted Materials</label>
+          <p *ngIf="materialsLoading()" class="rl-helper mb-2 text-[#687776]" role="status">Loading active materials…</p>
+          <div *ngIf="materialsError()" class="mb-2 flex items-center gap-2">
+            <p class="rl-helper text-[#b03030]" role="alert">{{ materialsError() }}</p>
+            <button type="button" class="rl-helper font-semibold text-[#087457] underline" (click)="loadAvailableMaterials()">Retry</button>
+          </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[150px] overflow-y-auto p-3 rounded-lg border border-[#dde6ed] bg-[#f8fafb]">
             <div *ngFor="let mat of availableMaterials()" class="flex items-center gap-2">
               <input 
@@ -321,18 +320,25 @@
                 [id]="'mat-' + mat.id"
                 [checked]="isMaterialSelected(mat.id)"
                 (change)="toggleMaterialSelection(mat.id)"
+                [disabled]="submitting() || materialsLoading()"
                 class="w-4 h-4 rounded text-[#087457] focus:ring-[#087457]"
               />
               <label [for]="'mat-' + mat.id" class="cursor-pointer text-sm text-[#172a2a]">{{ mat.name }}</label>
             </div>
+            <p *ngIf="!materialsLoading() && !materialsError() && availableMaterials().length === 0" class="col-span-full rl-helper text-[#687776]">No active materials available.</p>
+            <div *ngFor="let mat of preservedInactiveMaterials()" class="flex items-center gap-2 text-[#687776]">
+              <input type="checkbox" [id]="'mat-preserved-' + mat.id" checked disabled class="w-4 h-4 rounded text-[#687776]" />
+              <label [for]="'mat-preserved-' + mat.id" class="text-sm">{{ mat.name }} <span class="text-xs">(inactive; existing acceptance retained)</span></label>
+            </div>
           </div>
+          <p *ngIf="formErrors()['accepted_material_ids']" class="rl-helper mt-1 text-[#b03030]">{{ formErrors()['accepted_material_ids'] }}</p>
         </div>
       </div>
 
       </div>
       <div class="flex flex-shrink-0 items-center justify-end gap-3 border-t border-[#eef2f2] bg-white px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <button type="button" (click)="closeModal()" class="cursor-pointer px-4 py-2 rounded-lg border border-[#dde6ed] text-sm font-semibold text-[#687776] hover:bg-[#f0f2f4]">Cancel</button>
-        <button type="submit" [disabled]="submitting()" class="cursor-pointer px-5 py-2 rounded-lg bg-[#075340] text-white text-sm font-semibold hover:bg-[#064d3e] disabled:opacity-50">
+        <button type="submit" [disabled]="submitting() || materialsLoading() || !!materialsError()" class="cursor-pointer px-5 py-2 rounded-lg bg-[#075340] text-white text-sm font-semibold hover:bg-[#064d3e] disabled:opacity-50">
           {{ submitting() ? 'Saving...' : (modalMode() === 'add' ? 'Register Junkshop' : 'Save Changes') }}
         </button>
       </div>

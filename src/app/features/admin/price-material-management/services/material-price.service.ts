@@ -21,6 +21,9 @@ export class MaterialPriceService {
     if (filters.material_id !== undefined) {
       params = params.set('material_id', String(filters.material_id));
     }
+    if (filters.search?.trim()) {
+      params = params.set('search', filters.search.trim().slice(0, 100));
+    }
     if (filters.is_verified !== undefined) {
       params = params.set('is_verified', String(filters.is_verified));
     }

@@ -70,8 +70,18 @@ export class RegisterComponent implements OnDestroy {
       return;
     }
 
+    if (this.name.trim().length > 100 || this.email.trim().length > 255 || this.password.length > 1024) {
+      this.showError('Name, email, or password exceeds the allowed length.');
+      return;
+    }
+
     if (this.password.length < 8) {
       this.showError('Your password must be at least 8 characters.');
+      return;
+    }
+
+    if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/.test(this.password)) {
+      this.showError('Use uppercase and lowercase letters, a number, and a symbol in your password.');
       return;
     }
 

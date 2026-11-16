@@ -62,4 +62,28 @@ describe('AuthService session persistence', () => {
     expect(localStorage.getItem('recyclens_access_token')).toBeNull();
     expect(sessionStorage.getItem('recyclens_access_token')).toBeNull();
   });
+
+  it('requests password reset instructions through the auth API', () => {
+    service.sendPasswordResetLink('user@example.com').subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/auth/forgot-password`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ email: 'user@example.com' });
+    request.flush({ message: 'If an account exists, instructions will be sent.' });
+  });
+
+  it('submits the token and confirmed password to reset an account password', () => {
+    const payload = {
+      token: 'reset-token',
+      email: 'user@example.com',
+      password: 'NewStr0ng!Password',
+      password_confirmation: 'NewStr0ng!Password',
+    };
+    service.resetPassword(payload).subscribe();
+
+    const request = httpTesting.expectOne(`${environment.apiUrl}/auth/reset-password`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(payload);
+    request.flush({ message: 'Your password has been reset.' });
+  });
 });

@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, defer, throwError } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import {
   IdentificationReport,
@@ -55,5 +55,19 @@ export class IdentificationReportsService {
     }
 
     return this.http.patch<{ message: string; data: IdentificationReport }>(`${this.apiUrl}/${id}`, body);
+  }
+
+  getScanImage(imageUrl: string): Observable<Blob> {
+    return defer(() => {
+      const api = new URL(environment.apiUrl);
+      const url = new URL(imageUrl, api.origin);
+      const apiPath = api.pathname.replace(/\/$/, '');
+
+      if (url.origin !== api.origin || !url.pathname.startsWith(`${apiPath}/admin/identification-reports/`)) {
+        return throwError(() => new Error('Invalid report image URL.'));
+      }
+
+      return this.http.get(url.toString(), { responseType: 'blob' });
+    });
   }
 }

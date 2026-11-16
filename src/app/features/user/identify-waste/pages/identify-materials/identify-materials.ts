@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription, finalize } from 'rxjs';
@@ -12,6 +12,8 @@ import { IdentifyWasteNearbyStateService } from '../../services/identify-waste-n
 import { IdentificationReportService } from '../../services/identification-report.service';
 import { ReportMaterial } from '../../models/identification-report.model';
 import { NotificationService } from '../../../../../shared/services/notification.service';
+import { MaterialGuideService } from '../../../material-guide/services/material-guide.service';
+import { GuideMaterial } from '../../../material-guide/models/material-guide.model';
 
 @Component({
   selector: 'app-identify-materials',
@@ -19,7 +21,7 @@ import { NotificationService } from '../../../../../shared/services/notification
   templateUrl: './identify-materials.html',
   styleUrl: './identify-materials.css',
 })
-export class IdentifyMaterials implements OnInit, OnDestroy {
+export class IdentifyMaterials implements OnInit, AfterViewInit, OnDestroy {
   /**
    * Sentence wording that exposes internal identification details — AI model
    * names and model-scoring explanations — and must never reach the card.
@@ -37,10 +39,12 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
   private readonly nearbyState = inject(IdentifyWasteNearbyStateService);
   private readonly router = inject(Router);
   private readonly reportService = inject(IdentificationReportService);
+  private readonly materialGuide = inject(MaterialGuideService);
   private readonly notifications = inject(NotificationService);
   private identifyRequest?: Subscription;
   private reportCatalogRequest?: Subscription;
   private reportSubmitRequest?: Subscription;
+  private materialCatalogRequest?: Subscription;
   uploadedFile: File | null = null;
   uploadPreviewUrl: string | null = null;
   uploadError: string | null = null;
@@ -53,6 +57,14 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
   routeModalOpen = false;
   /** Set when the matched material image fails to load. */
   matchedImageBroken = false;
+  materialManuallySelected = false;
+  materialPickerOpen = false;
+  materialPickerLoading = false;
+  materialPickerError: string | null = null;
+  materialPickerSearch = '';
+  selectedChangeMaterialId: number | null = null;
+  changeMaterials: IdentifiedMaterial[] = [];
+  materialCatalogLoaded = false;
   reportScan: IdentificationResult | null = null;
   reportMaterials: ReportMaterial[] = [];
   selectedCorrectMaterialId: number | null = null;
@@ -74,6 +86,46 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.result = this.nearbyState.result();
+  }
+
+  ngAfterViewInit(): void {
+    this.restoreIdentifyScrollPosition();
+  }
+
+  restoreIdentifyScrollPosition(): void {
+    const savedPosition = this.nearbyState.consumeIdentifyReturnScrollPosition();
+    if (savedPosition === undefined || typeof window === 'undefined') return;
+    if (savedPosition === null) {
+      if (this.result && this.identificationResultCard?.nativeElement) {
+        requestAnimationFrame(() => this.identificationResultCard?.nativeElement.scrollIntoView({ behavior: 'auto', block: 'start' }));
+      }
+      return;
+    }
+
+    let attempts = 0;
+    const restoreAfterRender = (): void => {
+      requestAnimationFrame(() => {
+        const container = this.identifyScrollContainer();
+        const resultReady = !!this.result && !!this.identificationResultCard?.nativeElement;
+        const enoughContent = !!container && container.scrollHeight >= savedPosition + container.clientHeight;
+
+        if (container && resultReady && (enoughContent || attempts >= 12)) {
+          container.scrollTop = savedPosition;
+          if (container.scrollTop !== savedPosition) {
+            this.identificationResultCard?.nativeElement.scrollIntoView({ behavior: 'auto', block: 'start' });
+          }
+          return;
+        }
+
+        if (attempts++ < 12) {
+          restoreAfterRender();
+        } else {
+          this.identificationResultCard?.nativeElement.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
+      });
+    };
+
+    restoreAfterRender();
   }
 
   onImageCaptured(file: File) {
@@ -133,6 +185,7 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
     }
     if (this.uploadPreviewUrl) URL.revokeObjectURL(this.uploadPreviewUrl);
     this.result = null;
+    this.materialManuallySelected = false;
     this.reportedScanId = null;
     this.matchedImageBroken = false;
     this.resetNearby();
@@ -157,6 +210,7 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
           // The backend already resolved the catalog match (or returned
           // candidates for confirmation), so the result is used as-is.
           this.result = response.data;
+          this.materialManuallySelected = false;
           this.reportedScanId = null;
           this.nearbyState.setResult(response.data);
           this.matchedImageBroken = false;
@@ -199,6 +253,7 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
     this.uploadError = null;
     this.identificationMessage = null;
     this.result = null;
+    this.materialManuallySelected = false;
     this.reportedScanId = null;
     this.matchedImageBroken = false;
     this.resetNearby();
@@ -220,6 +275,7 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
       safety_warnings: candidate.safety_warnings ?? [],
       catalog_candidates: [],
     };
+    this.materialManuallySelected = false;
     this.matchedImageBroken = false;
     this.resetNearby();
     this.nearbyState.setResult(this.result);
@@ -227,14 +283,108 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
     this.nearbyState.searchForMaterial(candidate.id);
   }
 
-  /** Returns to the candidate picker, dropping the confirmed match. */
-  clearMaterialMatch(): void {
-    if (!this.result) return;
-    this.result = { ...this.result, matched_material: null };
+  openMaterialPicker(event?: Event): void {
+    event?.preventDefault();
+    event?.stopPropagation();
+    if (!this.result?.matched_material) return;
+
+    this.selectedChangeMaterialId = this.result.matched_material.id;
+    this.materialPickerSearch = '';
+    this.materialPickerError = null;
+    this.materialPickerOpen = true;
+    if (!this.materialCatalogLoaded && !this.materialPickerLoading) this.loadChangeMaterialCatalog();
+  }
+
+  closeMaterialPicker(): void {
+    this.materialPickerOpen = false;
+    this.materialPickerError = null;
+  }
+
+  availableChangeMaterials(): IdentifiedMaterial[] {
+    const search = this.materialPickerSearch.trim().toLocaleLowerCase();
+    return this.changeMaterials.filter((material) => !search
+      || material.name.toLocaleLowerCase().includes(search)
+      || (material.category ?? '').toLocaleLowerCase().includes(search));
+  }
+
+  selectChangeMaterial(materialId: number): void {
+    this.selectedChangeMaterialId = materialId;
+  }
+
+  retryChangeMaterialCatalog(): void {
+    if (this.materialPickerLoading) return;
+    this.materialCatalogLoaded = false;
+    this.loadChangeMaterialCatalog();
+  }
+
+  confirmMaterialChange(): void {
+    const material = this.changeMaterials.find((item) => item.id === this.selectedChangeMaterialId);
+    if (!this.result || !material || material.id === this.result.matched_material?.id) {
+      this.closeMaterialPicker();
+      return;
+    }
+
+    this.result = {
+      ...this.result,
+      identification: {
+        name: material.name,
+        category: material.category,
+        description: material.description,
+        confidence: null,
+        is_uncertain: false,
+      },
+      matched_material: material,
+      reuse_suggestions: material.reuse_suggestions ?? [],
+      disposal_guidance: material.disposal_guidance ?? [],
+      safety_warnings: material.safety_warnings ?? [],
+      catalog_candidates: [],
+    };
+    this.materialManuallySelected = true;
     this.matchedImageBroken = false;
+    this.closeMaterialPicker();
     this.resetNearby();
     this.nearbyState.setResult(this.result);
     this.changeDetector.markForCheck();
+  }
+
+  private loadChangeMaterialCatalog(): void {
+    this.materialPickerLoading = true;
+    this.materialPickerError = null;
+    this.materialCatalogRequest?.unsubscribe();
+    this.materialCatalogRequest = this.materialGuide.getAllMaterials().subscribe({
+      next: (materials) => {
+        this.changeMaterials = materials
+          .filter((material) => material.is_active)
+          .map((material) => this.toIdentifiedMaterial(material));
+        this.materialCatalogLoaded = true;
+        this.materialPickerLoading = false;
+        if (this.changeMaterials.length === 0) this.materialPickerError = 'No active materials are available to select.';
+        this.changeDetector.markForCheck();
+      },
+      error: () => {
+        this.materialPickerLoading = false;
+        this.materialPickerError = 'We could not load the material catalog. Check your connection and try again.';
+        this.changeDetector.markForCheck();
+      },
+    });
+  }
+
+  private toIdentifiedMaterial(material: GuideMaterial): IdentifiedMaterial {
+    return {
+      id: material.id,
+      name: material.name,
+      slug: material.slug,
+      category: material.category,
+      description: material.description,
+      recyclability: material.recyclability,
+      image_url: material.image_url,
+      reuse_suggestions: material.reuse_suggestions ?? [],
+      disposal_guidance: material.disposal_guidance ?? [],
+      safety_warnings: material.safety_warnings ?? [],
+      is_active: material.is_active,
+      created_at: material.created_at,
+      updated_at: material.updated_at,
+    };
   }
 
   openReportDialog(scan: IdentificationResult): void {
@@ -432,6 +582,8 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
   openNearbyJunkshops(): void {
     const materialId = this.result?.matched_material?.id;
     if (!materialId) return;
+    const scrollContainer = this.identifyScrollContainer();
+    this.nearbyState.saveIdentifyReturnScrollPosition(scrollContainer?.scrollTop ?? null);
     this.nearbyState.setResult(this.result);
     this.nearbyState.searchForMaterial(materialId);
     void this.router.navigateByUrl('/user/identify/nearby');
@@ -584,10 +736,16 @@ export class IdentifyMaterials implements OnInit, OnDestroy {
     this.routeModalOpen = false;
   }
 
+  private identifyScrollContainer(): HTMLElement | null {
+    return this.identificationResultCard?.nativeElement.closest<HTMLElement>('#main-content')
+      ?? (typeof document !== 'undefined' ? document.getElementById('main-content') : null);
+  }
+
   ngOnDestroy(): void {
     this.identifyRequest?.unsubscribe();
     this.reportCatalogRequest?.unsubscribe();
     this.reportSubmitRequest?.unsubscribe();
+    this.materialCatalogRequest?.unsubscribe();
     this.unlockReportScroll();
     if (this.uploadPreviewUrl) URL.revokeObjectURL(this.uploadPreviewUrl);
   }

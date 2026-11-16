@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { environment } from '../../../../../../environments/environment';
 import { IdentifyWasteNearbyStateService } from '../../services/identify-waste-nearby-state.service';
@@ -245,6 +245,174 @@ describe('IdentifyMaterials', () => {
     fixture.detectChanges(false);
     expect(component.result?.matched_material?.id).toBe(candidate.id);
     expect(fixture.nativeElement.textContent).toContain('Nearby junkshops');
+  });
+
+  it('lets the user change Tin Can to Cardboard from the catalog and uses the confirmed ID for nearby shops', () => {
+    const tinCan = {
+      id: 12,
+      name: 'Tin Can',
+      slug: 'tin-can',
+      category: 'Metal',
+      description: 'A recyclable tin container.',
+      recyclability: 'Highly recyclable.',
+      image_url: null,
+      reuse_suggestions: ['Use it as a small planter.'],
+      disposal_guidance: ['Rinse the can before recycling.'],
+      safety_warnings: ['Watch for sharp edges.'],
+      is_active: true,
+      created_at: null,
+      updated_at: null,
+    };
+    component.result = {
+      id: 71,
+      status: 'completed',
+      identification: { name: 'Tin Can', category: 'Metal', description: tinCan.description, confidence: 0.91, is_uncertain: false },
+      matched_material: tinCan,
+      reuse_suggestions: tinCan.reuse_suggestions,
+      disposal_guidance: tinCan.disposal_guidance,
+      safety_warnings: tinCan.safety_warnings,
+      catalog_candidates: [],
+      created_at: null,
+    };
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+
+    const navigation = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const changeButton = fixture.nativeElement.querySelector('button[aria-haspopup="dialog"]') as HTMLButtonElement;
+    changeButton.click();
+    fixture.detectChanges(false);
+
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(navigation).not.toHaveBeenCalled();
+    http.expectNone(`${environment.apiUrl}/scans/identify`);
+    expect(component.result?.matched_material?.id).toBe(tinCan.id);
+    expect(component.result?.identification.name).toBe('Tin Can');
+    expect(fixture.nativeElement.querySelector('details[open]')).toBeNull();
+
+    const catalogRequest = http.expectOne((request) => request.url === `${environment.apiUrl}/materials`);
+    expect(catalogRequest.request.params.get('per_page')).toBe('50');
+    catalogRequest.flush({
+      data: [{
+        id: 33,
+        name: 'Cardboard',
+        slug: 'cardboard',
+        category: 'Paper',
+        description: 'Paper-based packaging material.',
+        recyclability: 'Recyclable when clean and dry.',
+        image_url: 'https://example.test/cardboard.jpg',
+        reuse_suggestions: ['Reuse the box for storage.'],
+        disposal_guidance: ['Flatten and place in paper recycling.'],
+        safety_warnings: ['Keep dry before recycling.'],
+        is_active: true,
+        created_at: null,
+        updated_at: null,
+      }],
+      meta: { current_page: 1, last_page: 1 },
+    });
+    fixture.detectChanges(false);
+
+    const renderedPage = fixture.nativeElement as HTMLElement;
+    const cancelButton = Array.from(renderedPage.querySelectorAll<HTMLButtonElement>('[role="dialog"] button'))
+      .find((button) => button.textContent?.trim() === 'Cancel')!;
+    cancelButton.click();
+    fixture.detectChanges(false);
+    expect(component.result?.matched_material?.id).toBe(tinCan.id);
+    expect(component.result?.identification.name).toBe('Tin Can');
+
+    changeButton.click();
+    fixture.detectChanges(false);
+
+    const cardboardOption = Array.from(renderedPage.querySelectorAll<HTMLButtonElement>('[role="dialog"] li button'))
+      .find((button) => button.textContent?.includes('Cardboard'))!;
+    cardboardOption.click();
+    fixture.detectChanges(false);
+    expect(component.result?.matched_material?.id).toBe(tinCan.id);
+
+    const confirmButton = Array.from(renderedPage.querySelectorAll<HTMLButtonElement>('[role="dialog"] button'))
+      .find((button) => button.textContent?.includes('Confirm material'))!;
+    confirmButton.click();
+    fixture.detectChanges(false);
+
+    expect(component.materialPickerOpen).toBe(false);
+    expect(component.result?.matched_material?.id).toBe(33);
+    expect(component.result?.identification).toEqual({ name: 'Cardboard', category: 'Paper', description: 'Paper-based packaging material.', confidence: null, is_uncertain: false });
+    expect(component.result?.reuse_suggestions).toEqual(['Reuse the box for storage.']);
+    expect(component.result?.disposal_guidance).toEqual(['Flatten and place in paper recycling.']);
+    expect(component.result?.safety_warnings).toEqual(['Keep dry before recycling.']);
+    expect(component.materialManuallySelected).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Cardboard');
+    expect(fixture.nativeElement.textContent).not.toContain('Tin Can');
+    http.expectNone(`${environment.apiUrl}/scans/identify`);
+
+    const nearbyState = TestBed.inject(IdentifyWasteNearbyStateService);
+    nearbyState.location.set({ latitude: 7.448, longitude: 125.804 });
+    component.openNearbyJunkshops();
+    const nearbyRequest = http.expectOne((request) => request.url === `${environment.apiUrl}/junkshops/nearby`);
+    expect(nearbyRequest.request.params.get('material_id')).toBe('33');
+    nearbyRequest.flush({
+      success: true,
+      nearest_junkshop: null,
+      total: 2,
+      data: [
+        { id: 101, name: 'Cardboard Shop', city: 'Tagum City', distance_km: 1.2, accepted_materials: [{ id: 33, name: 'Cardboard', slug: 'cardboard', category: 'Paper' }] },
+        { id: 102, name: 'Tin Can Shop', city: 'Tagum City', distance_km: 1.4, accepted_materials: [{ id: 12, name: 'Tin Can', slug: 'tin-can', category: 'Metal' }] },
+      ],
+    });
+    expect(nearbyState.shops().map((shop) => shop.id)).toEqual([101]);
+  });
+
+  it('restores the Identify Waste scroller after returning from nearby shops without changing the saved result', () => {
+    const cardboard = {
+      id: 33,
+      name: 'Cardboard',
+      slug: 'cardboard',
+      category: 'Paper',
+      description: 'Paper-based packaging material.',
+      recyclability: 'Recyclable when clean and dry.',
+      image_url: null,
+      reuse_suggestions: ['Reuse the box for storage.'],
+      disposal_guidance: ['Flatten and place in paper recycling.'],
+      safety_warnings: [],
+      is_active: true,
+      created_at: null,
+      updated_at: null,
+    };
+    component.result = {
+      id: 72,
+      status: 'completed',
+      identification: { name: 'Cardboard', category: 'Paper', description: cardboard.description, confidence: 0.9, is_uncertain: false },
+      matched_material: cardboard,
+      reuse_suggestions: cardboard.reuse_suggestions,
+      disposal_guidance: cardboard.disposal_guidance,
+      safety_warnings: [],
+      catalog_candidates: [],
+      created_at: null,
+    };
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+
+    const main = document.createElement('main');
+    main.id = 'main-content';
+    main.style.overflowY = 'auto';
+    Object.defineProperty(main, 'clientHeight', { value: 600 });
+    Object.defineProperty(main, 'scrollHeight', { value: 1400 });
+    document.body.appendChild(main);
+    main.appendChild(fixture.nativeElement as HTMLElement);
+    main.scrollTop = 520;
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { callback(0); return 1; });
+    const nearbyState = TestBed.inject(IdentifyWasteNearbyStateService);
+    nearbyState.locationError.set(true);
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    component.openNearbyJunkshops();
+    expect(nearbyState.result()?.matched_material?.id).toBe(33);
+    main.scrollTop = 0;
+    component.restoreIdentifyScrollPosition();
+
+    expect(main.scrollTop).toBe(520);
+    expect(component.result?.matched_material?.name).toBe('Cardboard');
+    expect(component.result?.identification.name).toBe('Cardboard');
+    http.expectNone(`${environment.apiUrl}/scans/identify`);
+    http.expectNone((request) => request.url === `${environment.apiUrl}/junkshops/nearby`);
   });
 
   it('does not fire the geolocation prompt or a nearby request right after identify succeeds', () => {

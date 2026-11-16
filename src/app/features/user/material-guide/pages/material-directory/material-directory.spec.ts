@@ -29,6 +29,7 @@ describe('MaterialDirectory', () => {
         {
           provide: MaterialGuideService,
           useValue: {
+            getCategories: () => of([]),
             getMaterials: () => of({ data: [material], meta: { current_page: 1, last_page: 1, per_page: 10, total: 1 } }),
             getMaterial: () => of(material),
           },

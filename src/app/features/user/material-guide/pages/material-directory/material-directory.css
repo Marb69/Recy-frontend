@@ -33,6 +33,23 @@
   object-fit: contain;
 }
 
+.material-detail-dialog .material-detail-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 350px;
+  margin-inline: auto;
+  border-radius: 0.75rem;
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (max-width: 639px) {
+  .material-detail-dialog .material-detail-image {
+    max-height: 280px;
+  }
+}
+
 @media (max-width: 480px) {
   .material-detail-dialog {
     width: calc(100vw - 1.5rem);

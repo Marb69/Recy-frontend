@@ -55,6 +55,9 @@ describe('FindJunkshop', () => {
       disconnect() {}
     });
 
+    // jsdom does not implement window.matchMedia, which viewOnMap uses for the mobile branch.
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+
     await TestBed.configureTestingModule({
       imports: [FindJunkshop],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],

@@ -11,6 +11,8 @@ export class IdentifyWasteNearbyStateService {
   private readonly api = inject(FindJunkshopService);
   private request?: Subscription;
   private activeMaterialId: number | null = null;
+  private identifyReturnScrollPosition: number | null = null;
+  private hasPendingIdentifyReturn = false;
 
   readonly result = signal<IdentificationResult | null>(null);
   readonly shops = signal<IdentifyJunkshop[]>([]);
@@ -24,6 +26,21 @@ export class IdentifyWasteNearbyStateService {
 
   setResult(result: IdentificationResult | null): void {
     this.result.set(result);
+  }
+
+  saveIdentifyReturnScrollPosition(position: number | null): void {
+    this.hasPendingIdentifyReturn = true;
+    this.identifyReturnScrollPosition = position !== null && Number.isFinite(position) && position >= 0
+      ? position
+      : null;
+  }
+
+  consumeIdentifyReturnScrollPosition(): number | null | undefined {
+    if (!this.hasPendingIdentifyReturn) return undefined;
+    this.hasPendingIdentifyReturn = false;
+    const position = this.identifyReturnScrollPosition;
+    this.identifyReturnScrollPosition = null;
+    return position;
   }
 
   searchForMaterial(materialId: number): void {
@@ -85,6 +102,8 @@ export class IdentifyWasteNearbyStateService {
     this.request?.unsubscribe();
     this.request = undefined;
     this.activeMaterialId = null;
+    this.identifyReturnScrollPosition = null;
+    this.hasPendingIdentifyReturn = false;
     this.shops.set([]);
     this.location.set(null);
     this.nearbyLoading.set(false);

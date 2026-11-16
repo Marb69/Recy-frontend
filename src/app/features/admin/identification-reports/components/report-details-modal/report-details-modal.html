@@ -74,20 +74,30 @@
         <section class="mb-5">
           <h3 class="rl-label mb-2 text-[#485756]">IDENTIFICATION INFORMATION</h3>
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-[170px_1fr]">
-            @if (scanImage && !imageBroken) {
-              <img
-                [src]="scanImage"
-                [alt]="'Original scanned image for report ' + current.id"
-                (error)="onImageError()"
-                class="h-40 w-full rounded-xl border border-[#e8efef] object-cover sm:h-full sm:min-h-[150px]"
-              />
-            } @else {
-              <div class="flex h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#cfdcdc] bg-[#f8fafb] px-4 text-center sm:h-full sm:min-h-[150px]">
+            @if (imageBroken()) {
+              <div class="flex h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#cfdcdc] bg-[#f8fafb] px-4 text-center sm:h-[170px]">
                 <svg class="h-6 w-6 text-[#9ba8a8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                   <circle cx="12" cy="13" r="4" />
                 </svg>
                 <p class="text-xs leading-5 text-[#687776]">Original scan image unavailable</p>
+              </div>
+            } @else {
+              <div class="relative h-40 w-full overflow-hidden rounded-xl border border-[#e8efef] bg-[#f8fafb] sm:h-[170px]">
+                @if (scanImage) {
+                  <img
+                    [src]="scanImage"
+                    [alt]="'Original scanned image for report ' + current.id"
+                    (load)="onImageLoad($event)"
+                    (error)="onImageError($event)"
+                    class="h-full w-full object-contain"
+                  />
+                }
+                @if (imageLoading()) {
+                  <div class="absolute inset-0 flex items-center justify-center bg-[#f8fafb]/90" role="status" aria-label="Loading original scan image">
+                    <span class="h-6 w-6 animate-spin rounded-full border-2 border-[#cfdcdc] border-t-[#087457]"></span>
+                  </div>
+                }
               </div>
             }
             <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">

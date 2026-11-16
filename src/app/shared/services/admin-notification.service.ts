@@ -33,7 +33,7 @@ export class AdminNotificationService {
 
   getNotifications(page = 1, perPage = 15): Observable<PaginatedNotifications> {
     return this.http.get<PaginatedNotifications>(this.baseUrl, {
-      params: { page, per_page: perPage },
+      params: { page, per_page: Math.min(perPage, 50) },
     });
   }
 
