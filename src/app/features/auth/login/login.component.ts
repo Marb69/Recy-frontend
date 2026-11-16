@@ -110,7 +110,9 @@ export class LoginComponent implements OnDestroy {
             const errors = error.error.errors as Record<string, string[]>;
             this.backendErrors = { ...errors };
           } else if (error.status === 401) {
-            this.authError = error.error?.message ?? 'The provided credentials are incorrect.';
+            this.backendErrors = {
+              password: ['Incorrect password. Please try again.'],
+            };
           } else if (error.status === 422) {
             this.showError(error.error?.message ?? 'Please check the entered information.');
           } else if (error.status === 0) {

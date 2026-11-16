@@ -18,7 +18,7 @@ export const guestGuard: CanActivateFn = (route, state) => {
       return router.parseUrl(isAdmin ? '/admin/overview' : '/user/home');
     }),
     catchError(() => {
-      // Invalid token - clear it and allow access to guest pages
+      // Invalid or expired session: clear local state and allow guest access.
       authService.clearSession();
       return of(true);
     }),

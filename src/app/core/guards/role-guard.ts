@@ -29,7 +29,7 @@ export const roleGuard: CanActivateFn = (route, state) => {
       return router.createUrlTree([isAdmin ? '/admin/overview' : '/user/home']);
     }),
     catchError(() => {
-      // 401 or network error — clear invalid session and redirect to login
+      // A 401 or unavailable session fails closed and returns the user to login.
       authService.clearSession();
       return of(router.createUrlTree(['/login']));
     }),
