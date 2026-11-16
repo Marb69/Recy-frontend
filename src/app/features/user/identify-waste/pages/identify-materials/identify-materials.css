@@ -67,7 +67,8 @@
   --material-picker-space: 0.5rem;
   box-sizing: border-box;
   width: min(100%, 36rem);
-  height: fit-content;
+  height: auto;
+  max-height: calc(100vh - 2rem);
   max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem));
   min-height: 0;
 }
@@ -79,7 +80,11 @@
 }
 .material-picker-header { padding-block: var(--material-picker-space); }
 .material-picker-search { padding-block: var(--material-picker-space); }
-.material-picker-list { padding-block: 0 var(--material-picker-space); }
+.material-picker-list {
+  max-height: min(40vh, calc(100vh - 18rem));
+  max-height: min(40dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 18rem));
+  padding-block: 0 var(--material-picker-space);
+}
 .material-picker-empty {
   margin: 0.25rem 0 0;
   padding: 0.75rem 0.875rem;
@@ -154,7 +159,6 @@
   }
   .material-picker-dialog {
     width: 100%;
-    height: fit-content;
     max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1rem));
     border-radius: 1rem;
   }
