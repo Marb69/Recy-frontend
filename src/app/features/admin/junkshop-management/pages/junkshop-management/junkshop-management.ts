@@ -11,9 +11,12 @@ import { NotificationService } from '../../../../../shared/services/notification
 import * as L from 'leaflet';
 import { MaterialService } from '../../../material-management/services/material.service';
 import { Material as AdminMaterial } from '../../../material-management/model/material.model';
+import { MaterialCategory } from '../../../material-management/model/material-category.model';
 import { Observable, Subscription, map, of, switchMap } from 'rxjs';
 import { PaginatedResponse } from '../../../../../shared/models/api-response.model';
 import { AcceptedMaterial } from '../../models/junkshop.model';
+import { RealtimeBroadcastService } from '../../../../../core/realtime/realtime-broadcast.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 const TAGUM_CITY_CENTER: L.LatLngExpression = [7.448, 125.804];
 
@@ -45,6 +48,7 @@ export class JunkshopManagement implements OnInit {
   private readonly junkshopService = inject(JunkshopManagementService);
   private readonly materialService = inject(MaterialService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly realtime = inject(RealtimeBroadcastService);
   private readonly http = inject(HttpClient);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly notificationService = inject(NotificationService);
@@ -67,6 +71,21 @@ export class JunkshopManagement implements OnInit {
   });
 
   availableMaterials = signal<AdminMaterial[]>([]);
+  materialCategories = signal<Array<Pick<MaterialCategory, 'id' | 'name'>>>([]);
+  selectedMaterialCategoryId = signal<number | null>(null);
+  materialSearchQuery = signal('');
+  filteredCategoryMaterials = computed(() => {
+    const categoryId = this.selectedMaterialCategoryId();
+    const query = this.materialSearchQuery().trim().toLocaleLowerCase();
+    if (categoryId === null) {
+      return [];
+    }
+
+    return this.availableMaterials().filter((material) =>
+      material.category_id === categoryId
+      && (!query || material.name.toLocaleLowerCase().includes(query))
+    );
+  });
   preservedInactiveMaterials = signal<AcceptedMaterial[]>([]);
   materialsLoading = signal(false);
   materialsError = signal<string | null>(null);
@@ -110,6 +129,13 @@ export class JunkshopManagement implements OnInit {
   inactiveShopsCount = computed(() => this.summary().total - this.summary().active);
 
   ngOnInit() {
+    this.realtime.adminChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((change) => {
+      if (change.resource === 'junkshops') {
+        this.loadJunkshops();
+      } else if (change.resource === 'materials') {
+        this.loadAvailableMaterials();
+      }
+    });
     this.destroyRef.onDestroy(() => this.materialsRequest?.unsubscribe());
     this.loadData();
   }
@@ -149,7 +175,24 @@ export class JunkshopManagement implements OnInit {
     this.materialsLoading.set(true);
     this.materialsRequest = this.fetchActiveMaterialPages().subscribe({
       next: (materials) => {
-        this.availableMaterials.set(materials.filter((material) => material.is_active));
+        const activeMaterials = materials.filter((material) => material.is_active);
+        this.availableMaterials.set(activeMaterials);
+        const categories = new Map<number, Pick<MaterialCategory, 'id' | 'name'>>();
+        activeMaterials.forEach((material) => {
+          if (material.category_id && material.category) {
+            categories.set(material.category_id, {
+              id: material.category_id,
+              name: material.category,
+            });
+          }
+        });
+        this.materialCategories.set([...categories.values()].sort((first, second) => first.name.localeCompare(second.name)));
+        const selectedCategoryId = this.selectedMaterialCategoryId();
+        if (selectedCategoryId !== null && !categories.has(selectedCategoryId)) {
+          this.selectedMaterialCategoryId.set(null);
+          this.materialSearchQuery.set('');
+        }
+        this.selectExistingMaterialCategory();
         this.materialsLoading.set(false);
       },
       error: () => {
@@ -157,6 +200,24 @@ export class JunkshopManagement implements OnInit {
         this.materialsError.set('Failed to load active materials. Please try again.');
       },
     });
+  }
+
+  private selectExistingMaterialCategory(): void {
+    if (this.selectedMaterialCategoryId() !== null) {
+      return;
+    }
+
+    const firstSelectedMaterial = this.availableMaterials().find((material) =>
+      this.isMaterialSelected(material.id)
+    );
+    if (firstSelectedMaterial?.category_id) {
+      this.selectedMaterialCategoryId.set(firstSelectedMaterial.category_id);
+    }
+  }
+
+  onMaterialCategoryChange(categoryId: number | null): void {
+    this.selectedMaterialCategoryId.set(categoryId);
+    this.materialSearchQuery.set('');
   }
 
   private fetchActiveMaterialPages(page = 1): Observable<AdminMaterial[]> {
@@ -204,7 +265,8 @@ export class JunkshopManagement implements OnInit {
 
   openAddModal() {
     this.preservedInactiveMaterials.set([]);
-    this.loadAvailableMaterials();
+    this.selectedMaterialCategoryId.set(null);
+    this.materialSearchQuery.set('');
     this.modalMode.set('add');
     this.currentJunkshopId.set(null);
     this.formData.set({
@@ -224,11 +286,13 @@ export class JunkshopManagement implements OnInit {
     this.sharedClosingTime.set('17:00');
     this.scheduleDirty.set(true);
     this.showModal.set(true);
+    this.loadAvailableMaterials();
   }
 
   openEditModal(shop: Junkshop) {
     this.preservedInactiveMaterials.set((shop.accepted_materials ?? []).filter((material) => !material.is_active && material.is_accepted));
-    this.loadAvailableMaterials();
+    this.selectedMaterialCategoryId.set(null);
+    this.materialSearchQuery.set('');
     this.modalMode.set('edit');
     this.currentJunkshopId.set(shop.id);
     const acceptedIds = shop.accepted_materials ? shop.accepted_materials.map(m => m.id) : [];
@@ -247,6 +311,7 @@ export class JunkshopManagement implements OnInit {
     this.initializeOperatingSchedule(shop.operating_hours || '');
     this.formErrors.set({});
     this.showModal.set(true);
+    this.loadAvailableMaterials();
   }
 
   closeModal() {

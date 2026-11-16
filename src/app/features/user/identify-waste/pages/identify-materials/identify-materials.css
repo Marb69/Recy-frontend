@@ -58,6 +58,42 @@
 }
 
 .identify-page { min-height: 0; }
+.material-picker-backdrop {
+  box-sizing: border-box;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+.material-picker-dialog {
+  --material-picker-inline: clamp(1rem, 4vw, 1.25rem);
+  --material-picker-space: 0.5rem;
+  box-sizing: border-box;
+  width: min(100%, 36rem);
+  height: fit-content;
+  max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem));
+  min-height: 0;
+}
+.material-picker-header,
+.material-picker-search,
+.material-picker-list,
+.material-picker-footer {
+  padding-inline: var(--material-picker-inline);
+}
+.material-picker-header { padding-block: var(--material-picker-space); }
+.material-picker-search { padding-block: var(--material-picker-space); }
+.material-picker-list { padding-block: 0 var(--material-picker-space); }
+.material-picker-empty {
+  margin: 0.25rem 0 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px dashed #d8e3dd;
+  border-radius: 0.875rem;
+  background: #f8faf9;
+  color: #58645e;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-align: center;
+}
+.material-picker-footer {
+  padding-block: var(--material-picker-space) max(var(--material-picker-space), env(safe-area-inset-bottom));
+}
 .identify-layout { align-items: start; }
 .identify-intro { display:flex; min-width:0; flex-direction:column; gap:.75rem; }
 .identify-section-icon { display:flex; width:2rem; height:2rem; flex:none; align-items:center; justify-content:center; border-radius:.7rem; background:#e8fff4; color:#006c49; font-weight:700; }
@@ -113,6 +149,16 @@
 }
 
 @media (max-width: 767.98px) {
+  .material-picker-backdrop {
+    padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+  }
+  .material-picker-dialog {
+    width: 100%;
+    height: fit-content;
+    max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1rem));
+    border-radius: 1rem;
+  }
+  .material-picker-footer > button { width: 100%; }
   .identify-upload-card.has-selection {
     display: none;
   }

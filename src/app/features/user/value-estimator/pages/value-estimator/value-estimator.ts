@@ -3,6 +3,7 @@ import { afterNextRender, Component, DestroyRef, ElementRef, Injector, OnInit, V
 import { Subscription } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ValueEstimatorService } from '../../services/value-estimator.service';
+import { RealtimeBroadcastService } from '../../../../../core/realtime/realtime-broadcast.service';
 import {
   EstimatorJunkshop,
   EstimatorLocation,
@@ -37,12 +38,14 @@ const UNAVAILABLE_REASON_LABELS: Record<string, string> = {
 export class ValueEstimator implements OnInit {
   private readonly api = inject(ValueEstimatorService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly realtime = inject(RealtimeBroadcastService);
   private readonly injector = inject(Injector);
 
   @ViewChild('estimateResultCard') private estimateResultCard?: ElementRef<HTMLElement>;
   private searchLocation: EstimatorLocation = TAGUM_CITY_CENTER;
   private shopsRequest?: Subscription;
   private estimateRequest?: Subscription;
+  private refreshSelectedMaterialAfterCatalogUpdate = false;
 
   // Materials
   readonly materials = signal<EstimatorMaterial[]>([]);
@@ -119,6 +122,15 @@ export class ValueEstimator implements OnInit {
 
   ngOnInit(): void {
     this.loadMaterials();
+    this.realtime.publicCatalogChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((change) => {
+      if (change.resource === 'materials') {
+        this.refreshSelectedMaterialAfterCatalogUpdate = true;
+        this.loadMaterials();
+      } else if ((change.resource === 'prices' || change.resource === 'junkshops') && this.selectedMaterialId() !== null) {
+        this.clearResult();
+        this.loadShopsAcceptingMaterial(this.selectedMaterialId()!);
+      }
+    });
     this.locateUserAutomatically();
   }
 
@@ -300,9 +312,22 @@ export class ValueEstimator implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          this.materials.set(Array.isArray(response.data)
+          const materials = Array.isArray(response.data)
             ? response.data.filter((material) => Number.isInteger(material.id) && material.id > 0 && Boolean(material.name))
-            : []);
+            : [];
+          this.materials.set(materials);
+          if (this.refreshSelectedMaterialAfterCatalogUpdate) {
+            this.refreshSelectedMaterialAfterCatalogUpdate = false;
+            const selectedId = this.selectedMaterialId();
+            if (selectedId !== null && materials.some((material) => material.id === selectedId)) {
+              this.loadShopsAcceptingMaterial(selectedId);
+            } else if (selectedId !== null) {
+              this.selectedMaterialId.set(null);
+              this.selectedShopId.set(null);
+              this.shops.set([]);
+              this.clearResult();
+            }
+          }
           this.materialsLoading.set(false);
         },
         error: (error: unknown) => {

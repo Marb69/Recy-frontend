@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { JunkshopMap } from '../../components/junkshop-map/junkshop-map';
 import { Junkshop, JunkshopMaterial, JunkshopSearchLocation, MaterialPrice } from '../../models/junkshop.model';
 import { FindJunkshopService } from '../../services/find-junkshop.service';
+import { RealtimeBroadcastService } from '../../../../../core/realtime/realtime-broadcast.service';
 
 const TAGUM_CITY_CENTER: JunkshopSearchLocation = { latitude: 7.448, longitude: 125.804 };
 
@@ -18,6 +19,7 @@ const TAGUM_CITY_CENTER: JunkshopSearchLocation = { latitude: 7.448, longitude: 
 export class FindJunkshop implements OnInit, OnDestroy {
   private readonly api = inject(FindJunkshopService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly realtime = inject(RealtimeBroadcastService);
   private nearbyRequest?: Subscription;
   private locationWatchId: number | null = null;
   private searchLocation = TAGUM_CITY_CENTER;
@@ -79,6 +81,13 @@ export class FindJunkshop implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadMaterials();
+    this.realtime.publicCatalogChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((change) => {
+      if (change.resource === 'materials') {
+        this.loadMaterials();
+      } else if ((change.resource === 'junkshops' || change.resource === 'prices') && this.selectedMaterialId()) {
+        this.loadNearbyJunkshops();
+      }
+    });
     this.locateUserAutomatically();
   }
 
@@ -299,9 +308,19 @@ export class FindJunkshop implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          this.materials.set(Array.isArray(response.data)
+          const materials = Array.isArray(response.data)
             ? response.data.filter((material) => Number.isInteger(material.id) && material.id > 0 && Boolean(material.name))
-            : []);
+            : [];
+          this.materials.set(materials);
+          const selectedId = this.selectedMaterialId();
+          if (selectedId && !materials.some((material) => material.id === selectedId)) {
+            this.selectedMaterialId.set(null);
+            this.selectedShopId.set(null);
+            this.shops.set([]);
+            this.nearbySearched.set(false);
+          } else if (selectedId && this.locationReady()) {
+            this.loadNearbyJunkshops();
+          }
           this.materialsLoading.set(false);
         },
         error: (error: unknown) => {

@@ -10,6 +10,7 @@ import { StatusBadgeComponent } from '../../../../../shared/components/status-ba
 import { LoadingSpinnerComponent } from '../../../../../shared/components/loading-spinner/loading-spinner.component';
 import { ConfirmationService } from '../../../../../shared/services/confirmation.service';
 import { NotificationService } from '../../../../../shared/services/notification.service';
+import { RealtimeBroadcastService } from '../../../../../core/realtime/realtime-broadcast.service';
 
 const ACCEPTED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -35,6 +36,8 @@ export class MaterialManagement implements OnInit, OnDestroy {
   private readonly materialService = inject(MaterialService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly notificationService = inject(NotificationService);
+  private readonly realtime = inject(RealtimeBroadcastService);
+  private realtimeSubscription?: Subscription;
 
   readonly categories = signal<MaterialCategory[]>([]);
   /** Mirrors the Laravel validation limit for the guidance lists. */
@@ -110,6 +113,11 @@ export class MaterialManagement implements OnInit, OnDestroy {
   private duplicateNameRequest?: Subscription;
 
   ngOnInit(): void {
+    this.realtimeSubscription = this.realtime.adminChanges.subscribe((change) => {
+      if (change.resource === 'materials') {
+        this.loadMaterials();
+      }
+    });
     this.loadCategories();
     this.loadMaterials();
   }
@@ -122,6 +130,7 @@ export class MaterialManagement implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.realtimeSubscription?.unsubscribe();
     this.revokeImagePreview();
     this.cancelViewRequest();
   }

@@ -1,14 +1,14 @@
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription, finalize } from 'rxjs';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { CameraComponent } from '../../../../../shared/components/camera/camera.component';
 import { IdentificationErrorResponse, IdentificationResult, IdentifiedMaterial } from '../../models/identification-result.model';
 import { IdentifyWasteService } from '../../services/identify-waste.service';
-import { IdentifyJunkshop, JunkshopSearchLocation, NearbyJunkshopPrice } from '../../models/nearby-junkshop.model';
-import { RouteMapModal } from '../../components/route-map-modal/route-map-modal';
+import { IdentifyJunkshop, NearbyJunkshopPrice } from '../../models/nearby-junkshop.model';
 import { IdentifyWasteNearbyStateService } from '../../services/identify-waste-nearby-state.service';
+import { IdentifyNearbyJunkshops } from '../nearby-junkshops/nearby-junkshops';
 import { IdentificationReportService } from '../../services/identification-report.service';
 import { ReportMaterial } from '../../models/identification-report.model';
 import { NotificationService } from '../../../../../shared/services/notification.service';
@@ -17,7 +17,7 @@ import { GuideMaterial } from '../../../material-guide/models/material-guide.mod
 
 @Component({
   selector: 'app-identify-materials',
-  imports: [RouterLink, CameraComponent, DecimalPipe, CurrencyPipe, DatePipe, RouteMapModal],
+  imports: [RouterLink, CameraComponent, DecimalPipe, IdentifyNearbyJunkshops],
   templateUrl: './identify-materials.html',
   styleUrl: './identify-materials.css',
 })
@@ -37,7 +37,6 @@ export class IdentifyMaterials implements OnInit, AfterViewInit, OnDestroy {
   private readonly identifyWaste = inject(IdentifyWasteService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly nearbyState = inject(IdentifyWasteNearbyStateService);
-  private readonly router = inject(Router);
   private readonly reportService = inject(IdentificationReportService);
   private readonly materialGuide = inject(MaterialGuideService);
   private readonly notifications = inject(NotificationService);
@@ -53,8 +52,7 @@ export class IdentifyMaterials implements OnInit, AfterViewInit, OnDestroy {
   identifying = false;
   isDraggingFile = false;
   cameraOpen = false;
-  selectedShopId: number | null = null;
-  routeModalOpen = false;
+  nearbyModalOpen = false;
   /** Set when the matched material image fails to load. */
   matchedImageBroken = false;
   materialManuallySelected = false;
@@ -302,9 +300,23 @@ export class IdentifyMaterials implements OnInit, AfterViewInit, OnDestroy {
 
   availableChangeMaterials(): IdentifiedMaterial[] {
     const search = this.materialPickerSearch.trim().toLocaleLowerCase();
-    return this.changeMaterials.filter((material) => !search
+    return this.categoryChangeMaterials().filter((material) => !search
       || material.name.toLocaleLowerCase().includes(search)
       || (material.category ?? '').toLocaleLowerCase().includes(search));
+  }
+
+  categoryChangeMaterials(): IdentifiedMaterial[] {
+    const currentCategory = this.result?.matched_material?.category?.trim()
+      || this.result?.identification?.category?.trim();
+    if (!currentCategory) return [];
+    const normalizedCategory = currentCategory.toLocaleLowerCase();
+    return this.changeMaterials.filter((material) => material.category?.trim().toLocaleLowerCase() === normalizedCategory);
+  }
+
+  get currentChangeMaterialCategory(): string | null {
+    return this.result?.matched_material?.category?.trim()
+      || this.result?.identification?.category?.trim()
+      || null;
   }
 
   selectChangeMaterial(materialId: number): void {
@@ -318,7 +330,7 @@ export class IdentifyMaterials implements OnInit, AfterViewInit, OnDestroy {
   }
 
   confirmMaterialChange(): void {
-    const material = this.changeMaterials.find((item) => item.id === this.selectedChangeMaterialId);
+    const material = this.categoryChangeMaterials().find((item) => item.id === this.selectedChangeMaterialId);
     if (!this.result || !material || material.id === this.result.matched_material?.id) {
       this.closeMaterialPicker();
       return;
@@ -342,9 +354,11 @@ export class IdentifyMaterials implements OnInit, AfterViewInit, OnDestroy {
     this.materialManuallySelected = true;
     this.matchedImageBroken = false;
     this.closeMaterialPicker();
-    this.resetNearby();
     this.nearbyState.setResult(this.result);
+    this.nearbyModalOpen = false;
+    this.nearbyState.shops.set([]);
     this.changeDetector.markForCheck();
+    this.nearbyState.searchForMaterial(material.id);
   }
 
   private loadChangeMaterialCatalog(): void {
@@ -358,7 +372,6 @@ export class IdentifyMaterials implements OnInit, AfterViewInit, OnDestroy {
           .map((material) => this.toIdentifiedMaterial(material));
         this.materialCatalogLoaded = true;
         this.materialPickerLoading = false;
-        if (this.changeMaterials.length === 0) this.materialPickerError = 'No active materials are available to select.';
         this.changeDetector.markForCheck();
       },
       error: () => {
@@ -582,11 +595,30 @@ export class IdentifyMaterials implements OnInit, AfterViewInit, OnDestroy {
   openNearbyJunkshops(): void {
     const materialId = this.result?.matched_material?.id;
     if (!materialId) return;
-    const scrollContainer = this.identifyScrollContainer();
-    this.nearbyState.saveIdentifyReturnScrollPosition(scrollContainer?.scrollTop ?? null);
     this.nearbyState.setResult(this.result);
+    this.nearbyModalOpen = true;
     this.nearbyState.searchForMaterial(materialId);
-    void this.router.navigateByUrl('/user/identify/nearby');
+    this.changeDetector.markForCheck();
+  }
+
+  closeNearbyModal(): void {
+    this.nearbyModalOpen = false;
+    this.changeDetector.markForCheck();
+  }
+
+  applyManualLocation(): void {
+    this.nearbyState.applyManualLocation(this.manualLocation);
+  }
+
+  retryNearby(): void {
+    const materialId = this.result?.matched_material?.id;
+    if (materialId) this.nearbyState.retry(materialId);
+  }
+
+  priceExpired(price: NearbyJunkshopPrice): boolean {
+    if (!price.valid_until) return false;
+    const expiry = Date.parse(price.valid_until);
+    return Number.isFinite(expiry) && expiry < Date.now();
   }
 
   /**
@@ -685,43 +717,6 @@ export class IdentifyMaterials implements OnInit, AfterViewInit, OnDestroy {
     if (materialId) this.nearbyState.searchForMaterial(materialId);
   }
 
-  applyManualLocation(): void {
-    this.nearbyState.applyManualLocation(this.manualLocation);
-  }
-
-  retryNearby(): void {
-    const materialId = this.result?.matched_material?.id;
-    if (materialId) this.nearbyState.retry(materialId);
-  }
-
-  openRoute(shop: IdentifyJunkshop): void {
-    if (!this.nearbyState.location()) return;
-    this.selectedShopId = shop.id;
-    this.routeModalOpen = true;
-  }
-
-  trackShop(_index: number, shop: IdentifyJunkshop): number { return shop.id; }
-
-  get routeStartLocation(): JunkshopSearchLocation | null { return this.nearbyState.location(); }
-
-  verifiedPrices(shop: IdentifyJunkshop) {
-    const materialId = this.result?.matched_material?.id;
-    return (shop.prices ?? []).filter((price) => price.material_id === materialId && price.is_verified);
-  }
-
-  /** True when a verified price's validity window has already passed. */
-  priceExpired(price: NearbyJunkshopPrice): boolean {
-    if (!price.valid_until) return false;
-    const expiry = Date.parse(price.valid_until);
-    return Number.isFinite(expiry) && expiry < Date.now();
-  }
-
-  /** `tel:` href with formatting stripped so phone apps recognize the number; null when absent. */
-  telHref(phone: string | null): string | null {
-    if (!phone || !phone.trim()) return null;
-    return 'tel:' + phone.replace(/[^\d+]/g, '');
-  }
-
   /** Clicking the drop zone body opens the file picker; clicks on its controls are left alone. */
   onZoneClick(event: MouseEvent): void {
     if (this.cameraOpen) return;
@@ -732,8 +727,7 @@ export class IdentifyMaterials implements OnInit, AfterViewInit, OnDestroy {
 
   private resetNearby(): void {
     this.nearbyState.clearNearby();
-    this.selectedShopId = null;
-    this.routeModalOpen = false;
+    this.nearbyModalOpen = false;
   }
 
   private identifyScrollContainer(): HTMLElement | null {

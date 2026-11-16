@@ -159,6 +159,13 @@
               </div>
             </div>
           }
+          @if (scan.matched_material) {
+            <button type="button" (click)="openNearbyJunkshops()" class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#006C49] px-4 text-sm font-semibold text-white transition hover:bg-[#00583C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] sm:w-fit">
+              View Nearby Junkshops
+              @if (nearbySearched && !nearbyLoading && !nearbyError) { <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs">{{ nearbyShops.length }}</span> }
+              @if (nearbyLoading) { <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-label="Loading nearby shops"></span> }
+            </button>
+          }
           @if (!scan.matched_material && catalogCandidates(scan).length) {
             <div class="mt-3 rounded-xl border border-[#D8E3DD] bg-white px-3 py-2.5 text-xs leading-relaxed text-[#65716B]">
               <p class="font-semibold text-[#244238]">{{ scan.identification.is_uncertain ? 'Review a possible catalog match' : 'Which material did you scan?' }}</p>
@@ -386,84 +393,42 @@
   }
 
 
-  @if (result?.matched_material; as material) {
-    <section class="nearby-section rl-rise hidden md:block" aria-labelledby="nearby-heading">
-      <div class="nearby-heading-row"><div><p class="nearby-eyebrow">Matched material: {{ material.name }}</p><h2 id="nearby-heading" class="text-h2">Nearby junkshops</h2><p class="nearby-copy">Tagum City shops that accept this material, sorted by distance.</p></div>
-        <div class="nearby-location-actions">
-          @if (nearbyLoading && !nearbySearched) { <p class="nearby-location-hint" role="status">Detecting your location…</p> }
-          @else if (!nearbySearched && !nearbyError && !nearbyLoading) { <p class="nearby-location-hint">Enter your location below to find nearby shops.</p> }
-        </div>
-      </div>
-      @if (nearbyLocationMessage) { <p class="nearby-message" role="status">{{ nearbyLocationMessage }}</p> }
-      @if (!nearbySearched && !nearbyError && !nearbyLoading) {
-        <form class="nearby-manual-location" (submit)="$event.preventDefault(); applyManualLocation()">
-          <p>Or paste a location in the supported Tagum City area — a Google Maps share link, or “latitude, longitude”.</p>
-          <label>Location<input type="text" [value]="manualLocation" (input)="manualLocation = $any($event.target).value" placeholder="e.g. 7.4480, 125.8040 or a Maps link" autocomplete="off" /></label>
-          <button type="submit" class="nearby-location-button">Search this location</button>
-        </form>
-      }
-      @if (nearbyLoading && nearbySearched) { <p class="nearby-message" role="status">Finding junkshops that accept {{ material.name }}…</p> }
-      @if (nearbyError) { <div class="nearby-state nearby-state-error" role="alert"><p>{{ nearbyError }}</p><button type="button" class="nearby-retry" (click)="retryNearby()">Try again</button></div> }
-      @if (!nearbyLoading && !nearbyError && nearbySearched && nearbyShops.length === 0) { <p class="nearby-state">No active junkshops accepting {{ material.name }} were found in the supported service area.</p> }
-      @if (nearbyShops.length > 0) {
-        <div class="nearby-cards">
-          @for (shop of nearbyShops; track trackShop($index, shop)) {
-            <article class="nearby-card">
-              <div class="nearby-shop-heading"><div><h3 class="text-h4">{{ shop.name }}</h3><p>{{ shop.address }}@if (shop.barangay) {, {{ shop.barangay }}}@if (shop.city) {, {{ shop.city }}}</p></div></div>
-              <div class="nearby-shop-meta"><span>@if (shop.distance_km !== null && shop.distance_km !== undefined) { {{ shop.distance_km | number:'1.1-2' }} km away } @else { Distance unavailable }</span>@if (shop.operating_hours) { <span>{{ shop.operating_hours }}</span> }</div>
-              <div class="nearby-price"><strong>Verified buying price</strong>
-                @if (verifiedPrices(shop).length > 0) {
-                  @for (price of verifiedPrices(shop); track price.id) {
-                    <span>{{ price.min_price !== null ? (price.min_price | currency:price.currency:'symbol':'1.0-2') : '—' }}@if (price.max_price !== null && price.max_price !== price.min_price) { – {{ price.max_price | currency:price.currency:'symbol':'1.0-2' }}} / {{ price.unit }}@if (price.observed_at) { <span class="font-semibold">· updated {{ price.observed_at | date:'mediumDate' }}</span> }</span>
-                    @if (priceExpired(price)) { <span class="rl-helper mt-1 block text-[#805600]">This price passed its validity date — confirm with the shop before visiting.</span> }
-                  }
-                }
-                @else { <span class="nearby-no-price">No verified price available</span> }
-              </div>
-              <div class="nearby-card-links">
-                <button type="button" class="nearby-route-button" (click)="openRoute(shop)">View route <span aria-hidden="true">→</span></button>
-                @if (telHref(shop.phone); as href) {
-                  <a class="nearby-link" [href]="href">Call {{ shop.phone }}</a>
-                }
-              </div>
-            </article>
-          }
-        </div>
-      }
-    </section>
+  @if (nearbyModalOpen) {
+    <app-identify-nearby-junkshops [modalMode]="true" (close)="closeNearbyModal()" />
   }
+
   @if (materialPickerOpen) {
-    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-[#10251E]/55 p-3 sm:p-5" (click)="closeMaterialPicker()" (keydown.escape)="closeMaterialPicker()">
-      <section role="dialog" aria-modal="true" aria-labelledby="change-material-title" tabindex="-1" class="flex max-h-[min(88dvh,48rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#D8E3DD] bg-white shadow-2xl" (click)="$event.stopPropagation()">
-        <header class="flex items-start justify-between gap-4 border-b border-[#E7ECE9] px-4 py-4 sm:px-5">
+    <div class="material-picker-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#10251E]/55" (click)="closeMaterialPicker()" (keydown.escape)="closeMaterialPicker()">
+      <section role="dialog" aria-modal="true" aria-labelledby="change-material-title" tabindex="-1" class="material-picker-dialog flex w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#D8E3DD] bg-white shadow-2xl" (click)="$event.stopPropagation()">
+        <header class="material-picker-header flex shrink-0 items-center justify-between gap-3 border-b border-[#E7ECE9]">
           <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-wide text-[#087457]">Material catalog</p>
-            <h2 id="change-material-title" class="mt-1 text-lg font-bold text-[#003527]">Choose a different material</h2>
+            <h2 id="change-material-title" class="mt-1 text-lg font-bold leading-6 text-[#003527]">Choose a different material</h2>
             <p class="mt-1 text-sm leading-5 text-[#65716B]">Your current result stays unchanged until you confirm.</p>
           </div>
           <button type="button" (click)="closeMaterialPicker()" aria-label="Close material picker" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D8E3DD] text-xl leading-none text-[#46564E] hover:bg-[#F0F8F4]">×</button>
         </header>
 
-        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
-          <label class="block">
-            <span class="sr-only">Search materials</span>
-            <input type="search" autofocus [value]="materialPickerSearch" (input)="materialPickerSearch = $any($event.target).value" placeholder="Search material or category" class="min-h-11 w-full rounded-xl border border-[#D8E3DD] bg-white px-3 text-sm text-[#171C1F] outline-none placeholder:text-[#9BA8A8] focus:border-[#006C49] focus:ring-2 focus:ring-[#006C49]/10" />
-          </label>
+        <label class="material-picker-search block shrink-0">
+          <span class="sr-only">Search materials</span>
+          <input type="search" autofocus [value]="materialPickerSearch" (input)="materialPickerSearch = $any($event.target).value" placeholder="Search within {{ currentChangeMaterialCategory || 'this category' }}" class="min-h-11 w-full rounded-xl border border-[#D8E3DD] bg-white px-3 text-sm text-[#171C1F] outline-none placeholder:text-[#9BA8A8] focus:border-[#006C49] focus:ring-2 focus:ring-[#006C49]/10" />
+        </label>
 
+        <div class="material-picker-list min-h-0 flex-1 overflow-y-auto overscroll-contain" [attr.aria-busy]="materialPickerLoading">
           @if (materialPickerLoading) {
-            <p class="py-8 text-center text-sm text-[#65716B]" role="status">Loading active materials…</p>
+            <p class="py-4 text-center text-sm text-[#65716B]" role="status">Loading active materials…</p>
           } @else if (materialPickerError) {
-            <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+            <div class="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
               <p>{{ materialPickerError }}</p>
               @if (!materialCatalogLoaded) { <button type="button" (click)="retryChangeMaterialCatalog()" class="mt-3 min-h-10 rounded-lg bg-[#006C49] px-4 font-semibold text-white">Try again</button> }
             </div>
           } @else if (availableChangeMaterials().length) {
-            <ul class="mt-3 grid gap-2" aria-label="Available materials">
+            <ul class="m-0 grid w-full list-none grid-cols-1 gap-2 p-0" aria-label="Available materials in {{ currentChangeMaterialCategory }}">
               @for (material of availableChangeMaterials(); track material.id) {
-                <li>
+                <li class="m-0 w-full min-w-0 p-0">
                   <button type="button" (click)="selectChangeMaterial(material.id)" [attr.aria-pressed]="selectedChangeMaterialId === material.id" [style.border-color]="selectedChangeMaterialId === material.id ? '#006C49' : null" [style.background-color]="selectedChangeMaterialId === material.id ? '#F0F8F4' : null" class="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-[#E1E8E4] px-3 py-2.5 text-left transition hover:border-[#9BB8A9] hover:bg-[#F8FAFB]">
-                    <span class="min-w-0">
-                      <span class="block truncate text-sm font-semibold text-[#244238]">{{ material.name }}</span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block break-words text-sm font-semibold text-[#244238]">{{ material.name }}</span>
                       @if (material.category) { <span class="mt-0.5 block truncate text-xs text-[#65716B]">{{ material.category }}</span> }
                     </span>
                     @if (selectedChangeMaterialId === material.id) { <span class="shrink-0 text-sm font-semibold text-[#006C49]">Selected</span> }
@@ -471,21 +436,22 @@
                 </li>
               }
             </ul>
+            @if (!materialPickerSearch.trim() && categoryChangeMaterials().length === 1 && categoryChangeMaterials()[0].id === result?.matched_material?.id) {
+              <p class="material-picker-empty" role="status">No other active materials are available in the {{ currentChangeMaterialCategory }} category.</p>
+            }
+          } @else if (!categoryChangeMaterials().length) {
+            <p class="material-picker-empty" role="status">No active materials are available in the {{ currentChangeMaterialCategory || 'current' }} category.</p>
           } @else {
-            <p class="py-8 text-center text-sm text-[#65716B]" role="status">No materials match your search.</p>
+            <p class="material-picker-empty" role="status">No materials match your search in the {{ currentChangeMaterialCategory }} category.</p>
           }
         </div>
 
-        <footer class="flex flex-col-reverse gap-2 border-t border-[#E7ECE9] bg-[#FBFCFB] px-4 py-3 sm:flex-row sm:justify-end sm:px-5">
+        <footer class="material-picker-footer flex shrink-0 flex-col-reverse gap-2 border-t border-[#E7ECE9] bg-[#FBFCFB] sm:flex-row sm:justify-end">
           <button type="button" (click)="closeMaterialPicker()" class="min-h-11 rounded-xl border border-[#D8E3DD] bg-white px-4 text-sm font-semibold text-[#46564E] hover:bg-[#F8FAFB]">Cancel</button>
-          <button type="button" (click)="confirmMaterialChange()" [disabled]="materialPickerLoading || !selectedChangeMaterialId || selectedChangeMaterialId === result?.matched_material?.id" class="min-h-11 rounded-xl bg-[#006C49] px-5 text-sm font-semibold text-white hover:bg-[#00583C] disabled:cursor-not-allowed disabled:opacity-50">Confirm material</button>
+          <button type="button" (click)="confirmMaterialChange()" [disabled]="materialPickerLoading || !selectedChangeMaterialId || selectedChangeMaterialId === result?.matched_material?.id" class="min-h-11 rounded-xl bg-[#006C49] px-5 text-sm font-semibold text-white hover:bg-[#00583C] disabled:cursor-not-allowed disabled:opacity-50">Confirm Material</button>
         </footer>
       </section>
     </div>
-  }
-
-  @if (routeModalOpen && routeStartLocation) {
-    <app-identify-route-map-modal [shops]="nearbyShops" [selectedShopId]="selectedShopId ?? 0" [startLocation]="routeStartLocation" (selectedShopIdChange)="selectedShopId = $event" (close)="routeModalOpen = false" />
   }
 
   <dialog #reportDialog class="identification-report-dialog" aria-labelledby="identification-report-title" (click)="onReportDialogBackdropClick($event)" (cancel)="closeReportDialog()">

@@ -1,6 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Observable, finalize, map, tap } from 'rxjs';
+import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 
@@ -20,13 +21,6 @@ export interface LoginCredentials {
 
 export interface LoginResponse {
   message?: string;
-  token?: string;
-  access_token?: string;
-  token_type?: string;
-  data?: {
-    token?: string;
-    access_token?: string;
-  };
 }
 
 @Injectable({
@@ -34,61 +28,84 @@ export interface LoginResponse {
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly document = inject(DOCUMENT);
   private readonly apiUrl = `${environment.apiUrl}/auth`;
-  private readonly tokenKey = 'recyclens_access_token';
+  private readonly csrfUrl = `${environment.apiUrl.replace(/\/api\/v1\/?$/, '')}/sanctum/csrf-cookie`;
+  readonly authenticated = signal(false);
+  private currentUser: AuthUser | null = null;
+
+  restoreSession(): Observable<void> {
+    this.clearSession();
+    return this.getCsrfCookie().pipe(
+      switchMap(() => this.getCurrentUser()),
+      map(() => undefined),
+      catchError(() => {
+        this.clearSession();
+        return of(undefined);
+      }),
+    );
+  }
+
+  getCsrfCookie(): Observable<void> {
+    return this.http.get<void>(this.csrfUrl, { withCredentials: true });
+  }
 
   getCurrentUser(): Observable<AuthUser> {
-    return this.http.get<AuthUser | { data?: AuthUser; user?: AuthUser }>(`${this.apiUrl}/me`).pipe(
+    return this.http.get<AuthUser | { data?: AuthUser; user?: AuthUser }>(`${this.apiUrl}/me`, { withCredentials: true }).pipe(
       map((response) => {
         const wrapped = response as {
           data?: AuthUser;
           user?: AuthUser;
         };
 
-        return wrapped.data ?? wrapped.user ?? (response as AuthUser);
+        const user = wrapped.data ?? wrapped.user ?? (response as AuthUser);
+        this.currentUser = user;
+        this.authenticated.set(true);
+        return user;
+      }),
+      catchError((error) => {
+        this.clearSession();
+        throw error;
       }),
     );
   }
 
   login(credentials: LoginCredentials, rememberMe = false): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.apiUrl}/login`, credentials).pipe(
-      tap((response) => {
-        const token =
-          response.access_token ??
-          response.token ??
-          response.data?.access_token ??
-          response.data?.token;
-
-        if (!token) {
-          throw new Error('The login response does not contain an access token.');
-        }
-
-        this.clearSession();
-
-        if (rememberMe) {
-          localStorage.setItem(this.tokenKey, token);
-        } else {
-          sessionStorage.setItem(this.tokenKey, token);
-        }
-      }),
+    this.clearSession();
+    return this.getCsrfCookie().pipe(
+      switchMap(() => this.http.post<LoginResponse>(`${this.apiUrl}/login`, {
+        ...credentials,
+        remember: rememberMe,
+      }, { withCredentials: true })),
+      tap(() => this.authenticated.set(true)),
     );
   }
 
-  getToken(): string | null {
-    return localStorage.getItem(this.tokenKey) ?? sessionStorage.getItem(this.tokenKey);
+  getCurrentUserSnapshot(): AuthUser | null {
+    return this.currentUser;
   }
 
   isAuthenticated(): boolean {
-    return !!this.getToken();
+    return this.authenticated();
   }
 
   clearSession(): void {
-    localStorage.removeItem(this.tokenKey);
-    sessionStorage.removeItem(this.tokenKey);
+    this.currentUser = null;
+    this.authenticated.set(false);
+    const storage = this.document.defaultView;
+    storage?.localStorage.removeItem('recyclens_access_token');
+    storage?.sessionStorage.removeItem('recyclens_access_token');
   }
 
   logout(): Observable<unknown> {
-    return this.http.post(`${this.apiUrl}/logout`, {}).pipe(finalize(() => this.clearSession()));
+    return this.getCsrfCookie().pipe(
+      switchMap(() => this.http.post(`${this.apiUrl}/logout`, {}, { withCredentials: true })),
+      tap(() => this.clearSession()),
+      catchError((error) => {
+        this.clearSession();
+        throw error;
+      }),
+    );
   }
 
   register(payload: {
@@ -97,7 +114,9 @@ export class AuthService {
     password: string;
     password_confirmation: string;
   }): Observable<{ message?: string }> {
-    return this.http.post<{ message?: string }>(`${this.apiUrl}/register`, payload);
+    return this.getCsrfCookie().pipe(
+      switchMap(() => this.http.post<{ message?: string }>(`${this.apiUrl}/register`, payload, { withCredentials: true })),
+    );
   }
 
   sendPasswordResetLink(email: string): Observable<{ message: string }> {

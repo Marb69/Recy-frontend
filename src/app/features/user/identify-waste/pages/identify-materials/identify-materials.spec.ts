@@ -38,6 +38,61 @@ describe('IdentifyMaterials', () => {
     expect(component).toBeTruthy();
   });
 
+  it('limits the change-material picker and search to the current result category', () => {
+    component.result = {
+      id: 50,
+      status: 'completed',
+      identification: { name: 'Cardboard Box', category: 'Paper', description: 'A cardboard box.', confidence: 0.9, is_uncertain: false },
+      matched_material: { id: 11, name: 'Cardboard Box', slug: 'cardboard-box', category: 'Paper', description: 'A cardboard box.', recyclability: null, image_url: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], is_active: true, created_at: null, updated_at: null },
+      reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], catalog_candidates: [], created_at: null,
+    };
+    component.openMaterialPicker();
+    http.expectOne((request) => request.url === `${environment.apiUrl}/materials` && request.params.get('page') === '1').flush({
+      data: [
+        { id: 11, name: 'Cardboard Box', slug: 'cardboard-box', category: 'Paper', is_active: true },
+        { id: 12, name: 'Newspaper', slug: 'newspaper', category: 'Paper', is_active: true },
+        { id: 21, name: 'Copper Wire', slug: 'copper-wire', category: 'Metal', is_active: true },
+      ],
+      meta: { current_page: 1, last_page: 1 },
+    });
+    fixture.detectChanges(false);
+
+    expect(component.availableChangeMaterials().map((material) => material.id)).toEqual([11, 12]);
+    component.materialPickerSearch = 'news';
+    expect(component.availableChangeMaterials().map((material) => material.id)).toEqual([12]);
+    expect(component.selectedChangeMaterialId).toBe(11);
+    expect((fixture.nativeElement.querySelector('button[aria-pressed="true"]') as HTMLButtonElement).textContent).toContain('Selected');
+  });
+
+  it('updates the result guidance and searches nearby shops with the confirmed material ID without rescanning', () => {
+    const nearbyState = TestBed.inject(IdentifyWasteNearbyStateService);
+    nearbyState.location.set({ latitude: 7.448, longitude: 125.804 });
+    component.result = {
+      id: 51,
+      status: 'completed',
+      identification: { name: 'Cardboard Box', category: 'Paper', description: 'Old description', confidence: 0.9, is_uncertain: false },
+      matched_material: { id: 11, name: 'Cardboard Box', slug: 'cardboard-box', category: 'Paper', description: 'Old description', recyclability: null, image_url: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], is_active: true, created_at: null, updated_at: null },
+      reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], catalog_candidates: [], created_at: null,
+    };
+    component.changeMaterials = [
+      { id: 11, name: 'Cardboard Box', slug: 'cardboard-box', category: 'Paper', description: 'Old description', recyclability: null, image_url: null, reuse_suggestions: [], disposal_guidance: [], safety_warnings: [], is_active: true, created_at: null, updated_at: null },
+      { id: 12, name: 'Newspaper', slug: 'newspaper', category: 'Paper', description: 'Newspaper description', recyclability: null, image_url: null, reuse_suggestions: ['Reuse as packing material.'], disposal_guidance: ['Keep dry.'], safety_warnings: ['Handle clean material only.'], is_active: true, created_at: null, updated_at: null },
+    ];
+    component.selectedChangeMaterialId = 12;
+
+    component.confirmMaterialChange();
+
+    expect(component.result?.matched_material?.id).toBe(12);
+    expect(component.result?.identification).toMatchObject({ name: 'Newspaper', category: 'Paper', description: 'Newspaper description' });
+    expect(component.result?.reuse_suggestions).toEqual(['Reuse as packing material.']);
+    expect(component.result?.disposal_guidance).toEqual(['Keep dry.']);
+    expect(component.result?.safety_warnings).toEqual(['Handle clean material only.']);
+    const nearbyRequest = http.expectOne((request) => request.url === `${environment.apiUrl}/junkshops/nearby`);
+    expect(nearbyRequest.request.params.get('material_id')).toBe('12');
+    nearbyRequest.flush({ data: [] });
+    http.expectNone(`${environment.apiUrl}/scans/identify`);
+  });
+
   it('shows the incorrect result action only when an identification result exists', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Report Incorrect Result');
 
@@ -244,10 +299,15 @@ describe('IdentifyMaterials', () => {
     component.selectCandidate(candidate);
     fixture.detectChanges(false);
     expect(component.result?.matched_material?.id).toBe(candidate.id);
-    expect(fixture.nativeElement.textContent).toContain('Nearby junkshops');
+    component.openNearbyJunkshops();
+    expect(component.nearbyModalOpen).toBe(true);
+    fixture.detectChanges(false);
+    expect(component.nearbyModalOpen).toBe(true);
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Nearby Junkshops');
   });
 
-  it('lets the user change Tin Can to Cardboard from the catalog and uses the confirmed ID for nearby shops', () => {
+  it('lets the user change Tin Can to Aluminum Can in the same category and uses the confirmed ID for nearby shops', () => {
     const tinCan = {
       id: 12,
       name: 'Tin Can',
@@ -294,15 +354,15 @@ describe('IdentifyMaterials', () => {
     catalogRequest.flush({
       data: [{
         id: 33,
-        name: 'Cardboard',
-        slug: 'cardboard',
-        category: 'Paper',
-        description: 'Paper-based packaging material.',
-        recyclability: 'Recyclable when clean and dry.',
-        image_url: 'https://example.test/cardboard.jpg',
-        reuse_suggestions: ['Reuse the box for storage.'],
-        disposal_guidance: ['Flatten and place in paper recycling.'],
-        safety_warnings: ['Keep dry before recycling.'],
+        name: 'Aluminum Can',
+        slug: 'aluminum-can',
+        category: 'Metal',
+        description: 'A recyclable aluminum container.',
+        recyclability: 'Recyclable when clean.',
+        image_url: 'https://example.test/aluminum-can.jpg',
+        reuse_suggestions: ['Reuse it as a small container.'],
+        disposal_guidance: ['Rinse before recycling.'],
+        safety_warnings: ['Check for sharp edges.'],
         is_active: true,
         created_at: null,
         updated_at: null,
@@ -322,46 +382,48 @@ describe('IdentifyMaterials', () => {
     changeButton.click();
     fixture.detectChanges(false);
 
-    const cardboardOption = Array.from(renderedPage.querySelectorAll<HTMLButtonElement>('[role="dialog"] li button'))
-      .find((button) => button.textContent?.includes('Cardboard'))!;
-    cardboardOption.click();
+    const aluminumCanOption = Array.from(renderedPage.querySelectorAll<HTMLButtonElement>('[role="dialog"] li button'))
+      .find((button) => button.textContent?.includes('Aluminum Can'))!;
+    aluminumCanOption.click();
     fixture.detectChanges(false);
     expect(component.result?.matched_material?.id).toBe(tinCan.id);
 
     const confirmButton = Array.from(renderedPage.querySelectorAll<HTMLButtonElement>('[role="dialog"] button'))
-      .find((button) => button.textContent?.includes('Confirm material'))!;
+      .find((button) => button.textContent?.includes('Confirm Material'))!;
     confirmButton.click();
     fixture.detectChanges(false);
 
     expect(component.materialPickerOpen).toBe(false);
     expect(component.result?.matched_material?.id).toBe(33);
-    expect(component.result?.identification).toEqual({ name: 'Cardboard', category: 'Paper', description: 'Paper-based packaging material.', confidence: null, is_uncertain: false });
-    expect(component.result?.reuse_suggestions).toEqual(['Reuse the box for storage.']);
-    expect(component.result?.disposal_guidance).toEqual(['Flatten and place in paper recycling.']);
-    expect(component.result?.safety_warnings).toEqual(['Keep dry before recycling.']);
+    expect(component.result?.identification).toEqual({ name: 'Aluminum Can', category: 'Metal', description: 'A recyclable aluminum container.', confidence: null, is_uncertain: false });
+    expect(component.result?.reuse_suggestions).toEqual(['Reuse it as a small container.']);
+    expect(component.result?.disposal_guidance).toEqual(['Rinse before recycling.']);
+    expect(component.result?.safety_warnings).toEqual(['Check for sharp edges.']);
     expect(component.materialManuallySelected).toBe(true);
-    expect(fixture.nativeElement.textContent).toContain('Cardboard');
+    expect(fixture.nativeElement.textContent).toContain('Aluminum Can');
     expect(fixture.nativeElement.textContent).not.toContain('Tin Can');
     http.expectNone(`${environment.apiUrl}/scans/identify`);
 
     const nearbyState = TestBed.inject(IdentifyWasteNearbyStateService);
     nearbyState.location.set({ latitude: 7.448, longitude: 125.804 });
     component.openNearbyJunkshops();
+    fixture.detectChanges(false);
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
     const nearbyRequest = http.expectOne((request) => request.url === `${environment.apiUrl}/junkshops/nearby`);
-    expect(nearbyRequest.request.params.get('material_id')).toBe('33');
+      expect(nearbyRequest.request.params.get('material_id')).toBe('33');
     nearbyRequest.flush({
       success: true,
       nearest_junkshop: null,
       total: 2,
       data: [
-        { id: 101, name: 'Cardboard Shop', city: 'Tagum City', distance_km: 1.2, accepted_materials: [{ id: 33, name: 'Cardboard', slug: 'cardboard', category: 'Paper' }] },
+        { id: 101, name: 'Aluminum Can Shop', city: 'Tagum City', distance_km: 1.2, accepted_materials: [{ id: 33, name: 'Aluminum Can', slug: 'aluminum-can', category: 'Metal' }] },
         { id: 102, name: 'Tin Can Shop', city: 'Tagum City', distance_km: 1.4, accepted_materials: [{ id: 12, name: 'Tin Can', slug: 'tin-can', category: 'Metal' }] },
       ],
     });
     expect(nearbyState.shops().map((shop) => shop.id)).toEqual([101]);
   });
 
-  it('restores the Identify Waste scroller after returning from nearby shops without changing the saved result', () => {
+  it('keeps the Identify Waste result and scroll position intact while the nearby modal opens and closes', () => {
     const cardboard = {
       id: 33,
       name: 'Cardboard',
@@ -399,15 +461,22 @@ describe('IdentifyMaterials', () => {
     document.body.appendChild(main);
     main.appendChild(fixture.nativeElement as HTMLElement);
     main.scrollTop = 520;
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { callback(0); return 1; });
     const nearbyState = TestBed.inject(IdentifyWasteNearbyStateService);
     nearbyState.locationError.set(true);
-    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     component.openNearbyJunkshops();
+    expect(component.nearbyModalOpen).toBe(true);
+    fixture.detectChanges(false);
     expect(nearbyState.result()?.matched_material?.id).toBe(33);
-    main.scrollTop = 0;
-    component.restoreIdentifyScrollPosition();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(main.style.overflowY).toBe('hidden');
+    expect(main.scrollTop).toBe(520);
 
+    const closeButton = fixture.nativeElement.querySelector('.nearby-modal-close') as HTMLButtonElement;
+    closeButton.click();
+    fixture.detectChanges(false);
+
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+    expect(main.style.overflowY).toBe('auto');
     expect(main.scrollTop).toBe(520);
     expect(component.result?.matched_material?.name).toBe('Cardboard');
     expect(component.result?.identification.name).toBe('Cardboard');

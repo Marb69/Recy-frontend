@@ -7,10 +7,6 @@ export const fallbackGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (!authService.isAuthenticated()) {
-    return router.parseUrl('/');
-  }
-
   return authService.getCurrentUser().pipe(
     map((user) => {
       const role = user.role?.trim().toLowerCase();

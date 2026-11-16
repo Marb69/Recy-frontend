@@ -1,8 +1,28 @@
-<main class="nearby-page space-y-4 sm:space-y-6">
+@if (modalMode) {
+  <div #modalRoot class="nearby-modal-backdrop" (click)="onBackdropClick($event)">
+    <section #dialog class="nearby-modal-dialog" role="dialog" aria-modal="true" aria-label="Nearby Junkshops" (click)="$event.stopPropagation()">
+      <header class="nearby-modal-header">
+        <button type="button" #closeButton class="nearby-modal-close" aria-label="Close nearby junkshops" (click)="close.emit()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="nearby-modal-scroll">
+        <ng-container [ngTemplateOutlet]="nearbyContent"></ng-container>
+      </div>
+    </section>
+  </div>
+} @else {
+  <ng-container [ngTemplateOutlet]="nearbyContent"></ng-container>
+}
+
+<ng-template #nearbyContent>
+<main class="nearby-page space-y-4 sm:space-y-6" [class.nearby-page-modal]="modalMode">
+  @if (!modalMode) {
   <a routerLink="/user/identify" class="nearby-back-link" aria-label="Back to Identify Waste">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></svg>
     <span>Back to Identify Waste</span>
   </a>
+  }
   @if (state.locationMessage()) {
     <p class="nearby-location-message" [class.nearby-location-message-error]="state.locationError()" role="status" aria-live="polite">{{ state.locationMessage() }}</p>
   }
@@ -39,7 +59,7 @@
     </section>
   } @else if (state.shops().length > 0) {
     <section aria-label="Nearby junkshops" aria-live="polite">
-      <div class="nearby-carousel-controls md:hidden">
+      <div class="nearby-carousel-controls">
         <button type="button" class="nearby-arrow" (click)="moveCarousel(-1)" [disabled]="carouselIndex === 0" aria-label="Previous junkshop">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
         </button>
@@ -49,8 +69,10 @@
         </button>
       </div>
 
-      <div #carousel class="nearby-cards" (scroll)="onCarouselScroll($event)" aria-label="Swipe to browse junkshops">
-        @for (shop of state.shops(); track shop.id) {
+      <div #carousel class="nearby-carousel-viewport" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)" aria-label="Swipe to browse junkshops">
+        <div class="nearby-carousel-track" [style.transform]="'translate3d(-' + (carouselIndex * 100) + '%, 0, 0)'">
+          @for (shop of state.shops(); track shop.id) {
+          <div class="nearby-carousel-slide">
           <article class="nearby-shop-card">
             <header class="nearby-shop-card-heading">
               <span class="nearby-shop-icon" aria-hidden="true">
@@ -104,7 +126,9 @@
               @if (telHref(shop.phone); as href) { <a [href]="href">Call {{ shop.phone }}</a> }
             </footer>
           </article>
+          </div>
         }
+        </div>
       </div>
     </section>
   }
@@ -113,3 +137,4 @@
     <app-identify-route-map-modal [shops]="state.shops()" [selectedShopId]="selectedShopId ?? 0" [startLocation]="state.location()!" (selectedShopIdChange)="selectedShopId = $event" (close)="routeModalOpen = false" />
   }
 </main>
+</ng-template>

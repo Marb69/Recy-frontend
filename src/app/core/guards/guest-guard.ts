@@ -8,12 +8,7 @@ export const guestGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  // If no token at all, allow access to guest pages
-  if (!authService.isAuthenticated()) {
-    return true;
-  }
-
-  // Token exists - verify with Laravel
+  // Check the server session so browser-restored sessions redirect by role.
   return authService.getCurrentUser().pipe(
     map((user) => {
       const role = user.role?.trim().toLowerCase();

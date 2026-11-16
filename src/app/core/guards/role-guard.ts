@@ -10,12 +10,7 @@ export const roleGuard: CanActivateFn = (route, state) => {
 
   const requiredRole = route.data['role'] as 'admin' | 'user';
 
-  // No token saved — must log in first
-  if (!authService.isAuthenticated()) {
-    return router.createUrlTree(['/login']);
-  }
-
-  // Verify token with Laravel and check role
+  // Validate the server session before allowing the protected route to render.
   return authService.getCurrentUser().pipe(
     map((user) => {
       const role = user.role?.trim().toLowerCase();

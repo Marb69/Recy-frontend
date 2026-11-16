@@ -40,6 +40,7 @@ export class LoginComponent implements OnDestroy {
 
   email = '';
   password = '';
+  rememberMe = false;
   showPassword = false;
 
   message = '';
@@ -78,6 +79,7 @@ export class LoginComponent implements OnDestroy {
           email: this.email.trim(),
           password: this.password,
         },
+        this.rememberMe,
       )
       .pipe(
         switchMap(() => this.authService.getCurrentUser()),

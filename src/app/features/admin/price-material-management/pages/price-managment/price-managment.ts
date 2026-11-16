@@ -13,6 +13,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MaterialService } from '../../../material-management/services/material.service';
 import { PaginatedResponse } from '../../../../../shared/models/api-response.model';
 import { Material as AdminMaterial } from '../../../material-management/model/material.model';
+import { MaterialCategory } from '../../../material-management/model/material-category.model';
+import { RealtimeBroadcastService } from '../../../../../core/realtime/realtime-broadcast.service';
 
 @Component({
   selector: 'app-price-managment',
@@ -28,6 +30,7 @@ export class PriceManagment implements OnInit {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly notificationService = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly realtime = inject(RealtimeBroadcastService);
   private readonly searchInput = new Subject<string>();
 
   materialPrices = signal<MaterialPrice[]>([]);
@@ -52,7 +55,17 @@ export class PriceManagment implements OnInit {
   verificationFilter = signal<boolean | undefined>(undefined);
 
   junkshops: Junkshop[] = [];
-  materials: Material[] = [];
+  materials: AdminMaterial[] = [];
+  materialCategories = signal<Array<Pick<MaterialCategory, 'id' | 'name'>>>([]);
+  selectedMaterialCategoryId = signal<number | null>(null);
+  materialSearchQuery = signal('');
+  filteredCategoryMaterials = computed(() => {
+    const categoryId = this.selectedMaterialCategoryId();
+    const query = this.materialSearchQuery().trim().toLocaleLowerCase();
+    if (categoryId === null) return [];
+    return this.materials.filter((material) => material.category_id === categoryId
+      && (!query || material.name.toLocaleLowerCase().includes(query)));
+  });
   preservedExistingMaterial = signal<Material | null>(null);
   private editingPriceMaterial: Material | null = null;
   materialsLoading = signal(false);
@@ -87,6 +100,16 @@ export class PriceManagment implements OnInit {
   uniqueShops = computed(() => new Set(this.materialPrices().map(p => p.junkshop_id)).size);
 
   ngOnInit() {
+    this.realtime.adminChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((change) => {
+      if (change.resource === 'prices') {
+        this.loadMaterialPrices();
+      } else if (change.resource === 'materials') {
+        this.loadMaterials();
+      } else if (change.resource === 'junkshops') {
+        this.loadJunkshops();
+        this.loadMaterialPrices();
+      }
+    });
     this.destroyRef.onDestroy(() => this.materialsRequest?.unsubscribe());
     this.searchInput
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
@@ -139,6 +162,12 @@ export class PriceManagment implements OnInit {
     this.materialsRequest = this.fetchMaterialPages().subscribe({
       next: (materials) => {
         this.materials = materials.filter((material) => material.is_active);
+        this.materialCategories.set(Array.from(new Map(this.materials
+          .filter((material) => material.category_id !== null && material.category)
+          .map((material) => [material.category_id!, { id: material.category_id!, name: material.category! }])).values())
+          .sort((a, b) => a.name.localeCompare(b.name)));
+        const selected = this.materials.find((material) => material.id === this.formData().material_id);
+        if (selected) this.selectedMaterialCategoryId.set(selected.category_id);
         this.preservedExistingMaterial.set(
           this.editingPriceMaterial && !this.materials.some((material) => material.id === this.editingPriceMaterial?.id)
             ? this.editingPriceMaterial
@@ -204,6 +233,8 @@ export class PriceManagment implements OnInit {
     this.editingPriceMaterial = null;
     this.preservedExistingMaterial.set(null);
     this.loadMaterials();
+    this.selectedMaterialCategoryId.set(null);
+    this.materialSearchQuery.set('');
     this.modalMode.set('add');
     this.currentPriceId.set(null);
     this.formData.set({
@@ -226,6 +257,8 @@ export class PriceManagment implements OnInit {
       : { id: price.material_id, name: 'Current material', slug: '', category: null, is_active: false };
     this.preservedExistingMaterial.set(this.editingPriceMaterial);
     this.loadMaterials();
+    this.selectedMaterialCategoryId.set(null);
+    this.materialSearchQuery.set('');
     this.modalMode.set('edit');
     this.currentPriceId.set(price.id);
     this.formData.set({
@@ -240,6 +273,19 @@ export class PriceManagment implements OnInit {
     });
     this.formErrors.set({});
     this.showModal.set(true);
+  }
+
+  onMaterialCategoryChange(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    this.selectedMaterialCategoryId.set(value ? Number(value) : null);
+    this.materialSearchQuery.set('');
+    this.formData.update((form) => ({ ...form, material_id: null }));
+    this.formErrors.update((errors) => ({ ...errors, material_id: '' }));
+  }
+
+  selectPriceMaterial(materialId: number) {
+    this.formData.update((form) => ({ ...form, material_id: materialId }));
+    this.formErrors.update((errors) => ({ ...errors, material_id: '' }));
   }
 
   closeModal() {

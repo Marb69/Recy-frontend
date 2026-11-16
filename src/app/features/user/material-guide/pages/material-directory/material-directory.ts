@@ -5,6 +5,8 @@ import { PaginationComponent } from '../../../../../shared/components/pagination
 import { GuideMaterial } from '../../models/material-guide.model';
 import { MaterialGuideService } from '../../services/material-guide.service';
 import { MaterialCategory } from '../../../../admin/material-management/model/material-category.model';
+import { RealtimeBroadcastService } from '../../../../../core/realtime/realtime-broadcast.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-material-directory',
@@ -15,6 +17,8 @@ import { MaterialCategory } from '../../../../admin/material-management/model/ma
 export class MaterialDirectory {
   private readonly service = inject(MaterialGuideService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly realtime = inject(RealtimeBroadcastService);
+  private changedMaterialId: number | null = null;
   private readonly searchInput = new Subject<string>();
   private request?: Subscription;
   private detailRequest?: Subscription;
@@ -53,6 +57,12 @@ export class MaterialDirectory {
   constructor() {
     this.loadMaterials();
     this.service.getCategories().subscribe({ next: (categories) => this.categories.set(categories) });
+    this.realtime.publicCatalogChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((change) => {
+      if (change.resource === 'materials') {
+        this.changedMaterialId = change.id;
+        this.loadMaterials();
+      }
+    });
     const searchSubscription = this.searchInput
       .pipe(debounceTime(300), distinctUntilChanged())
       .subscribe((value) => {
@@ -119,6 +129,16 @@ export class MaterialDirectory {
     }).pipe(finalize(() => this.loading.set(false))).subscribe({
       next: (response) => {
         this.materials.set(response.data ?? []);
+        const selected = this.selectedMaterial();
+        if (selected && selected.id === this.changedMaterialId) {
+          const current = response.data?.find((item) => item.id === selected.id);
+          if (current) {
+            this.viewMaterial(current);
+          } else {
+            this.closeDetails();
+          }
+          this.changedMaterialId = null;
+        }
         this.total.set(response.meta?.total ?? response.data?.length ?? 0);
         this.currentPage.set(response.meta?.current_page ?? this.currentPage());
         this.pageSize.set(response.meta?.per_page ?? this.pageSize());

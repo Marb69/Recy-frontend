@@ -7,7 +7,7 @@ import { NotificationService } from '../../../../../shared/services/notification
 import { ProfileService } from '../../services/profile.service';
 import { AdminProfile } from './admin-profile';
 
-describe('AdminProfile password validation', () => {
+describe('AdminProfile', () => {
   let component: AdminProfile;
   let profileService: { updateProfile: ReturnType<typeof vi.fn>; changePassword: ReturnType<typeof vi.fn> };
 
@@ -108,57 +108,26 @@ describe('AdminProfile password validation', () => {
     expect(component.passwordDraft()).toEqual({ current_password: '', password: '', password_confirmation: '' });
   });
 
-  it('submits through the Update Password button and restores the button after an API failure', () => {
+  it('shows profile details and keeps profile editing available without password controls', () => {
     const fixture = TestBed.createComponent(AdminProfile);
     fixture.detectChanges();
 
-    const button = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
-    expect(button.textContent).toContain('Update password');
-    expect(button.disabled).toBe(false);
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Personal information');
+    expect(root.textContent).toContain('Admin User');
+    expect(root.textContent).toContain('admin@example.com');
+    expect(root.textContent).toContain('Member since');
+    expect(root.textContent).not.toContain('Change password');
+    expect(root.textContent).not.toContain('Update password');
+    expect(root.querySelector('input[type="password"]')).toBeNull();
 
-    button.click();
+    const editButton = Array.from(root.querySelectorAll<HTMLButtonElement>('button'))
+      .find((button) => button.textContent?.includes('Edit profile'))!;
+    editButton.click();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Enter your current password.');
+    expect(root.querySelector('#profile-name')).not.toBeNull();
+    expect(root.querySelector('#profile-email')).not.toBeNull();
+    expect(root.textContent).toContain('Save changes');
     expect(profileService.changePassword).not.toHaveBeenCalled();
-
-    const values: Record<string, string> = {
-      'current-password': 'ExistingPass1!',
-      'new-password': 'NewPassw0rd!',
-      'confirm-password': 'NewPassw0rd!',
-    };
-    for (const [id, value] of Object.entries(values)) {
-      const input = fixture.nativeElement.querySelector(`#${id}`) as HTMLInputElement;
-      input.value = value;
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    profileService.changePassword.mockReturnValue(of({ message: 'Password changed.' }));
-    fixture.detectChanges();
-
-    (fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement).click();
-    fixture.detectChanges();
-
-    expect(profileService.changePassword).toHaveBeenCalledWith({
-      current_password: 'ExistingPass1!',
-      password: 'NewPassw0rd!',
-      password_confirmation: 'NewPassw0rd!',
-    });
-    expect((fixture.nativeElement.querySelector('#current-password') as HTMLInputElement).value).toBe('');
-
-    profileService.changePassword.mockReturnValue({
-      subscribe: (observer: { error: (error: unknown) => void }) => {
-        observer.error({ error: { errors: { current_password: ['The current password you entered is incorrect.'] } } });
-      },
-    } as never);
-    for (const [id, value] of Object.entries(values)) {
-      const input = fixture.nativeElement.querySelector(`#${id}`) as HTMLInputElement;
-      input.value = value;
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    fixture.detectChanges();
-    (fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement).click();
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.textContent).toContain('The current password you entered is incorrect.');
-    expect((fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement).disabled).toBe(false);
   });
 });

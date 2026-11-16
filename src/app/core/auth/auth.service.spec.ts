@@ -5,9 +5,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 
-describe('AuthService session persistence', () => {
+describe('AuthService cookie sessions', () => {
   let service: AuthService;
   let httpTesting: HttpTestingController;
+  const csrfUrl = `${environment.apiUrl.replace(/\/api\/v1\/?$/, '')}/sanctum/csrf-cookie`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -17,55 +18,47 @@ describe('AuthService session persistence', () => {
     httpTesting = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => {
-    httpTesting.verify();
-    localStorage.removeItem('recyclens_access_token');
-    sessionStorage.removeItem('recyclens_access_token');
-  });
+  afterEach(() => httpTesting.verify());
 
-  it('keeps the login token across browser sessions when Remember me is selected', () => {
+  it('posts credentials and Remember me choice after obtaining a CSRF cookie', () => {
     service.login({ email: 'user@example.com', password: 'secret' }, true).subscribe();
-    httpTesting.expectOne(`${environment.apiUrl}/auth/login`).flush({ token: 'persistent-token' });
 
-    expect(localStorage.getItem('recyclens_access_token')).toBe('persistent-token');
-    expect(sessionStorage.getItem('recyclens_access_token')).toBeNull();
-    expect(service.getToken()).toBe('persistent-token');
+    httpTesting.expectOne(csrfUrl).flush(null);
+    const login = httpTesting.expectOne(`${environment.apiUrl}/auth/login`);
+    expect(login.request.body).toEqual({ email: 'user@example.com', password: 'secret', remember: true });
+    expect(login.request.withCredentials).toBe(true);
+    login.flush({ message: 'Login successful.' });
+    expect(service.isAuthenticated()).toBe(true);
   });
 
-  it('keeps the login token for this browser session when Remember me is not selected', () => {
-    service.login({ email: 'user@example.com', password: 'secret' }, false).subscribe();
-    httpTesting.expectOne(`${environment.apiUrl}/auth/login`).flush({ token: 'session-token' });
-
-    expect(localStorage.getItem('recyclens_access_token')).toBeNull();
-    expect(sessionStorage.getItem('recyclens_access_token')).toBe('session-token');
-    expect(service.getToken()).toBe('session-token');
+  it('restores the current user from the server cookie on startup', () => {
+    service.restoreSession().subscribe();
+    httpTesting.expectOne(csrfUrl).flush(null);
+    const me = httpTesting.expectOne(`${environment.apiUrl}/auth/me`);
+    expect(me.request.withCredentials).toBe(true);
+    me.flush({ user: { id: 1, name: 'User', email: 'user@example.com', role: 'user' } });
+    expect(service.isAuthenticated()).toBe(true);
+    expect(service.getCurrentUserSnapshot()?.id).toBe(1);
   });
 
-  it('clears the stored token after the API confirms logout', () => {
-    localStorage.setItem('recyclens_access_token', 'persistent-token');
-    sessionStorage.setItem('recyclens_access_token', 'session-token');
+  it('clears local auth state when the server session is expired', () => {
+    service.restoreSession().subscribe();
+    httpTesting.expectOne(csrfUrl).flush(null);
+    httpTesting.expectOne(`${environment.apiUrl}/auth/me`).flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(service.isAuthenticated()).toBe(false);
+  });
 
+  it('sends logout through the cookie session', () => {
     service.logout().subscribe();
-    httpTesting.expectOne(`${environment.apiUrl}/auth/logout`).flush({ message: 'Logout successful.' });
-
-    expect(localStorage.getItem('recyclens_access_token')).toBeNull();
-    expect(sessionStorage.getItem('recyclens_access_token')).toBeNull();
-  });
-
-  it('clears the stored token even when the API request fails', () => {
-    localStorage.setItem('recyclens_access_token', 'persistent-token');
-    sessionStorage.setItem('recyclens_access_token', 'session-token');
-
-    service.logout().subscribe({ error: () => {} });
-    httpTesting.expectOne(`${environment.apiUrl}/auth/logout`).flush({}, { status: 500, statusText: 'Server Error' });
-
-    expect(localStorage.getItem('recyclens_access_token')).toBeNull();
-    expect(sessionStorage.getItem('recyclens_access_token')).toBeNull();
+    httpTesting.expectOne(csrfUrl).flush(null);
+    const logout = httpTesting.expectOne(`${environment.apiUrl}/auth/logout`);
+    expect(logout.request.withCredentials).toBe(true);
+    logout.flush({ message: 'Logout successful.' });
+    expect(service.isAuthenticated()).toBe(false);
   });
 
   it('requests password reset instructions through the auth API', () => {
     service.sendPasswordResetLink('user@example.com').subscribe();
-
     const request = httpTesting.expectOne(`${environment.apiUrl}/auth/forgot-password`);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ email: 'user@example.com' });
@@ -80,9 +73,7 @@ describe('AuthService session persistence', () => {
       password_confirmation: 'NewStr0ng!Password',
     };
     service.resetPassword(payload).subscribe();
-
     const request = httpTesting.expectOne(`${environment.apiUrl}/auth/reset-password`);
-    expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(payload);
     request.flush({ message: 'Your password has been reset.' });
   });

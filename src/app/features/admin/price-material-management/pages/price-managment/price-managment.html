@@ -252,33 +252,52 @@
         <p *ngIf="formErrors()['junkshop_id']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['junkshop_id'] }}</p>
       </div>
 
-      <!-- Material -->
-      <div>
-        <label class="block text-sm font-semibold text-[#172a2a] mb-2">
+      <!-- Material: category first, then choose the material ID -->
+      <div class="space-y-3">
+        <label class="block text-sm font-semibold text-[#172a2a]">
           Material <span class="text-[#b03030]">*</span>
         </label>
-        <select 
-          [(ngModel)]="formData().material_id"
-          [disabled]="materialsLoading() || !!materialsError() || (modalMode() === 'add' && materials.length === 0)"
-          class="w-full px-3 py-2.5 rounded-lg border text-sm text-[#172a2a] focus:outline-none transition"
-          [class.border-[#dde6ed]]="!formErrors()['material_id']"
-          [class.border-[#b03030]]="!!formErrors()['material_id']"
-          [class.focus:border-[#087457]]="!formErrors()['material_id']"
-          [class.focus:ring-1]="!formErrors()['material_id']"
-          [class.focus:ring-[#087457]]="!formErrors()['material_id']">
-          <option [ngValue]="null">{{ materialsLoading() ? 'Loading materials…' : (materialsError() ? 'Materials unavailable' : (materials.length ? 'Select a material' : 'No active materials available')) }}</option>
-          <option *ngFor="let mat of materials" [ngValue]="mat.id">{{ mat.name }}</option>
-          <option *ngIf="preservedExistingMaterial() as existing" [ngValue]="existing.id" disabled>
-            {{ existing.name }} {{ existing.is_active === false ? '(inactive; existing record)' : '(current record)' }}
-          </option>
-        </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="price-material-category" class="block text-xs font-medium text-[#52635f] mb-1.5">Material category</label>
+            <select id="price-material-category" [value]="selectedMaterialCategoryId() ?? ''" (change)="onMaterialCategoryChange($event)"
+              [disabled]="materialsLoading() || !!materialsError() || materialCategories().length === 0"
+              class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-sm text-[#172a2a] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition">
+              <option value="">{{ materialsLoading() ? 'Loading categories…' : (materialCategories().length ? 'Select a category' : 'No categories available') }}</option>
+              <option *ngFor="let category of materialCategories()" [value]="category.id">{{ category.name }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="price-material-search" class="block text-xs font-medium text-[#52635f] mb-1.5">Search materials in category</label>
+            <input id="price-material-search" type="search" [ngModel]="materialSearchQuery()" (ngModelChange)="materialSearchQuery.set($event)"
+              [disabled]="selectedMaterialCategoryId() === null"
+              placeholder="Search materials"
+              class="w-full px-3 py-2.5 rounded-lg border border-[#dde6ed] bg-white text-sm text-[#172a2a] placeholder:text-[#9ba8a8] focus:outline-none focus:border-[#087457] focus:ring-1 focus:ring-[#087457] transition disabled:bg-[#f7faf9] disabled:cursor-not-allowed" />
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-lg border" [class.border-[#dde6ed]]="!formErrors()['material_id']" [class.border-[#b03030]]="!!formErrors()['material_id']">
+          <div class="max-h-40 overflow-y-auto p-1.5" role="radiogroup" aria-label="Materials in selected category">
+            <p *ngIf="selectedMaterialCategoryId() === null" class="px-3 py-3 text-sm text-[#788582]">Select a category first.</p>
+            <p *ngIf="selectedMaterialCategoryId() !== null && !filteredCategoryMaterials().length" class="px-3 py-3 text-sm text-[#788582]">{{ materialSearchQuery() ? 'No matching materials.' : 'No materials in this category.' }}</p>
+            <button *ngFor="let mat of filteredCategoryMaterials()" type="button" role="radio" [attr.aria-checked]="formData().material_id === mat.id"
+              (click)="selectPriceMaterial(mat.id)"
+              class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition"
+              [class.bg-[#eaf5f1]]="formData().material_id === mat.id" [class.text-[#075d47]]="formData().material_id === mat.id"
+              [class.text-[#344642]]="formData().material_id !== mat.id" [class.hover:bg-[#f5f9f7]]="formData().material_id !== mat.id">
+              <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border" [class.border-[#087457]]="formData().material_id === mat.id" [class.border-[#aab8b4]]="formData().material_id !== mat.id">
+                <span *ngIf="formData().material_id === mat.id" class="h-2 w-2 rounded-full bg-[#087457]"></span>
+              </span>
+              <span class="truncate">{{ mat.name }}</span>
+            </button>
+          </div>
+        </div>
+        <p *ngIf="preservedExistingMaterial() && modalMode() === 'edit'" class="rl-helper text-[#687776]">This material is kept for the existing price record. Choose an active material to reassign it.</p>
         <p *ngIf="materialsLoading()" class="rl-helper text-[#687776] mt-1" role="status">Loading materials…</p>
         <div *ngIf="materialsError()" class="mt-1 flex items-center gap-2">
           <p class="rl-helper text-[#b03030]" role="alert">{{ materialsError() }}</p>
           <button type="button" class="rl-helper font-semibold text-[#087457] underline" (click)="refreshMaterials()">Retry</button>
         </div>
         <p *ngIf="!materialsLoading() && !materialsError() && modalMode() === 'add' && materials.length === 0" class="rl-helper text-[#687776] mt-1">There are no active materials to price.</p>
-        <p *ngIf="preservedExistingMaterial() && modalMode() === 'edit'" class="rl-helper text-[#687776] mt-1">This material is kept for the existing price record. Choose an active material to reassign it.</p>
         <p *ngIf="formErrors()['material_id']" class="rl-helper text-[#b03030] mt-1">{{ formErrors()['material_id'] }}</p>
       </div>
 

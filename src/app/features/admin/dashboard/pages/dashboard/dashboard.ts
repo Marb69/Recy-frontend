@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { DestroyRef } from '@angular/core';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -12,6 +13,8 @@ import { JunkshopService } from '../../services/junkshop.service';
 import { MaterialPriceService } from '../../services/material-price.service';
 import { MaterialPrice } from '../../models/material-price.model';
 import { Junkshop } from '../../models/junkshop.model';
+import { RealtimeBroadcastService } from '../../../../../core/realtime/realtime-broadcast.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-dashboard',
@@ -32,6 +35,8 @@ export class Dashboard implements OnInit {
   private readonly junkshopService = inject(JunkshopService);
   private readonly priceService = inject(MaterialPriceService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly realtime = inject(RealtimeBroadcastService);
+  private readonly destroyRef = inject(DestroyRef);
 
   // Dashboard data
   materials: Material[] = [];
@@ -54,6 +59,15 @@ export class Dashboard implements OnInit {
   pricesError = '';
 
   ngOnInit(): void {
+    this.realtime.adminChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((change) => {
+      if (change.resource === 'materials') {
+        this.loadMaterials();
+      } else if (change.resource === 'junkshops') {
+        this.loadJunkshops();
+      } else if (change.resource === 'prices') {
+        this.loadRecentPrices();
+      }
+    });
     this.loadMaterials();
     this.loadJunkshops();
     this.loadRecentPrices();
