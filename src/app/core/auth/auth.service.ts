@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { LocationService } from '../location/location.service';
 
 export interface AuthUser {
   id: number;
@@ -29,6 +30,7 @@ export interface LoginResponse {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
+  private readonly locationService = inject(LocationService);
   private readonly apiUrl = `${environment.apiUrl}/auth`;
   private readonly csrfUrl = `${environment.apiUrl.replace(/\/api\/v1\/?$/, '')}/sanctum/csrf-cookie`;
   readonly authenticated = signal(false);
@@ -100,9 +102,13 @@ export class AuthService {
   logout(): Observable<unknown> {
     return this.getCsrfCookie().pipe(
       switchMap(() => this.http.post(`${this.apiUrl}/logout`, {}, { withCredentials: true })),
-      tap(() => this.clearSession()),
+      tap(() => {
+        this.clearSession();
+        this.locationService.stopMonitoring();
+      }),
       catchError((error) => {
         this.clearSession();
+        this.locationService.stopMonitoring();
         throw error;
       }),
     );

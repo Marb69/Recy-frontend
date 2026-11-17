@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from './core/guards/role-guard';
-import { guestGuard } from './core/guards/guest-guard';
+import { tagumLocationGuard } from './core/guards/tagum-location.guard';
 import { fallbackGuard } from './core/guards/fallback-guard';
 
 export const routes: Routes = [
@@ -20,13 +20,20 @@ export const routes: Routes = [
   },
   {
     path: 'user',
-    canActivate: [roleGuard],
+    canActivate: [roleGuard, tagumLocationGuard],
     data: { role: 'user' },
     loadChildren: () => import('./features/user/user.routes').then((m) => m.USERROUTES),
   },
   {
+    path: 'location-restricted',
+    loadComponent: () => import('./features/location/pages/location-restricted/location-restricted').then((m) => m.LocationRestricted),
+  },
+  {
+    path: 'location-required',
+    loadComponent: () => import('./features/location/pages/location-required/location-required').then((m) => m.LocationRequired),
+  },
+  {
     path: '',
-    canActivate: [guestGuard],
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTHROUTES),
   },
   {

@@ -28,11 +28,6 @@
       <div class="map-selection-copy">
         <p class="map-selection-title">{{ shop.name }}@if (shop.id === nearestShopId) { <span>Nearest destination</span> }</p>
         <p>{{ shop.address }}@if (shop.barangay) {, {{ shop.barangay }}}@if (shop.city) {, {{ shop.city }}}</p>
-        @if (userLocation) {
-          <button type="button" class="mt-2 inline-flex min-h-11 items-center rounded-lg bg-[#006C49] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00563B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006C49] disabled:cursor-wait disabled:opacity-60" [disabled]="routeLoading()" (click)="showRoute(shop)">{{ routeLoading() ? 'Loading route…' : 'View Route' }}</button>
-        } @else {
-          <p class="mt-1">Allow location access to show a route from your location.</p>
-        }
       </div>
     } @else if (validMarkerCount() > 0) {
       <div class="map-selection-icon" aria-hidden="true">

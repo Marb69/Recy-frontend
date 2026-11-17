@@ -9,9 +9,10 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { switchMap, finalize } from 'rxjs/operators';
+import { switchMap, finalize, catchError, EMPTY, from, map } from 'rxjs';
 
 import { AuthService } from '../../../core/auth/auth.service';
+import { LocationAccessError, LocationService } from '../../../core/location/location.service';
 import { observeRevealElements } from '../../../shared/animations/reveal-on-view';
 
 @Component({
@@ -22,6 +23,7 @@ import { observeRevealElements } from '../../../shared/animations/reveal-on-view
 })
 export class LoginComponent implements OnDestroy {
   private readonly authService = inject(AuthService);
+  private readonly locationService = inject(LocationService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
@@ -83,6 +85,21 @@ export class LoginComponent implements OnDestroy {
       )
       .pipe(
         switchMap(() => this.authService.getCurrentUser()),
+        switchMap((user) => {
+          const role = user.role?.trim().toLowerCase();
+          const isAdmin = user.is_admin === true || role === 'admin';
+          return isAdmin ? from(Promise.resolve(user)) : from(this.locationService.verify()).pipe(map(() => user));
+        }),
+        catchError((error) => {
+          if (error instanceof LocationAccessError) {
+            const destination = error.reason === 'restricted'
+              ? '/location-restricted'
+              : `/location-required?reason=${error.reason}`;
+            void this.router.navigateByUrl(destination);
+            return EMPTY;
+          }
+          throw error;
+        }),
         finalize(() => {
           this.isLoading = false;
           this.changeDetector.markForCheck();
